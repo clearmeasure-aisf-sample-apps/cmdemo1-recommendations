@@ -85,3 +85,4 @@ TngTech.ArchUnitNET | Initial walking skeleton packages ported from cmdemo1-work
 Toolbelt.Blazor.SpeechRecognition | Initial walking skeleton packages ported from cmdemo1-workorders (#1)
 Toolbelt.Blazor.SpeechSynthesis | Initial walking skeleton packages ported from cmdemo1-workorders (#1)
 sdk:Aspire.AppHost.Sdk | Initial walking skeleton packages ported from cmdemo1-workorders (#1)
+System.CommandLine | Initial walking skeleton packages ported from cmdemo1-workorders (#1) (.bob/skills)
