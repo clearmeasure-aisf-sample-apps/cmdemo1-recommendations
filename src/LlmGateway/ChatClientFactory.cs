@@ -49,7 +49,9 @@ public class ChatClientFactory(IBus bus)
 
     private static IChatClient BuildAzureOpenAiChatClient(ChatClientConfig config)
     {
-        var (apiKey, openAiUrl, openAiModel) = RequireAzureConfig(config);
+        var apiKey = config.AiOpenAiApiKey ?? throw new InvalidOperationException("AI_OpenAI_ApiKey is not configured.");
+        var openAiUrl = config.AiOpenAiUrl ?? throw new InvalidOperationException("AI_OpenAI_Url is not configured.");
+        var openAiModel = config.AiOpenAiModel ?? throw new InvalidOperationException("AI_OpenAI_Model is not configured.");
         var credential = new AzureKeyCredential(apiKey);
         var openAiClient = new AzureOpenAIClient(new Uri(openAiUrl), credential);
         ChatClient chatClient = openAiClient.GetChatClient(openAiModel);
@@ -57,13 +59,5 @@ public class ChatClientFactory(IBus bus)
             .AsBuilder()
             .UseFunctionInvocation()
             .Build();
-    }
-
-    private static (string, string, string) RequireAzureConfig(ChatClientConfig config)
-    {
-        var apiKey = config.AiOpenAiApiKey ?? throw new InvalidOperationException("AI_OpenAI_ApiKey is not configured.");
-        var openAiUrl = config.AiOpenAiUrl ?? throw new InvalidOperationException("AI_OpenAI_Url is not configured.");
-        var openAiModel = config.AiOpenAiModel ?? throw new InvalidOperationException("AI_OpenAI_Model is not configured.");
-        return (apiKey, openAiUrl, openAiModel);
     }
 }
