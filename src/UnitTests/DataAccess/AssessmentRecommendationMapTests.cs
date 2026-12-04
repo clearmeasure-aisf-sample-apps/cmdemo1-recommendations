@@ -10,7 +10,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.DataAccess;
 public class AssessmentRecommendationMapTests
 {
     private static IModel BuildModel() =>
-        MapModelBuilder.Build(new IEntityFrameworkMapping[] { new AssessmentMap(), new RecommendationMap(), new AssessmentRecommendationMap() });
+        MapModelBuilder.Build([new AssessmentMap(), new RecommendationMap(), new AssessmentRecommendationMap()]);
 
     [Test]
     public void Map_Should_TargetAssessmentRecommendationTableInDbo()
