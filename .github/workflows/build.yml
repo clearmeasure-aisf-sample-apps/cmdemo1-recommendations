@@ -1,0 +1,1042 @@
+name: Build
+# VERSION-MARKER: the "2.4." prefix below is hardcoded because GitHub Actions' run-name
+# expression context does not have access to `env` (env.MAJOR_VERSION / env.MINOR_VERSION,
+# defined below) or to any job output — run-name is evaluated before any job runs, from the
+# `github`/`inputs`/`vars`/`secrets` contexts only. If MAJOR_VERSION/MINOR_VERSION change,
+# update this literal to match.
+run-name: "2.4.${{ github.run_number }} • Build • ${{ github.event.pull_request.title != '' && github.event.pull_request.title || github.head_ref || github.ref_name }}"
+# cmdemo1 pipeline standard (rollout step 11): pull requests, the merge queue and master pushes run the Build, like the
+# other deployables (it ran on every branch push before). The ci job is std-ci from cmdemo1-system, pinned to
+# std-v1.4, with the settings in pipeline.json; the jobs below it stay as this repository's extras (SQL Server,
+# Windows LocalDB, ARM, acceptance shards, dead-code gates, and the Qodana/CodeQL build step metrics for the twin).
+# std-ci G7 (vulnerable dependencies) and G8 (gitleaks) replace the Security Scan job that had been off (`if: false`).
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [master]
+  workflow_dispatch:
+env:
+  MAJOR_VERSION: 2
+  MINOR_VERSION: 4
+
+jobs:
+  ci:
+    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-ci.yml@std-v1.4
+    with:
+      std-ref: std-v1.4
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
+  # Docs-only skip (Scorecard semantics):
+  # - Non-master: diff against git merge-base origin/master HEAD (what the PR would
+  #   merge, not only the last push).
+  # - Master: diff against github.event.before when that SHA is valid.
+  # - Fail OPEN (code=true): missing base, first push (all-zero before), or git diff
+  #   failure — never skip Integration/Private Build because detection was unsure.
+  # - Docs-only (code=false) is an allowlist: docs/**, *.md, LICENSE*, issue
+  #   templates. src/, *.csproj, *.sln*, build scripts, Dockerfile, qodana*,
+  #   .github/workflows/**, .github/scripts/**, arch/**, NuGet/SDK config, etc.
+  #   remain code=true.
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.detect.outputs.code }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run path-classifier tests
+        run: bash .github/scripts/detect-code-changes.tests.sh
+
+      - name: Detect code changes
+        id: detect
+        env:
+          EVENT_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          ZERO_SHA='0000000000000000000000000000000000000000'
+          changed_list="${RUNNER_TEMP:-/tmp}/changed-paths.txt"
+
+          fail_open() {
+            echo "$1"
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "code=true"
+            exit 0
+          }
+
+          if [ "${GITHUB_REF}" = "refs/heads/master" ] || [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            if [ -z "${EVENT_BEFORE:-}" ] || [ "${EVENT_BEFORE}" = "${ZERO_SHA}" ]; then
+              fail_open "Master/main first push or missing event.before; fail-open code=true."
+            fi
+            if ! git cat-file -e "${EVENT_BEFORE}^{commit}" 2>/dev/null; then
+              fail_open "event.before ${EVENT_BEFORE} is not in this clone; fail-open code=true."
+            fi
+            BASE="${EVENT_BEFORE}"
+          else
+            git fetch --no-tags origin master:refs/remotes/origin/master || git fetch --no-tags origin main:refs/remotes/origin/main || true
+            if git rev-parse --verify origin/master >/dev/null 2>&1; then
+              default_base=origin/master
+            elif git rev-parse --verify origin/main >/dev/null 2>&1; then
+              default_base=origin/main
+            else
+              fail_open "Neither origin/master nor origin/main is available; fail-open code=true."
+            fi
+            if ! BASE="$(git merge-base "${default_base}" HEAD)"; then
+              fail_open "git merge-base ${default_base} HEAD failed; fail-open code=true."
+            fi
+          fi
+
+          echo "Diff base: ${BASE}"
+          echo "HEAD: $(git rev-parse HEAD)"
+
+          # --no-renames: a code-to-docs rename still lists the removed code path.
+          if ! git diff --name-only --no-renames "${BASE}" HEAD > "${changed_list}"; then
+            fail_open "git diff failed; fail-open code=true."
+          fi
+
+          echo "Changed paths:"
+          cat "${changed_list}"
+
+          bash .github/scripts/detect-code-changes.sh --from-list "${changed_list}"
+
+  build-linux:
+    name: Integration Build (SQL container)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      # Cancelled when new commits arrive on the same non-master branch/PR; on master,
+      # cancel-in-progress is disabled below so builds queue instead of being dropped.
+      group: build-${{ github.ref }}-${{ github.sha }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: write
+      checks: write # build step metrics: "metrics / <step>" check runs read by the digital twin (#83)
+    env:
+      BUILD_CONFIGURATION: Release
+      DOTNET_ROLL_FORWARD: LatestMinor
+
+    steps:
+      # Checkout code
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      # Set version environment variable
+      - name: Set Version
+        run: |
+          version="${{ env.MAJOR_VERSION }}.${{ env.MINOR_VERSION }}.${{ github.run_number }}"
+          echo "BUILD_BUILDNUMBER=$version" >> $GITHUB_ENV
+          echo "VERSION=$version" >> $GITHUB_ENV
+          echo "$version" > build_version.txt
+          echo "Build version: $version"
+          echo "github.ref=${{ github.ref }}"
+
+      - name: Run CI Build
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          BUILD_BUILDNUMBER: ${{ env.VERSION }}
+          AI_OpenAI_ApiKey: ${{ secrets.AI_OPENAI_APIKEY }}
+          AI_OpenAI_Url: ${{ vars.AI_OPENAI_URL }}
+          AI_OpenAI_Model: ${{ vars.AI_OPENAI_MODEL }}
+        run: |
+          Write-Host "Running CI Build"
+          . ./build.ps1 ; Build
+
+      # The private build's word: which command built this (build.ps1 writes it). The Release adds it to the build facts.
+      - name: Upload the private build's word
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: success()
+        with:
+          name: private-build
+          path: private-build.json
+          if-no-files-found: error
+
+      - name: Enforce CRAP (production)
+        shell: pwsh
+        run: |
+          # Threshold from scripts/crap/crap-gate-threshold.json (single source of truth).
+          pwsh scripts/crap/run-crap-audit.ps1 -SkipTests -FailOnViolations
+
+      - name: Publish CRAP summary to job summary
+        if: always()
+        shell: pwsh
+        run: |
+          $summary = "crap-metrics/crap-summary.md"
+          if (Test-Path $summary) {
+            Get-Content -LiteralPath $summary -Raw | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          } else {
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "## CRAP summary`n`n``crap-summary.md`` was not produced."
+          }
+
+      # Publish CRAP reports (method report, file rollups, summary, gate result) as a downloadable artifact
+      - name: Upload CRAP metrics
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: always()
+        with:
+          name: crap-metrics-linux
+          path: |
+            crap-metrics/crap-report.json
+            crap-metrics/crap-by-file.json
+            crap-metrics/crap-by-file.csv
+            crap-metrics/crap-summary.md
+            crap-metrics/crap-production-violations.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      # Publish test results
+      - name: Test Reporter
+        uses: dorny/test-reporter@v3.2.0
+        if: always()
+        with:
+          name: Linux CI Test Results
+          path: 'build/test/**/*.trx'
+          reporter: dotnet-trx
+
+      # Build step metrics (twin-build-metrics/v1, cmdemo1-digitaltwin docs/build-step-metrics.md): the numbers the
+      # digital twin shows for this build's steps. Reports, never gates; the jobs above and "Build result" stay the gates.
+      - name: Build step metrics
+        if: always()
+        # Each report may fail without failing the job (no continue-on-error in a workflow that calls std-ci).
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 scripts/ci/build_metrics.py warnings --step warnings --log build/compile.log --warnings-as-errors || echo "::warning::warnings metrics not published"
+          python3 scripts/ci/build_metrics.py tests --step unit-tests --suite unit --trx 'build/test/UnitTests/**/*.trx' || echo "::warning::unit-test metrics not published"
+          python3 scripts/ci/build_metrics.py tests --step integration-tests --suite integration --trx 'build/test/IntegrationTests/**/*.trx' || echo "::warning::integration-test metrics not published"
+          python3 scripts/ci/build_metrics.py architecture --step architecture --trx 'build/test/UnitTests/**/*.trx' --class-contains .Architecture. || echo "::warning::architecture metrics not published"
+          python3 scripts/ci/build_metrics.py coverage --step coverage --cobertura 'build/test/**/In/**/coverage.cobertura.xml' --baseline coverage-baseline.json || echo "::warning::coverage metrics not published"
+
+      # Publish code coverage
+      - name: Publish Code Coverage
+        uses: codecov/codecov-action@v7
+        if: always()
+        with:
+          fail_ci_if_error: false
+          files: '**/build/test/**/In/**/coverage.cobertura.xml'
+          flags: unittests-linux
+          name: codecov-linux
+
+      # Upload test results as artifacts
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: always()
+        with:
+          name: test-results-linux
+          path: build/test/**/*.trx
+          retention-days: 2
+
+      # Upload code coverage as artifacts
+      - name: Upload Code Coverage
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: always()
+        with:
+          name: code-coverage-linux
+          path: '**/build/test/**/In/**/coverage.cobertura.xml'
+          retention-days: 2
+
+      # Runs on every code build (including PRs) so install regressions surface before master pack.
+      # Packaging below stays master/workflow_dispatch-only.
+      - name: Install Octopus.DotNet.Cli
+        shell: pwsh
+        env:
+          # LatestPatch during install: LatestMajor lets the host CLI roll onto a newer runtime
+          # whose System.Transactions lacks s_maximumTimeout, and SDK TransactionalAction then
+          # NREs in SetTransactionManagerField (#1681). Initialize also forces LatestPatch.
+          DOTNET_ROLL_FORWARD: LatestPatch
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./scripts/ci/OctopusDotNetCli.ps1
+          Initialize-OctopusDotNetCli
+
+      # Package Everything as NuGet Packages
+      - name: Create NuGet Packages
+        if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          BUILD_BUILDNUMBER: ${{ env.VERSION }}
+          # LatestMajor only when running net6-targeted dotnet-octo (not during tool install).
+          DOTNET_ROLL_FORWARD: LatestMajor
+        run: |
+          . ./build.ps1
+          Package-Everything
+
+      # Upload packages as artifacts
+      - name: Upload NuGet Package artifacts
+        if: (github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch') && success()
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        with:
+          name: recommendations-nuget-packages
+          path: build/*.nupkg
+          retention-days: 2
+
+      - name: Upload build_version.txt artifact
+        if: (github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch') && success()
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        with:
+          name: build-version
+          path: build_version.txt
+          retention-days: 2
+
+  build-sqlite:
+    name: Integration Build (SQLite)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: build-sqlite-${{ github.ref }}-${{ github.sha }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      packages: read
+    env:
+      BUILD_CONFIGURATION: Release
+      DATABASE_ENGINE: SQLite
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Set Version
+        run: |
+          version="${{ env.MAJOR_VERSION }}.${{ env.MINOR_VERSION }}.${{ github.run_number }}"
+          echo "BUILD_BUILDNUMBER=$version" >> $GITHUB_ENV
+
+      - name: Run Private Build (SQLite)
+        shell: pwsh
+        env:
+          BUILD_BUILDNUMBER: ${{ env.BUILD_BUILDNUMBER }}
+          AI_OpenAI_ApiKey: ${{ secrets.AI_OPENAI_APIKEY }}
+          AI_OpenAI_Url: ${{ vars.AI_OPENAI_URL }}
+          AI_OpenAI_Model: ${{ vars.AI_OPENAI_MODEL }}
+          ConnectionStrings__SqlConnectionString: "Data Source=Recommendations.db"
+        run: |
+          Write-Host "Running Private Build with SQLite"
+          . ./build.ps1
+          Build -UseSqlite
+ 
+      - name: Test Reporter
+        uses: dorny/test-reporter@v3.2.0
+        if: always()
+        with:
+          name: SQLite Test Results
+          path: 'build/test/**/*.trx'
+          reporter: dotnet-trx
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: always()
+        with:
+          name: test-results-sqlite
+          path: build/test/**/*.trx
+          retention-days: 2
+
+  integration-build-arm:
+    name: Integration Build (ARM SQLite)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04-arm
+    concurrency:
+      group: build-arm-${{ github.ref }}-${{ github.sha }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      packages: read
+    env:
+      BUILD_CONFIGURATION: Release
+      DATABASE_ENGINE: SQLite
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Set Version
+        run: |
+          version="${{ env.MAJOR_VERSION }}.${{ env.MINOR_VERSION }}.${{ github.run_number }}"
+          echo "BUILD_BUILDNUMBER=$version" >> $GITHUB_ENV
+
+      - name: Run Private Build (ARM SQLite)
+        shell: pwsh
+        env:
+          BUILD_BUILDNUMBER: ${{ env.BUILD_BUILDNUMBER }}
+          AI_OpenAI_ApiKey: ${{ secrets.AI_OPENAI_APIKEY }}
+          AI_OpenAI_Url: ${{ vars.AI_OPENAI_URL }}
+          AI_OpenAI_Model: ${{ vars.AI_OPENAI_MODEL }}
+          ConnectionStrings__SqlConnectionString: "Data Source=Recommendations.db"
+        run: |
+          Write-Host "Running Private Build with SQLite on ARM"
+          . ./build.ps1
+          Build -UseSqlite
+
+      - name: Test Reporter
+        uses: dorny/test-reporter@v3.2.0
+        if: always()
+        with:
+          name: ARM SQLite Test Results
+          path: 'build/test/**/*.trx'
+          reporter: dotnet-trx
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: always()
+        with:
+          name: test-results-arm-sqlite
+          path: build/test/**/*.trx
+          retention-days: 2
+
+  code-analysis:
+    name: Code Analysis
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: code-analysis-${{ github.ref }}-${{ github.sha }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Restore solution
+        run: dotnet restore src/Recommendations.sln
+
+      - name: Check formatting
+        run: dotnet format style src/Recommendations.sln --verify-no-changes --severity warn --verbosity normal
+
+      - name: Check code style
+        run: dotnet format style src/Recommendations.sln --verify-no-changes --verbosity normal
+
+      - name: Check analyzers
+        run: dotnet format analyzers src/Recommendations.sln --verify-no-changes --verbosity normal
+
+      - name: Build with code analysis
+        run: |
+          dotnet build src/Recommendations.sln --configuration Release --no-restore \
+            /p:TreatWarningsAsErrors=true \
+            /p:MSBuildTreatAllWarningsAsErrors=true \
+            /p:EnforceCodeStyleInBuild=true
+
+      - name: Dead-code gates
+        shell: pwsh
+        run: pwsh -NoProfile -File ./scripts/dead-code/Invoke-DeadCodeGates.ps1
+
+      - name: Build step metrics publisher tests
+        run: python3 scripts/ci/test_build_metrics.py
+
+  qodana:
+    name: Qodana (Community .NET)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: qodana-${{ github.ref }}-${{ github.sha }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      security-events: write
+      checks: write # build step metrics (#83)
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Qodana Scan
+        uses: JetBrains/qodana-action@v2026.3
+        # Hard gate (#8846): failThreshold 0 + committed baseline (qodana.sarif.json).
+        # Unchanged baselined findings do not fail; new/absent problems do.
+        with:
+          args: --linter,jetbrains/qodana-cdnet:latest,--solution,src/Recommendations.sln,--baseline,qodana.sarif.json,--fail-threshold,0
+          results-dir: ${{ runner.temp }}/qodana/results
+          upload-result: true
+          artifact-name: qodana-report
+          pr-mode: false
+
+      - name: Upload SARIF to code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        timeout-minutes: 3
+        with:
+          sarif_file: ${{ runner.temp }}/qodana/results/qodana.sarif.json
+
+      - name: Build step metrics (Qodana findings not in the baseline)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/ci/build_metrics.py findings --step static-analysis --category static-analysis --tool Qodana --sarif '${{ runner.temp }}/qodana/results/qodana.sarif.json' || echo "::warning::static-analysis metrics not published"
+
+  # Security scan: gate G6 of the system pipeline standard (cmdemo1-system std-v1.1): CodeQL advanced setup with
+  # security-extended queries, no open high or critical alert on this ref. GitHub-hosted tooling, the job's own token only.
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: codeql-${{ github.ref }}-${{ github.sha }}-${{ matrix.language }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+      checks: write # build step metrics (#83)
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [csharp, actions]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+          output: codeql-results
+
+      - name: Build step metrics (CodeQL findings)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/ci/build_metrics.py findings --step "security-scan (${{ matrix.language }})" --category security --tool CodeQL --sarif 'codeql-results/*.sarif' || echo "::warning::security-scan metrics not published"
+
+      - name: No high or critical alerts on this ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LANG_CAT: /language:${{ matrix.language }}
+        run: |
+          set -euo pipefail
+          REF="${GITHUB_REF}"
+          # Fail closed: an alert listing that cannot be read fails the gate (set -o pipefail).
+          N=$(gh api "repos/${GITHUB_REPOSITORY}/code-scanning/alerts?ref=${REF}&state=open&per_page=100" --paginate \
+            --jq "[.[] | select(.most_recent_instance.category == env.LANG_CAT) | select((.rule.security_severity_level // \"\") | test(\"high|critical\"))] | length" \
+            | awk '{s+=$1} END {print s+0}')
+          echo "Open high/critical CodeQL alerts (${LANG_CAT}) on ${REF}: ${N}" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$N" -eq 0
+
+  build-windows:
+    name: Integration Build (Windows LocalDB)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: windows-latest
+    concurrency:
+      group: build-windows-${{ github.ref }}-${{ github.sha }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      packages: read
+    env:
+      BUILD_CONFIGURATION: Release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Set Version
+        shell: pwsh
+        run: |
+          $version = "${{ env.MAJOR_VERSION }}.${{ env.MINOR_VERSION }}.${{ github.run_number }}"
+          "BUILD_BUILDNUMBER=$version" >> $env:GITHUB_ENV
+
+      - name: Run Private Build (Windows LocalDB)
+        shell: pwsh
+        env:
+          BUILD_BUILDNUMBER: ${{ env.BUILD_BUILDNUMBER }}
+          AI_OpenAI_ApiKey: ${{ secrets.AI_OPENAI_APIKEY }}
+          AI_OpenAI_Url: ${{ vars.AI_OPENAI_URL }}
+          AI_OpenAI_Model: ${{ vars.AI_OPENAI_MODEL }}
+        run: |
+          Write-Host "Running Private Build with Windows LocalDB"
+          . ./build.ps1
+          Build
+
+      - name: Test Reporter
+        uses: dorny/test-reporter@v3.2.0
+        if: always()
+        with:
+          name: Windows LocalDB Test Results
+          path: 'build/test/**/*.trx'
+          reporter: dotnet-trx
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: always()
+        with:
+          name: test-results-windows
+          path: build/test/**/*.trx
+          retention-days: 2
+
+  publish-github-packages:
+    name: Publish to GitHub Packages
+    needs: [changes, build-linux]
+    if: success() && needs.changes.outputs.code == 'true' && (github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Download NuGet Packages
+        uses: actions/download-artifact@v8
+        with:
+          name: recommendations-nuget-packages
+          path: ./packages
+
+      - name: Publish nupkgs to GitHub Packages
+        env:
+          NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          FEED_URL="https://nuget.pkg.github.com/$OWNER/index.json"
+
+          echo "Publishing packages to GitHub Packages..."
+          for package in packages/*.nupkg; do
+            if [ -f "$package" ]; then
+              echo "Publishing $package..."
+              dotnet nuget push "$package" \
+                --source "$FEED_URL" \
+                --api-key "$NUGET_AUTH_TOKEN" \
+                --timeout 600 \
+                --skip-duplicate || echo "Warning: Failed to publish $package (may already exist)"
+            fi
+          done
+
+  acceptance-tests:
+    name: Acceptance Tests [shard ${{ matrix.shard }}/6]
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: acceptance-tests-${{ github.ref }}-${{ github.sha }}-shard-${{ matrix.shard }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      BUILD_CONFIGURATION: Release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/AcceptanceTests/AcceptanceTests.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Set Version
+        run: |
+          version="${{ env.MAJOR_VERSION }}.${{ env.MINOR_VERSION }}.${{ github.run_number }}"
+          echo "BUILD_BUILDNUMBER=$version" >> $GITHUB_ENV
+
+      - name: Run Acceptance Tests (Shard ${{ matrix.shard }}/6)
+        shell: pwsh
+        env:
+          BUILD_BUILDNUMBER: ${{ env.BUILD_BUILDNUMBER }}
+          AI_OpenAI_ApiKey: ${{ secrets.AI_OPENAI_APIKEY }}
+          AI_OpenAI_Url: ${{ vars.AI_OPENAI_URL }}
+          AI_OpenAI_Model: ${{ vars.AI_OPENAI_MODEL }}
+        run: |
+          Write-Host "Running Acceptance Tests Shard ${{ matrix.shard }}/6"
+          . ./build.ps1
+          Invoke-AcceptanceTests -ShardNumber ${{ matrix.shard }}
+
+      - name: Test Reporter (Shard ${{ matrix.shard }}/6)
+        uses: dorny/test-reporter@v3.2.0
+        if: always()
+        with:
+          name: Acceptance Test Results [shard ${{ matrix.shard }}/6]
+          path: 'build/test/**/*.trx'
+          reporter: dotnet-trx
+
+      - name: Upload Test Results (Shard ${{ matrix.shard }}/6)
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: always()
+        with:
+          name: test-results-acceptance-linux-shard-${{ matrix.shard }}
+          path: build/test/**/*.trx
+          retention-days: 2
+
+  acceptance-tests-arm:
+    name: Acceptance Tests (ARM SQLite) [shard ${{ matrix.shard }}/6]
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    concurrency:
+      group: acceptance-tests-arm-${{ github.ref }}-${{ github.sha }}-shard-${{ matrix.shard }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      BUILD_CONFIGURATION: Release
+      DATABASE_ENGINE: SQLite
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/AcceptanceTests/AcceptanceTests.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Set Version
+        run: |
+          version="${{ env.MAJOR_VERSION }}.${{ env.MINOR_VERSION }}.${{ github.run_number }}"
+          echo "BUILD_BUILDNUMBER=$version" >> $GITHUB_ENV
+
+      - name: Run Acceptance Tests (ARM SQLite, Shard ${{ matrix.shard }}/6)
+        shell: pwsh
+        env:
+          BUILD_BUILDNUMBER: ${{ env.BUILD_BUILDNUMBER }}
+          AI_OpenAI_ApiKey: ${{ secrets.AI_OPENAI_APIKEY }}
+          AI_OpenAI_Url: ${{ vars.AI_OPENAI_URL }}
+          AI_OpenAI_Model: ${{ vars.AI_OPENAI_MODEL }}
+          ConnectionStrings__SqlConnectionString: "Data Source=Recommendations.db"
+        run: |
+          Write-Host "Running Acceptance Tests with SQLite on ARM Shard ${{ matrix.shard }}/6"
+          . ./build.ps1
+          Invoke-AcceptanceTests -ShardNumber ${{ matrix.shard }} -UseSqlite
+
+      - name: Test Reporter (Shard ${{ matrix.shard }}/6)
+        uses: dorny/test-reporter@v3.2.0
+        if: always()
+        with:
+          name: ARM Acceptance Test Results [shard ${{ matrix.shard }}/6]
+          path: 'build/test/**/*.trx'
+          reporter: dotnet-trx
+
+      - name: Upload Test Results (Shard ${{ matrix.shard }}/6)
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: always()
+        with:
+          name: test-results-acceptance-arm-shard-${{ matrix.shard }}
+          path: build/test/**/*.trx
+          retention-days: 2
+
+  acceptance-tests-coverage-check:
+    name: Acceptance Tests Coverage Check
+    needs:
+      - changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/AcceptanceTests/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Restore AcceptanceTests
+        run: dotnet restore src/AcceptanceTests/AcceptanceTests.csproj
+
+      - name: Build AcceptanceTests
+        run: dotnet build src/AcceptanceTests/AcceptanceTests.csproj --configuration Release --no-restore -v minimal
+
+      - name: Validate Shard Coverage with vstest
+        shell: pwsh
+        run: |
+          . ./build.ps1
+
+          Write-Host "Validating shard coverage with vstest..."
+          Write-Host ""
+
+          $dll = "src/AcceptanceTests/bin/Release/net10.0/ClearMeasure.Bootcamp.AcceptanceTests.dll"
+
+          $shardNumbers = 1..6
+
+          # Get test lists using vstest with ListTestsTargetPath
+          & dotnet vstest $dll "/ListFullyQualifiedTests" "/ListTestsTargetPath:unfiltered.txt" 2>&1 | Out-Null
+          $unfiltered = @(Get-Content unfiltered.txt | Where-Object {$_})
+          $unfilteredCount = $unfiltered.Count
+
+          # Get filters from the single source of truth and list each shard's tests
+          $shards = @{}
+          foreach ($n in $shardNumbers) {
+            $filter = Get-ShardTestFilter -ShardNumber $n
+            & dotnet vstest $dll "/ListFullyQualifiedTests" "/ListTestsTargetPath:shard$n.txt" "/TestCaseFilter:$filter" 2>&1 | Out-Null
+            $shards[$n] = @(Get-Content "shard$n.txt" | Where-Object {$_})
+          }
+
+          # Report counts
+          $totalAcrossShards = 0
+          Write-Host "Test coverage report:"
+          Write-Host "  Unfiltered: $unfilteredCount"
+          foreach ($n in $shardNumbers) {
+            Write-Host "  Shard ${n}:    $($shards[$n].Count)"
+            $totalAcrossShards += $shards[$n].Count
+          }
+          Write-Host "  Sum:        $totalAcrossShards"
+          Write-Host ""
+
+          # Validate totals match
+          if ($totalAcrossShards -ne $unfilteredCount) {
+            Write-Host "ERROR: Shard totals ($totalAcrossShards) do not equal unfiltered total ($unfilteredCount)"
+            exit 1
+          }
+          Write-Host "✓ Shard totals equal unfiltered total"
+
+          # Check for overlaps (every pair)
+          $overlapErrors = @()
+          foreach ($a in 1..5) {
+            foreach ($b in ($a + 1)..6) {
+              $n = @($shards[$a] | Where-Object {$shards[$b] -contains $_}).Count
+              if ($n -gt 0) { $overlapErrors += "S$a∩S$b=$n" }
+            }
+          }
+          if ($overlapErrors.Count -gt 0) {
+            Write-Host "ERROR: Overlaps detected: $($overlapErrors -join ', ')"
+            exit 1
+          }
+          Write-Host "✓ No overlaps between any pair of shards"
+
+          # Check for missing tests
+          $allShardTests = @($shardNumbers | ForEach-Object { $shards[$_] })
+          $missing = @($unfiltered | Where-Object {$allShardTests -notcontains $_}).Count
+          if ($missing -gt 0) {
+            Write-Host "ERROR: $missing tests missing from all shards"
+            exit 1
+          }
+          Write-Host "✓ No missing tests"
+
+          Assert-AcceptanceShardBalance -ListedTests $shards
+
+          Write-Host ""
+          Write-Host "Coverage validation PASSED"
+
+  # Acceptance tests run in six shards; their one "acceptance-tests" metrics step is the sum of the shards' results.
+  acceptance-metrics:
+    name: Acceptance build step metrics
+    needs: [changes, acceptance-tests]
+    if: always() && !cancelled() && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: write # build step metrics (#83)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+
+      - name: Download the shards' test results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: test-results-acceptance-linux-shard-*
+          path: acceptance-trx
+
+      - name: Build step metrics
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/ci/build_metrics.py tests --step acceptance-tests --suite acceptance --trx 'acceptance-trx/**/*.trx' || echo "::warning::acceptance-test metrics not published"
+
+  build-result:
+    name: Build result
+    needs:
+      - ci
+      - changes
+      - build-linux
+      - build-sqlite
+      - integration-build-arm
+      - code-analysis
+      - qodana
+      - codeql
+      - build-windows
+      - acceptance-tests
+      - acceptance-tests-arm
+      - acceptance-tests-coverage-check
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate gated jobs
+        env:
+          CODE: ${{ needs.changes.outputs.code }}
+          STD_CI: ${{ needs.ci.result }}
+          LINUX: ${{ needs.build-linux.result }}
+          SQLITE: ${{ needs.build-sqlite.result }}
+          ARM: ${{ needs.integration-build-arm.result }}
+          ANALYSIS: ${{ needs.code-analysis.result }}
+          QODANA: ${{ needs.qodana.result }}
+          CODEQL: ${{ needs.codeql.result }}
+          WINDOWS: ${{ needs.build-windows.result }}
+          ACCEPTANCE: ${{ needs.acceptance-tests.result }}
+          ACCEPTANCE_ARM: ${{ needs.acceptance-tests-arm.result }}
+          COVERAGE_CHECK: ${{ needs.acceptance-tests-coverage-check.result }}
+        run: |
+          set -euo pipefail
+          # The pipeline standard runs on every change, docs-only included (its own Pipeline result is required too).
+          echo "Pipeline standard (std-ci): ${STD_CI}"
+          if [ "${STD_CI}" != "success" ]; then
+            echo "The pipeline standard (ci / Pipeline result) did not pass."
+            exit 1
+          fi
+          if [ "${CODE}" != "true" ]; then
+            echo "Docs-only change set; heavy jobs skipped."
+            exit 0
+          fi
+          failed=0
+          check() {
+            local name="$1"
+            local result="$2"
+            echo "${name}: ${result}"
+            if [ "${result}" != "success" ]; then
+              failed=1
+            fi
+          }
+          check "Integration Build (SQL container)" "${LINUX}"
+          check "Integration Build (SQLite)" "${SQLITE}"
+          check "Integration Build (ARM SQLite)" "${ARM}"
+          check "Code Analysis" "${ANALYSIS}"
+          check "Qodana (Community .NET)" "${QODANA}"
+          check "CodeQL" "${CODEQL}"
+          check "Integration Build (Windows LocalDB)" "${WINDOWS}"
+          check "Acceptance Tests" "${ACCEPTANCE}"
+          check "Acceptance Tests (ARM SQLite)" "${ACCEPTANCE_ARM}"
+          check "Acceptance Tests Coverage Check" "${COVERAGE_CHECK}"
+          if [ "${failed}" -ne 0 ]; then
+            echo "A required Build job did not succeed."
+            exit 1
+          fi
+          echo "All required Build jobs succeeded."
+
+
+  # Release (pipeline standard step 12; replaces release.yml): after a green Build of master (a push, or a Build of
+  # master started by hand after a change to the Octopus process), std-release turns this run's packages into the
+  # Default channel release of cmdemo1-ui: R4 release-order guard (never a commit older than the newest release; PR
+  # versions excluded), R6 no red build of the commit, the image built from build-linux's binaries and write- and
+  # delete-locked, the database and acceptance-test packages, release notes with the build, commit and commit time.
+  # GitHub OIDC only (environment "release"). A docs-only change builds no packages, so it releases nothing.
+  release:
+    needs: [ci, changes, build-linux, build-result]
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      needs.build-result.result == 'success' && needs.changes.outputs.code == 'true'
+    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-release.yml@std-v1.4
+    with:
+      std-ref: std-v1.4
+      version: ${{ needs.ci.outputs.version }}
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
