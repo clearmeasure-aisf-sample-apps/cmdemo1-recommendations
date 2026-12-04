@@ -17,7 +17,7 @@ public class RecommendationMapTests
 
     private static ModelBuilder BuildModel()
     {
-        var options = new DbContextOptionsBuilder<TestContext>().UseInMemoryDatabase("rec-map-test").Options;
+        var options = new DbContextOptionsBuilder<TestContext>().UseSqlite("DataSource=:memory:").Options;
         using var context = new TestContext(options);
         return context.ModelBuilder;
     }
@@ -25,9 +25,7 @@ public class RecommendationMapTests
     [Test]
     public void Map_Should_TargetRecommendationTableInDbo()
     {
-        var modelBuilder = BuildModel();
-
-        var entityType = modelBuilder.Model.FindEntityType(typeof(Recommendation))!;
+        var entityType = BuildModel().Model.FindEntityType(typeof(Recommendation))!;
 
         entityType.GetTableName().ShouldBe("Recommendation");
         entityType.GetSchema().ShouldBe("dbo");
