@@ -2,6 +2,7 @@ using ClearMeasure.Bootcamp.Core.Services;
 
 // ReSharper disable MemberCanBeProtected.Global, MemberCanBePrivate.Global -- Name/Role are abstract API overridden by derived records and exposed to UI
 // ReSharper disable UnusedParameter.Global -- context is part of the IRecommendationStateCommand.Execute contract
+// ReSharper disable MemberAccessedViaBase.Global -- record implements IRecommendationStateCommand for bus dispatch
 namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 
 /// <summary>

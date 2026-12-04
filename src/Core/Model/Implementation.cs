@@ -1,6 +1,7 @@
 // ReSharper disable UnusedMember.Global -- EF-persisted model and public API; consumers (DataAccess/UI) land with wiring
 // ReSharper disable AutoPropertyCanBeMadeGetOnly.Global -- settable model property required by EF binding
 // ReSharper disable MemberCanBePrivate.Global -- EF-bound properties must stay public
+// ReSharper disable UnusedAutoPropertyAccessor.Global -- EF-bound FK/properties get accessors required when persistence lands
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 /// <summary>

@@ -1,5 +1,6 @@
 using ClearMeasure.Bootcamp.Core.Services;
 
+// ReSharper disable MemberAccessedViaBase.Global -- record implements IRecommendationStateCommand for bus dispatch
 namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 
 /// <summary>
