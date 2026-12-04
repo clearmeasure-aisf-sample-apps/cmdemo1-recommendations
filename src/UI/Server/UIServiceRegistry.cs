@@ -37,9 +37,10 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddSingleton<IOptions<AutoReformatOptions>>(sp =>
             Options.Create(new AutoReformatOptions(sp.GetRequiredService<IConfiguration>())));
         this.AddHostedService<AutoReformatAgentService>();
-        // Recommendation Library (#2) + Assessments (#3): explicit DI so concrete handlers are production-referenced
+        // Recommendation Library (#2) + Assessments (#3) + Assessment Recommendations (#4): explicit DI so concrete handlers are production-referenced
         this.AddScoped<RecommendationHandler>();
         this.AddScoped<AssessmentQueryHandler>();
+        this.AddScoped<AssessmentRecommendationHandler>();
         ScanForHandlersAndHealthChecks();
         this.AddScoped<DatabaseMigrationVersionReader>();
         AddHealthReporting();

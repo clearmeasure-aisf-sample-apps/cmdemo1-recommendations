@@ -27,6 +27,9 @@ public class Assessment : EntityBase<Assessment>
     /// <summary>The date and time the assessment was last updated, if any.</summary>
     public DateTime? UpdatedDate { get; init; }
 
-    /// <summary>True while the assessment is not closed.</summary>
+    /// <summary>The recommendations attached to this assessment, derived from library items.</summary>
+    public List<AssessmentRecommendation> Recommendations { get; } = [];
+
+    /// <summary>True when the assessment can still receive recommendations (not Closed).</summary>
     public bool IsOpen() => Status != AssessmentStatus.Closed;
 }

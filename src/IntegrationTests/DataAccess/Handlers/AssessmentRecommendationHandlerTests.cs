@@ -1,0 +1,137 @@
+using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.DataAccess.Handlers;
+using ClearMeasure.Bootcamp.DataAccess.Mappings;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
+using Microsoft.Data.Sqlite;
+using Shouldly;
+
+namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess.Handlers;
+
+/// <summary>
+/// Covers the Gherkin: an open assessment (Draft or Active) plus a library recommendation, when the item is
+/// added, lists a derived recommendation starting in Draft. Uses a fresh SQLite database per test so it does not
+/// depend on the shared integration schema and exercises the real handler against a real database.
+/// </summary>
+[TestFixture]
+public class AssessmentRecommendationHandlerTests
+{
+    private string _dbPath = null!;
+    private DataContext _context = null!;
+    private AssessmentRecommendationHandler _handler = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _dbPath = Path.Combine(Path.GetTempPath(), $"assessrec_{Guid.NewGuid():N}.db");
+        _context = new DataContext(new FileDbConfig($"Data Source={_dbPath}"));
+        _context.Database.EnsureCreated();
+        _handler = new AssessmentRecommendationHandler(_context);
+    }
+
+    [TearDown]
+    public async Task TearDown()
+    {
+        await _context.DisposeAsync();
+        SqliteConnection.ClearAllPools();
+        if (File.Exists(_dbPath)) File.Delete(_dbPath);
+    }
+
+    [Test]
+    public async Task ShouldAddLibraryItem_AndListDerivedDraftRecommendation()
+    {
+        var assessment = await SeedAssessment(status: AssessmentStatus.Draft);
+        var library = await SeedLibraryItem();
+
+        var result = await _handler.Handle(new AddLibraryRecommendationToAssessmentCommand(assessment.Id, library.Id));
+
+        result.Succeeded.ShouldBeTrue(result.Message);
+        result.RecommendationId.ShouldNotBeNull();
+
+        var listed = (await _handler.Handle(new AssessmentRecommendationsQuery(assessment.Id))).ShouldHaveSingleItem();
+        listed.Id.ShouldBe(result.RecommendationId.Value);
+        listed.Pillar.ShouldBe(library.Pillar);
+        listed.Title.ShouldBe(library.Title);
+        listed.Body.ShouldBe(library.Body);
+        listed.LibraryRecommendationId.ShouldBe(library.Id);
+        listed.Status.ShouldBe(RecommendationStatus.Draft);
+    }
+
+    [Test]
+    public async Task ShouldAddLibraryItem_WhenAssessmentIsActive()
+    {
+        var assessment = await SeedAssessment(status: AssessmentStatus.Active);
+        var library = await SeedLibraryItem();
+
+        var result = await _handler.Handle(new AddLibraryRecommendationToAssessmentCommand(assessment.Id, library.Id));
+
+        result.Succeeded.ShouldBeTrue(result.Message);
+        ((await _handler.Handle(new AssessmentRecommendationsQuery(assessment.Id))).ShouldHaveSingleItem())
+            .Status.ShouldBe(RecommendationStatus.Draft);
+    }
+
+    [Test]
+    public async Task ShouldFailWithoutWriting_WhenAssessmentIsClosed()
+    {
+        var assessment = await SeedAssessment(status: AssessmentStatus.Closed);
+        var library = await SeedLibraryItem();
+
+        var result = await _handler.Handle(new AddLibraryRecommendationToAssessmentCommand(assessment.Id, library.Id));
+
+        result.Succeeded.ShouldBeFalse();
+        result.RecommendationId.ShouldBeNull();
+        result.Message.ShouldContain("closed");
+        (await _handler.Handle(new AssessmentRecommendationsQuery(assessment.Id))).ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task ShouldFail_WhenAssessmentDoesNotExist()
+    {
+        var library = await SeedLibraryItem();
+
+        var result = await _handler.Handle(new AddLibraryRecommendationToAssessmentCommand(Guid.NewGuid(), library.Id));
+
+        result.Succeeded.ShouldBeFalse();
+        result.Message.ShouldContain("not found");
+    }
+
+    [Test]
+    public async Task ShouldFail_WhenLibraryItemDoesNotExist()
+    {
+        var assessment = await SeedAssessment(status: AssessmentStatus.Draft);
+
+        var result = await _handler.Handle(new AddLibraryRecommendationToAssessmentCommand(assessment.Id, Guid.NewGuid()));
+
+        result.Succeeded.ShouldBeFalse();
+        result.Message.ShouldContain("not found");
+    }
+
+    private async Task<Assessment> SeedAssessment(AssessmentStatus status)
+    {
+        var client = new ClientAccount { Name = "Client", CreatedDate = DateTime.UtcNow };
+        var assessment = new Assessment
+        {
+            Client = client,
+            Title = "Assessment",
+            Status = status,
+            CreatedDate = DateTime.UtcNow
+        };
+        _context.AddRange(client, assessment);
+        await _context.SaveChangesAsync();
+        return assessment;
+    }
+
+    private async Task<Recommendation> SeedLibraryItem()
+    {
+        var library = new Recommendation
+        {
+            Pillar = "Delivery",
+            Title = "Library item",
+            Body = "Details."
+        };
+        _context.Add(library);
+        await _context.SaveChangesAsync();
+        return library;
+    }
+}
