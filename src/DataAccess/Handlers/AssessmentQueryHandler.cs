@@ -48,18 +48,25 @@ public class AssessmentQueryHandler(DataContext context, TimeProvider time, Crea
             return failure;
         }
 
+        var assessment = ApplyCreate(request, client!);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return new CreateAssessmentResult(true, "Assessment created.", assessment.Id);
+    }
+
+    /// <summary>Builds and registers the assessment for the request; returns the entity with its new id.</summary>
+    private Assessment ApplyCreate(CreateAssessmentCommand request, ClientAccount client)
+    {
         var assessment = new Assessment
         {
-            Client = client!,
+            Client = client,
             Title = request.Title.Trim(),
             Description = request.Description?.Trim(),
             Status = request.Status,
             CreatedDate = time.GetUtcNow().UtcDateTime
         };
         context.Add(assessment);
-        await context.SaveChangesAsync(cancellationToken);
-
-        return new CreateAssessmentResult(true, "Assessment created.", assessment.Id);
+        return assessment;
     }
 
     /// <summary>Returns a failure when shape validation fails or the client does not exist; null when creation may proceed.</summary>
