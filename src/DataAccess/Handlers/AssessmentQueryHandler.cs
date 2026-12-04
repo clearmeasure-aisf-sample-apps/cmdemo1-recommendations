@@ -36,25 +36,21 @@ public class AssessmentQueryHandler(DataContext context, TimeProvider time, Crea
             .SingleOrDefaultAsync(a => a.Id == request.Id, cancellationToken);
     }
 
-    /// <summary>Creates the assessment when shape validation passes. Otherwise returns a Failed result and writes nothing.</summary>
+    /// <summary>Creates the assessment when shape validation passes and the client exists. Otherwise returns a Failed result and writes nothing.</summary>
     public async Task<CreateAssessmentResult> Handle(CreateAssessmentCommand request,
         CancellationToken cancellationToken = default)
     {
-        if (FailedResult(shapeRules.ErrorMessages(request)) is { } failure)
+        var client = await context.Set<ClientAccount>()
+            .SingleOrDefaultAsync(c => c.Id == request.ClientId, cancellationToken);
+
+        if (PrepareCreate(request, client) is { } failure)
         {
             return failure;
         }
 
-        var client = await context.Set<ClientAccount>()
-            .SingleOrDefaultAsync(c => c.Id == request.ClientId, cancellationToken);
-        if (client is null)
-        {
-            return new CreateAssessmentResult(false, $"No client account with id {request.ClientId}.", null);
-        }
-
         var assessment = new Assessment
         {
-            Client = client,
+            Client = client!,
             Title = request.Title.Trim(),
             Description = request.Description?.Trim(),
             Status = request.Status,
@@ -66,6 +62,15 @@ public class AssessmentQueryHandler(DataContext context, TimeProvider time, Crea
         return new CreateAssessmentResult(true, "Assessment created.", assessment.Id);
     }
 
+    /// <summary>Returns a failure when shape validation fails or the client does not exist; null when creation may proceed.</summary>
+    private CreateAssessmentResult? PrepareCreate(CreateAssessmentCommand request, ClientAccount? client) =>
+        FailedResult(shapeRules.ErrorMessages(request)) ?? NoClientResult(client, request);
+
+    /// <summary>Returns a failure when the client is null; null otherwise.</summary>
+    private static CreateAssessmentResult? NoClientResult(ClientAccount? client, CreateAssessmentCommand request) =>
+        client is null ? new CreateAssessmentResult(false, $"No client account with id {request.ClientId}.", null) : null;
+
+    /// <summary>Returns a failure when there are validation violations; null otherwise.</summary>
     private static CreateAssessmentResult? FailedResult(IReadOnlyList<string> violations) =>
         violations.Count > 0
             ? new CreateAssessmentResult(false, string.Join(" ", violations), null)
