@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using MediatR;
@@ -47,7 +48,7 @@ public class RecommendationHandler(DataContext context) :
     public async Task<RecommendationResult> Handle(CreateRecommendationCommand request,
         CancellationToken cancellationToken = default)
     {
-        if (ShapeError(request.Pillar, request.Title, request.Body) is { } shapeFailure)
+        if (RecommendationShapeRule.Validate(request.Pillar, request.Title, request.Body) is { } shapeFailure)
         {
             return RecommendationResult.Failure(shapeFailure);
         }
@@ -78,7 +79,7 @@ public class RecommendationHandler(DataContext context) :
     public async Task<RecommendationResult> Handle(UpdateRecommendationCommand request,
         CancellationToken cancellationToken = default)
     {
-        if (ShapeError(request.Pillar, request.Title, request.Body) is { } shapeFailure)
+        if (RecommendationShapeRule.Validate(request.Pillar, request.Title, request.Body) is { } shapeFailure)
         {
             return RecommendationResult.Failure(shapeFailure);
         }
@@ -128,34 +129,4 @@ public class RecommendationHandler(DataContext context) :
             .ToListAsync(cancellationToken);
         return rows.Select(r => (r.Pillar, r.Title)).ToArray();
     }
-
-    private static string? ShapeError(string pillar, string title, string? body)
-    {
-        if (string.IsNullOrWhiteSpace(pillar) || pillar.Trim().Length > Recommendation.PillarMaxLength)
-        {
-            return PillarError(pillar);
-        }
-
-        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > Recommendation.TitleMaxLength)
-        {
-            return TitleError(title);
-        }
-
-        if (body is { Length: > Recommendation.BodyMaxLength })
-        {
-            return $"'Body' must be at most {Recommendation.BodyMaxLength} characters.";
-        }
-
-        return null;
-    }
-
-    private static string PillarError(string pillar) =>
-        string.IsNullOrWhiteSpace(pillar)
-            ? "'Pillar' must not be empty."
-            : $"'Pillar' must be at most {Recommendation.PillarMaxLength} characters.";
-
-    private static string TitleError(string title) =>
-        string.IsNullOrWhiteSpace(title)
-            ? "'Title' must not be empty."
-            : $"'Title' must be at most {Recommendation.TitleMaxLength} characters.";
 }

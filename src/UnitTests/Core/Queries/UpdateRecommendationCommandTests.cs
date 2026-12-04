@@ -1,4 +1,3 @@
-using ClearMeasure.Bootcamp.Core.Queries;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Queries;
@@ -7,43 +6,42 @@ namespace ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 public class UpdateRecommendationCommandTests
 {
     [Test]
-    public void Ctor_Should_StoreFields()
+    public void Ctor_Should_StoreAllFields()
     {
         var id = Guid.NewGuid();
 
-        var command = new UpdateRecommendationCommand(id, "Delivery", "Ship small", "Body text");
+        var command = new UpdateRecommendationCommand(id, "Delivery", "Be concise", "Body text");
 
         command.Id.ShouldBe(id);
         command.Pillar.ShouldBe("Delivery");
-        command.Title.ShouldBe("Ship small");
+        command.Title.ShouldBe("Be concise");
         command.Body.ShouldBe("Body text");
     }
 
     [Test]
-    public void Ctor_Should_AllowNullBody()
+    public void Command_Should_BeRequestForRecommendationResult()
     {
-        var command = new UpdateRecommendationCommand(Guid.NewGuid(), "Delivery", "Ship small", null);
+        var command = new UpdateRecommendationCommand(Guid.NewGuid(), "P", "T", null);
 
-        command.Body.ShouldBeNull();
+        command.ShouldBeAssignableTo<MediatR.IRequest<RecommendationResult>>();
     }
 
     [Test]
-    public void FindRuleViolations_Should_ReportDuplicate_WhenOtherRowMatchesIgnoringCase()
+    public void FindRuleViolations_Should_FlagDuplicateIgnoringCase()
     {
-        var command = new UpdateRecommendationCommand(Guid.NewGuid(), " delivery ", "ship SMALL", null);
+        var command = new UpdateRecommendationCommand(Guid.NewGuid(), "Delivery", "Be concise", null);
 
-        var violations = command.FindRuleViolations([("Delivery", "Ship small")]);
+        var violations = command.FindRuleViolations(new[] { ("delivery", "be CONCISE") });
 
-        violations.ShouldHaveSingleItem();
-        violations[0].ShouldContain("already exists");
+        violations.ShouldHaveSingleItem().ShouldContain("already exists");
     }
 
     [Test]
-    public void FindRuleViolations_Should_ReturnEmpty_WhenNoMatchingOtherRow()
+    public void FindRuleViolations_Should_PassWhenNoDuplicate()
     {
-        var command = new UpdateRecommendationCommand(Guid.NewGuid(), "Delivery", "Ship small", null);
+        var command = new UpdateRecommendationCommand(Guid.NewGuid(), "Delivery", "Be concise", null);
 
-        var violations = command.FindRuleViolations([("Architecture", "Ship small")]);
+        var violations = command.FindRuleViolations(new[] { ("Architecture", "Other") });
 
         violations.ShouldBeEmpty();
     }

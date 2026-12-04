@@ -1,4 +1,4 @@
-using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.Core.Model;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Queries;
@@ -27,6 +27,6 @@ public class RecommendationsQueryTests
     {
         var query = new RecommendationsQuery();
 
-        query.ShouldBeAssignableTo<MediatR.IRequest<ClearMeasure.Bootcamp.Core.Model.Recommendation[]>>();
+        query.ShouldBeAssignableTo<MediatR.IRequest<Recommendation[]>>();
     }
 }
