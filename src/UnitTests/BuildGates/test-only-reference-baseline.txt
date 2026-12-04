@@ -33,7 +33,6 @@ src/DataAccess/Handlers/EmployeeWorkLoadSummaryQueryHandler.cs :: EmployeeWorkLo
 src/DataAccess/Handlers/FeatureFlagsQueryHandler.cs :: FeatureFlagsQueryHandler
 src/DataAccess/Handlers/NotificationsPanelQueryHandler.cs :: NotificationsPanelQueryHandler
 src/DataAccess/Handlers/RecentWorkOrdersQueryHandler.cs :: RecentWorkOrdersQueryHandler
-src/DataAccess/Handlers/RecommendationHandler.cs :: RecommendationHandler
 src/DataAccess/Handlers/SavedSearchViewHandler.cs :: SavedSearchViewHandler
 src/DataAccess/Handlers/SlaHealthQueryHandler.cs :: SlaHealthQueryHandler
 src/DataAccess/Handlers/TeamQueryHandler.cs :: TeamQueryHandler

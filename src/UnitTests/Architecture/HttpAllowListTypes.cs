@@ -5,8 +5,9 @@ using ClearMeasure.Bootcamp.UI.Client.HealthChecks;
 namespace ClearMeasure.Bootcamp.UnitTests.Architecture;
 
 /// <summary>
-/// Master's HTTP single-API allow-list: the 43 payload types that had a FluentValidation
-/// <c>IValidator&lt;T&gt;</c> registered (excluding the <c>WebServiceMessage</c> envelope).
+/// Master's HTTP single-API allow-list: every concrete <see cref="IRemotableRequest"/> /
+/// <see cref="IRemotableEvent"/> payload type accepted over the single API (excluding the
+/// <c>WebServiceMessage</c> envelope).
 /// </summary>
 internal static class HttpAllowListTypes
 {

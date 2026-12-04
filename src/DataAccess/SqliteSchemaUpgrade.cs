@@ -48,7 +48,7 @@ public static class SqliteSchemaUpgrade
         CREATE INDEX IF NOT EXISTS "IX_TeamMember_EmployeeId" ON "TeamMember" ("EmployeeId");
         """;
 
-    public const string CreateRecommendationSql = """
+    private const string CreateRecommendationSql = """
         CREATE TABLE IF NOT EXISTS "Recommendation" (
             "Id" TEXT NOT NULL CONSTRAINT "PK_Recommendation" PRIMARY KEY,
             "Pillar" TEXT NOT NULL,

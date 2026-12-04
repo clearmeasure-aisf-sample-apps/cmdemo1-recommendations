@@ -46,8 +46,8 @@ public class RecommendationHandlerTests
         await Handler().Handle(new CreateRecommendationCommand("Architecture", $"Third {_tag}", null));
 
         var delivery = (await Handler().Handle(new RecommendationsQuery("DELIVERY")))
-            .Where(r => Owns(r)).ToArray();
-        var all = (await Handler().Handle(new RecommendationsQuery())).Where(r => Owns(r)).ToArray();
+            .Where(Owns).ToArray();
+        var all = (await Handler().Handle(new RecommendationsQuery())).Where(Owns).ToArray();
 
         delivery.Select(r => r.Title).ShouldBe([$"First {_tag}", $"Second {_tag}"]);
         all.Select(r => r.Pillar).ShouldAllBe(p => p.Equals("Delivery", StringComparison.OrdinalIgnoreCase) ||
@@ -125,6 +125,6 @@ public class RecommendationHandlerTests
     private async Task<Recommendation[]> OwnRecommendations()
     {
         var recommendations = await Handler().Handle(new RecommendationsQuery());
-        return recommendations.Where(r => Owns(r)).ToArray();
+        return recommendations.Where(Owns).ToArray();
     }
 }
