@@ -61,7 +61,7 @@ public class AssessmentQueryHandlerTests
         var result = await _handler.Handle(new AssessmentsByClientQuery(client.Id));
 
         result.Length.ShouldBe(2);
-        result.Select(a => a.Title).OrderBy(t => t).ShouldBe(["First", "Second"]);
+        result.Select(a => a.Title).OrderBy(t => t, StringComparer.Ordinal).ShouldBe(["First", "Second"]);
     }
 
     [Test]
@@ -83,14 +83,14 @@ public class AssessmentQueryHandlerTests
         _context.Add(client);
         await _context.SaveChangesAsync();
 
-        var assessment = new Assessment { Client = client, Title = "Detail", Status = AssessmentStatus.Active, CreatedDate = DateTime.UtcNow };
+        var assessment = ObjectMother.Assessment(client, "Detail", AssessmentStatus.Active);
         _context.Add(assessment);
         await _context.SaveChangesAsync();
 
         var result = await _handler.Handle(new AssessmentByIdQuery(assessment.Id));
 
         result.ShouldNotBeNull();
-        result!.Title.ShouldBe("Detail");
+        result.Title.ShouldBe("Detail");
         result.Client!.Name.ShouldBe("Alice");
     }
 

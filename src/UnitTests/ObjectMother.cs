@@ -85,10 +85,10 @@ public static class ObjectMother
         };
 
     /// <summary>A client account with the given name and optional email address.</summary>
-    public static ClientAccount ClientAccount(
+    private static ClientAccount ClientAccount(
         string name = "Test",
         string? emailAddress = null) =>
-        new ClientAccount
+        new()
         {
             Name = name,
             EmailAddress = emailAddress ?? $"{name}@example.test",
@@ -100,14 +100,13 @@ public static class ObjectMother
         ClientAccount? client = null,
         string title = "Assessment",
         AssessmentStatus status = AssessmentStatus.Draft) =>
-        new Assessment
+        new()
         {
             Client = client ?? ClientAccount(),
             Title = title,
             Status = status,
             CreatedDate = DateTime.UtcNow
         };
-
 
     private static void ConfigureBogus()
     {

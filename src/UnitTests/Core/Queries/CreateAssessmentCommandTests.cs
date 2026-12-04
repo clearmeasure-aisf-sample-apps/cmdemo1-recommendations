@@ -57,6 +57,6 @@ public class CreateAssessmentCommandTests
         var attribute = typeof(CreateAssessmentCommand).GetCustomAttribute<RequiresFeatureAttribute>();
 
         attribute.ShouldNotBeNull();
-        attribute!.FeatureName.ShouldBe(FeatureFlagNames.Assessments);
+        attribute.FeatureName.ShouldBe(FeatureFlagNames.Assessments);
     }
 }

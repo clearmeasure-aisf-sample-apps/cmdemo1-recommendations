@@ -19,11 +19,14 @@ public class Assessment : EntityBase<Assessment>
     public string? Description { get; init; }
 
     /// <summary>The current lifecycle state of the assessment.</summary>
-    public AssessmentStatus Status { get; set; } = AssessmentStatus.Draft;
+    public AssessmentStatus Status { get; init; } = AssessmentStatus.Draft;
 
     /// <summary>The date and time the assessment was created.</summary>
     public DateTime CreatedDate { get; init; }
 
     /// <summary>The date and time the assessment was last updated, if any.</summary>
-    public DateTime? UpdatedDate { get; set; }
+    public DateTime? UpdatedDate { get; init; }
+
+    /// <summary>True while the assessment is not closed.</summary>
+    public bool IsOpen() => Status != AssessmentStatus.Closed;
 }

@@ -5,6 +5,7 @@ using ClearMeasure.Bootcamp.Core.Validation;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.DataAccess;
 using ClearMeasure.Bootcamp.DataAccess.FeatureFlags;
+using ClearMeasure.Bootcamp.DataAccess.Handlers;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.McpServer;
@@ -36,6 +37,9 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddSingleton<IOptions<AutoReformatOptions>>(sp =>
             Options.Create(new AutoReformatOptions(sp.GetRequiredService<IConfiguration>())));
         this.AddHostedService<AutoReformatAgentService>();
+        // Recommendation Library (#2) + Assessments (#3): explicit DI so concrete handlers are production-referenced
+        this.AddScoped<RecommendationHandler>();
+        this.AddScoped<AssessmentQueryHandler>();
         ScanForHandlersAndHealthChecks();
         this.AddScoped<DatabaseMigrationVersionReader>();
         AddHealthReporting();

@@ -35,7 +35,7 @@ public class AssessmentMap : IEntityFrameworkMapping
         entity.HasOne(e => e.Client)
             .WithMany(c => c.Assessments)
             .HasForeignKey("ClientId")
-            .IsRequired(true)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
 
         entity.Navigation(e => e.Client).AutoInclude();
