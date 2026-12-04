@@ -187,6 +187,13 @@ public sealed class WorkOrderBuilder
             Priority = _priority,
             WaitingOnVendorSince = _waitingOnVendorSince
         };
+        ApplyIdentityAndOwner(order);
+        return order;
+    }
+
+    /// <summary>Applies the optional fixed identity and implementation owner onto a freshly built work order.</summary>
+    private void ApplyIdentityAndOwner(WorkOrder order)
+    {
         if (_id.HasValue)
         {
             order.Id = _id.Value;
@@ -196,8 +203,6 @@ public sealed class WorkOrderBuilder
         {
             order.SetImplementationOwner(_implementationOwner);
         }
-
-        return order;
     }
 
     /// <summary>Catalog of <paramref name="count"/> draft work orders numbered WO-001…</summary>
