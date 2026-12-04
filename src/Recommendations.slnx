@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Analyzers/">
+    <Project Path="Analyzers/ClearMeasure.NpoAnalyzers/ClearMeasure.NpoAnalyzers.csproj" />
+  </Folder>
+  <Project Path="UnitTests/UnitTests.csproj" />
+</Solution>

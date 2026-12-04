@@ -1,0 +1,19 @@
+<Project>
+  <!-- Ported from cmdemo1-workorders (#1535/#1516): warnings fail the build, SDK 10.0 analyzer set,
+       and ClearMeasure.NpoAnalyzers runs as a build analyzer in every src project except itself. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>10.0</AnalysisLevel>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <NpoAnalyzersProject>$(MSBuildThisFileDirectory)Analyzers\ClearMeasure.NpoAnalyzers\ClearMeasure.NpoAnalyzers.csproj</NpoAnalyzersProject>
+  </PropertyGroup>
+
+  <!-- UnitTests compiles against the analyzer assembly (constructs analyzers, reads internals), so it
+       adds its own ProjectReference with ReferenceOutputAssembly=true; exclude it here to avoid a duplicate. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'ClearMeasure.NpoAnalyzers' and '$(MSBuildProjectName)' != 'UnitTests'">
+    <ProjectReference Include="$(NpoAnalyzersProject)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
