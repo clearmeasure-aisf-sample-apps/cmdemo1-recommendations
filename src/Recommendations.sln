@@ -58,9 +58,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UI.Shared", "UI.Shared\UI.S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LlmGateway", "LlmGateway\LlmGateway.csproj", "{0695CD9E-D6F4-45F7-A987-179559A15307}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Recommendations.AppHost", "Recommendations.AppHostRecommendations.AppHost.csproj", "{860E8A0D-D18F-4F77-A05F-E5E44A74B33F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Recommendations.AppHost", "Recommendations.AppHost\Recommendations.AppHost.csproj", "{860E8A0D-D18F-4F77-A05F-E5E44A74B33F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Recommendations.ServiceDefaults", "Recommendations.ServiceDefaultsRecommendations.ServiceDefaults.csproj", "{FC260CB2-2E2F-CD1C-B930-40E7DEE26E48}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Recommendations.ServiceDefaults", "Recommendations.ServiceDefaults\Recommendations.ServiceDefaults.csproj", "{FC260CB2-2E2F-CD1C-B930-40E7DEE26E48}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Worker", "Worker\Worker.csproj", "{AE2E7A56-B64A-4E4C-A342-D4C1737EB7F6}"
 EndProject

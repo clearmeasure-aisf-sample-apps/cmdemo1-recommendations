@@ -62,7 +62,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Recommendations.ServiceDefaultsRecommendations.ServiceDefaults.csproj" />
+		<ProjectReference Include="..\Recommendations.ServiceDefaults\Recommendations.ServiceDefaults.csproj" />
 		<ProjectReference Include="..\Core\Core.csproj" />
 		<ProjectReference Include="..\Database\Database.csproj" />
 		<ProjectReference Include="..\UI\Client\UI.Client.csproj" />

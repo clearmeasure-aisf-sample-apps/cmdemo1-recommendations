@@ -33,7 +33,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Recommendations.ServiceDefaultsRecommendations.ServiceDefaults.csproj" />
+		<ProjectReference Include="..\..\Recommendations.ServiceDefaults\Recommendations.ServiceDefaults.csproj" />
 		<ProjectReference Include="..\..\Core\Core.csproj" />
 		<ProjectReference Include="..\..\DataAccess\DataAccess.csproj" />
 		<ProjectReference Include="..\..\LlmGateway\LlmGateway.csproj" />
