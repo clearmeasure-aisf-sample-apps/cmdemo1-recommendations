@@ -18,6 +18,8 @@ public class AssessmentRecommendationMap : IEntityFrameworkMapping
                 .ValueGeneratedOnAdd()
                 .HasDefaultValue(Guid.Empty);
             MapColumns(entity);
+            entity.Ignore(e => e.Creator);
+            entity.Ignore(e => e.Implementation);
             MapRelationships(entity);
         });
     }
@@ -27,7 +29,10 @@ public class AssessmentRecommendationMap : IEntityFrameworkMapping
         entity.Property(e => e.Pillar).IsRequired().HasMaxLength(AssessmentRecommendation.PillarMaxLength);
         entity.Property(e => e.Title).IsRequired().HasMaxLength(AssessmentRecommendation.TitleMaxLength);
         entity.Property(e => e.Body).IsRequired(false).HasMaxLength(AssessmentRecommendation.BodyMaxLength);
-        entity.Property(e => e.Status).HasConversion<byte>().IsRequired();
+        entity.Property(e => e.Status)
+            .HasConversion(new RecommendationStatusConverter())
+            .HasMaxLength(3)
+            .IsRequired();
     }
 
     private static void MapRelationships(EntityTypeBuilder<AssessmentRecommendation> entity)
