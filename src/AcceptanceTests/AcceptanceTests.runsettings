@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <NUnit>
+    <!-- Match assembly LevelOfParallelism and the runner core count (4 on ubuntu-latest).
+         One Chromium per worker (WorkerBrowserPool); new context per test.
+         Regenerate from cores: pwsh scripts/acceptance/Write-AcceptanceRunSettings.ps1 -->
+    <NumberOfTestWorkers>4</NumberOfTestWorkers>
+  </NUnit>
+  <LoggerRunSettings>
+    <Loggers>
+      <Logger friendlyName="console" enabled="True">
+        <Configuration>
+          <Verbosity>normal</Verbosity>
+        </Configuration>
+      </Logger>
+    </Loggers>
+  </LoggerRunSettings>
+</RunSettings>
