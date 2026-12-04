@@ -37,7 +37,7 @@ public static class SolutionArchitecture
         new(DataAccess, "ClearMeasure.Bootcamp.DataAccess", [Core]),
         new(LlmGateway, "ClearMeasure.Bootcamp.LlmGateway", [Core]),
         new("Database", "ClearMeasure.Bootcamp.Database", []),
-        new(ServiceDefaults, "ChurchBulletin.ServiceDefaults", []),
+        new(ServiceDefaults, "Recommendations.ServiceDefaults", []),
         new(UiShared, "ClearMeasure.Bootcamp.UI.Shared", [Core, LlmGateway]),
         new("UI.Client", "ClearMeasure.Bootcamp.UI.Client", [Core, UiShared, LlmGateway]),
         new("UI.Api", "ClearMeasure.Bootcamp.UI.Api", [Core]),

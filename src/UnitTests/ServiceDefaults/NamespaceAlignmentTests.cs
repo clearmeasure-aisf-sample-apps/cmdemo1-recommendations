@@ -14,20 +14,20 @@ public class NamespaceAlignmentTests
     }
 
     [Test]
-    public void ServiceDefaultsExtensions_ShouldLiveInChurchBulletinServiceDefaultsNamespace()
+    public void ServiceDefaultsExtensions_ShouldLiveInRecommendationsServiceDefaultsNamespace()
     {
-        typeof(Extensions).Namespace.ShouldBe("ChurchBulletin.ServiceDefaults");
+        typeof(Extensions).Namespace.ShouldBe("Recommendations.ServiceDefaults");
     }
 
     [Test]
-    public void LogEntry_ShouldLiveInChurchBulletinServiceDefaultsNamespace()
+    public void LogEntry_ShouldLiveInRecommendationsServiceDefaultsNamespace()
     {
-        typeof(LogEntry).Namespace.ShouldBe("ChurchBulletin.ServiceDefaults");
+        typeof(LogEntry).Namespace.ShouldBe("Recommendations.ServiceDefaults");
     }
 
     [Test]
-    public void CorrelationIdMiddleware_ShouldLiveInChurchBulletinServiceDefaultsNamespace()
+    public void CorrelationIdMiddleware_ShouldLiveInRecommendationsServiceDefaultsNamespace()
     {
-        typeof(CorrelationIdMiddleware).Namespace.ShouldBe("ChurchBulletin.ServiceDefaults");
+        typeof(CorrelationIdMiddleware).Namespace.ShouldBe("Recommendations.ServiceDefaults");
     }
 }
