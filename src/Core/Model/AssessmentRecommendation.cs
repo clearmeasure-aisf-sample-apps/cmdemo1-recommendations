@@ -1,8 +1,15 @@
+using ClearMeasure.Bootcamp.Core.Model.StateCommands;
+using ClearMeasure.Bootcamp.Core.Services;
+
+// ReSharper disable UnusedMember.Global -- lifecycle model surface consumed by UI, DataAccess, and state commands (wiring expands in follow-up PRs)
+// ReSharper disable AutoPropertyCanBeMadeGetOnly.Global -- setters required for lifecycle transitions and forthcoming persistence
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 /// <summary>
 /// A recommendation attached to an assessment, derived from a library <see cref="Recommendation"/>. The
 /// pillar, title and body are copied at creation time; later edits to the library item do not change it.
+/// Its lifecycle is Draft → Recommended → Accepted | Rejected; accepting starts an
+/// <see cref="Implementation"/> in the Not Started state.
 /// </summary>
 public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
 {
@@ -41,7 +48,58 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     public Guid? LibraryRecommendationId { get; init; }
 
     /// <summary>The lifecycle state of this recommendation. New rows start in <see cref="RecommendationStatus.Draft"/>.</summary>
-    public RecommendationStatus Status { get; init; } = RecommendationStatus.Draft;
+    public RecommendationStatus Status { get; set; } = RecommendationStatus.Draft;
+
+    /// <summary>The employee who created the assessment recommendation.</summary>
+    public Employee? Creator { get; set; }
+
+    /// <summary>When the assessment recommendation was created.</summary>
+    public DateTime? CreatedDate { get; init; }
+
+    /// <summary>
+    /// The implementation started when this recommendation was accepted. Null until the recommendation
+    /// is <see cref="RecommendationStatus.Accepted"/>.
+    /// </summary>
+    public Implementation? Implementation { get; set; }
+
+    /// <summary>Human display of the current status.</summary>
+    public string FriendlyStatus => Status.Display;
+
+    /// <summary>
+    /// The lifecycle state commands that can currently act on this recommendation for the given user
+    /// (for example Recommend, Accept, Reject), in workflow order.
+    /// </summary>
+    public IRecommendationStateCommand[] GetValidStateCommands(Employee currentUser)
+    {
+        IRecommendationStateCommand[] commands =
+        [
+            new DraftToRecommendedCommand(this, currentUser),
+            new RecommendedToAcceptedCommand(this, currentUser),
+            new RecommendedToRejectedCommand(this, currentUser)
+        ];
+
+        return commands.Where(command => command.IsValid()).ToArray();
+    }
+
+    /// <summary>The single status-transition path: sets <see cref="Status"/> to <paramref name="status"/>.</summary>
+    public void ChangeStatus(RecommendationStatus status)
+    {
+        Status = status;
+    }
+
+    /// <summary>
+    /// Ensures this recommendation has an implementation in the Not Started state, creating one if absent.
+    /// Called when the recommendation is accepted; idempotent, so re-accepting never creates a second
+    /// implementation. The resulting implementation is reachable via <see cref="Implementation"/>.
+    /// </summary>
+    public void StartImplementation()
+    {
+        Implementation ??= new Implementation
+        {
+            AssessmentRecommendationId = Id,
+            Status = ImplementationStatus.NotStarted
+        };
+    }
 
     /// <summary>
     /// Creates a new assessment recommendation derived from the given library item, copying pillar, title and

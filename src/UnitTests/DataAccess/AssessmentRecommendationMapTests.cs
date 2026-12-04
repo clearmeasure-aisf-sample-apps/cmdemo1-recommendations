@@ -35,14 +35,13 @@ public class AssessmentRecommendationMapTests
     }
 
     [Test]
-    public void Map_Should_ConvertStatusToByte()
+    public void Map_Should_PersistStatusAsThreeCharacterCode()
     {
         var entityType = BuildModel().FindEntityType(typeof(AssessmentRecommendation))!;
 
-        // The byte conversion stores the enum as an integer column; assert the store type is integral.
         var property = entityType.FindProperty(nameof(AssessmentRecommendation.Status))!;
         property.ClrType.ShouldBe(typeof(RecommendationStatus));
-        property.GetColumnType().ShouldBe("INTEGER");
+        property.GetMaxLength().ShouldBe(3);
     }
 
     [Test]

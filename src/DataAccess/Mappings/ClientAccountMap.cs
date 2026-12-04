@@ -16,6 +16,7 @@ public class ClientAccountMap : IEntityFrameworkMapping
                 .ValueGeneratedOnAdd()
                 .HasDefaultValue(Guid.Empty);
             MapColumns(entity);
+            entity.Ignore(e => e.Assessments);
         });
     }
 
