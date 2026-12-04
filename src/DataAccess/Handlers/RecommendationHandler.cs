@@ -131,24 +131,14 @@ public class RecommendationHandler(DataContext context) :
 
     private static string? ShapeError(string pillar, string title, string? body)
     {
-        if (string.IsNullOrWhiteSpace(pillar))
+        if (string.IsNullOrWhiteSpace(pillar) || pillar.Trim().Length > Recommendation.PillarMaxLength)
         {
-            return "'Pillar' must not be empty.";
+            return PillarError(pillar);
         }
 
-        if (pillar.Trim().Length > Recommendation.PillarMaxLength)
+        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > Recommendation.TitleMaxLength)
         {
-            return $"'Pillar' must be at most {Recommendation.PillarMaxLength} characters.";
-        }
-
-        if (string.IsNullOrWhiteSpace(title))
-        {
-            return "'Title' must not be empty.";
-        }
-
-        if (title.Trim().Length > Recommendation.TitleMaxLength)
-        {
-            return $"'Title' must be at most {Recommendation.TitleMaxLength} characters.";
+            return TitleError(title);
         }
 
         if (body is { Length: > Recommendation.BodyMaxLength })
@@ -158,4 +148,14 @@ public class RecommendationHandler(DataContext context) :
 
         return null;
     }
+
+    private static string PillarError(string pillar) =>
+        string.IsNullOrWhiteSpace(pillar)
+            ? "'Pillar' must not be empty."
+            : $"'Pillar' must be at most {Recommendation.PillarMaxLength} characters.";
+
+    private static string TitleError(string title) =>
+        string.IsNullOrWhiteSpace(title)
+            ? "'Title' must not be empty."
+            : $"'Title' must be at most {Recommendation.TitleMaxLength} characters.";
 }
