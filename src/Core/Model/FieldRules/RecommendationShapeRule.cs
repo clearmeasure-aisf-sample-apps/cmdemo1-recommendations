@@ -20,7 +20,7 @@ public static class RecommendationShapeRule
         string.IsNullOrWhiteSpace(value) ? $"'{fieldName}' must not be empty." : TooLong(value, maxLength, fieldName);
 
     private static string? TooLong(string? value, int maxLength, string fieldName) =>
-        value is { Length: var length } && value.Trim().Length > maxLength
+        value is not null && value.Trim().Length > maxLength
             ? $"'{fieldName}' must be at most {maxLength} characters."
             : null;
 }

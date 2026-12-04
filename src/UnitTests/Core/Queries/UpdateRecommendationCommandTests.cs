@@ -32,7 +32,7 @@ public class UpdateRecommendationCommandTests
     {
         var command = new UpdateRecommendationCommand(Guid.NewGuid(), "Delivery", "Be concise", null);
 
-        var violations = command.FindRuleViolations(new[] { ("delivery", "be CONCISE") });
+        var violations = command.FindRuleViolations([("delivery", "be CONCISE")]);
 
         violations.ShouldHaveSingleItem().ShouldContain("already exists");
     }
@@ -42,7 +42,7 @@ public class UpdateRecommendationCommandTests
     {
         var command = new UpdateRecommendationCommand(Guid.NewGuid(), "Delivery", "Be concise", null);
 
-        var violations = command.FindRuleViolations(new[] { ("Architecture", "Other") });
+        var violations = command.FindRuleViolations([("Architecture", "Other")]);
 
         violations.ShouldBeEmpty();
     }
