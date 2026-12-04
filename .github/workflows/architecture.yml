@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           names=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/artifacts" --jq '[.artifacts[].name] | join(" ")')
           artifact=none
-          case " $names " in *" container-image "*) artifact=container-image ;; *" churchbulletin-nuget-packages "*) artifact=churchbulletin-nuget-packages ;; esac
+          case " $names " in *" container-image "*) artifact=container-image ;; *" recommendations-nuget-packages "*) artifact=recommendations-nuget-packages ;; esac
           echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
           if [ "$artifact" = none ]; then echo "SKIP the Build run kept no image and no packages: nothing to describe"; fi
 
@@ -111,12 +111,12 @@ jobs:
       # builds an image runs it as a container, started as the Dockerfile says; one whose Release zips the files runs
       # them on App Service, where the entry assembly is the one application of the folder.
       - name: Read the UI package
-        if: steps.find.outputs.artifact == 'churchbulletin-nuget-packages'
+        if: steps.find.outputs.artifact == 'recommendations-nuget-packages'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $package = Get-ChildItem -Path ./artifact -Filter 'ChurchBulletin.UI.*.nupkg' | Select-Object -First 1
-          if (-not $package) { throw 'ChurchBulletin.UI package not found in the build artifact' }
+          $package = Get-ChildItem -Path ./artifact -Filter 'Recommendations.UI.*.nupkg' | Select-Object -First 1
+          if (-not $package) { throw 'Recommendations.UI package not found in the build artifact' }
           Expand-Archive -LiteralPath $package.FullName -DestinationPath ./package-extract -Force
           $dll = Get-ChildItem -Path ./package-extract -Filter 'ClearMeasure.Bootcamp.UI.Server.dll' -Recurse | Select-Object -First 1
           if (-not $dll) { throw 'ClearMeasure.Bootcamp.UI.Server.dll not found in the UI package' }

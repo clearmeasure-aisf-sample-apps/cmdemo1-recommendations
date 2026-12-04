@@ -38,7 +38,7 @@
     "$comment": "std-v1.4 (rollout step 12): std-release downloads the Build's packages, runs the prepare hook (UI files, build facts, the private build's word, the acceptance tests trimmed to Linux x64), builds and pushes the image (tag write- and delete-locked), pushes the database and acceptance-test packages, and creates the Default channel release. R4 (release-order guard, PR versions excluded) is the skip-release check.",
     "artifacts": [
       {
-        "name": "churchbulletin-nuget-packages",
+        "name": "recommendations-nuget-packages",
         "path": "packages"
       }
     ],
@@ -49,8 +49,8 @@
       "repository": "cmdemo1/ui"
     },
     "packages": [
-      "packages/ChurchBulletin.Database.{version}.nupkg",
-      "octopus-packages/ChurchBulletin.AcceptanceTests.{version}.zip"
+      "packages/Recommendations.Database.{version}.nupkg",
+      "octopus-packages/Recommendations.AcceptanceTests.{version}.zip"
     ],
     "channel": "Default"
   }

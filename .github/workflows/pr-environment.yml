@@ -304,7 +304,7 @@ jobs:
             --workflow publish-image.yml \
             --sha "${{ github.sha }}" \
             --ref "${{ github.ref_name }}" \
-            --require-artifact churchbulletin-nuget-packages-pr \
+            --require-artifact recommendations-nuget-packages-pr \
             --dispatch-if-missing \
             --timeout-seconds 900
 
@@ -312,7 +312,7 @@ jobs:
         if: steps.mutate.outputs.allow == 'true'
         uses: actions/download-artifact@v8
         with:
-          name: churchbulletin-nuget-packages-pr
+          name: recommendations-nuget-packages-pr
           path: ./packages
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ steps.publish.outputs.run_id }}
@@ -352,7 +352,7 @@ jobs:
         uses: OctopusDeploy/push-package-action@v4
         with:
           packages: |
-            packages/ChurchBulletin.Database.${{ steps.version.outputs.version }}.nupkg
+            packages/Recommendations.Database.${{ steps.version.outputs.version }}.nupkg
           overwrite_mode: IgnoreIfExists
 
       - name: Create Pull requests channel release

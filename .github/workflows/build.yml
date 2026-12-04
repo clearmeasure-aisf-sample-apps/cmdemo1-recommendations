@@ -292,7 +292,7 @@ jobs:
         uses: actions/upload-artifact@v7
         timeout-minutes: 3
         with:
-          name: churchbulletin-nuget-packages
+          name: recommendations-nuget-packages
           path: build/*.nupkg
           retention-days: 2
 
@@ -652,7 +652,7 @@ jobs:
       - name: Download NuGet Packages
         uses: actions/download-artifact@v8
         with:
-          name: churchbulletin-nuget-packages
+          name: recommendations-nuget-packages
           path: ./packages
 
       - name: Publish nupkgs to GitHub Packages
