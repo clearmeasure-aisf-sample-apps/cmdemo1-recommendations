@@ -60,12 +60,19 @@ jobs:
             --repo "${{ github.repository }}" \
             --head "${{ github.ref_name }}"
 
-      - name: Skip when no open pull request
+      - name: Skip when no open pull request or Azure ACR vars missing
         id: gate
+        env:
+          AZURE_CLIENT_ID_ACR_PUSH: ${{ vars.AZURE_CLIENT_ID_ACR_PUSH }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
         run: |
           set -euo pipefail
           if [ -z "${{ steps.pr.outputs.pr_number }}" ]; then
             echo "No open pull request for branch ${{ github.ref_name }}; skipping publish."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$AZURE_CLIENT_ID_ACR_PUSH" ] || [ -z "$AZURE_TENANT_ID" ] || [ -z "$AZURE_SUBSCRIPTION_ID" ]; then
+            echo "Azure ACR push identity vars are blank (client-id, tenant-id, subscription-id); skipping publish."
             echo "should_publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "should_publish=true" >> "$GITHUB_OUTPUT"
