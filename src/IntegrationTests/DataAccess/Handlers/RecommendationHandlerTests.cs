@@ -122,7 +122,7 @@ public class RecommendationHandlerTests
     private bool Owns(Recommendation recommendation) =>
         recommendation.Title.EndsWith(_tag, StringComparison.Ordinal);
 
-    private Task<Recommendation[]> OwnRecommendations() async
+    private async Task<Recommendation[]> OwnRecommendations()
     {
         var recommendations = await Handler().Handle(new RecommendationsQuery());
         return recommendations.Where(r => Owns(r)).ToArray();
