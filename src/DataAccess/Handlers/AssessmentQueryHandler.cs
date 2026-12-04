@@ -58,7 +58,7 @@ public class AssessmentQueryHandler(DataContext context, TimeProvider time, Crea
             Title = request.Title.Trim(),
             Description = request.Description?.Trim(),
             Status = request.Status,
-            CreatedDate = time.GetUtcNow()
+            CreatedDate = time.GetUtcNow().UtcDateTime
         };
         context.Add(assessment);
         await context.SaveChangesAsync(cancellationToken);

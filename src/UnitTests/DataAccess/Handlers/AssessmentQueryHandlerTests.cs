@@ -4,6 +4,7 @@ using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Validation;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
@@ -41,19 +42,19 @@ public class AssessmentQueryHandlerTests
     [Test]
     public async Task Should_ReturnAssessmentsForClient_When_ListedByClient()
     {
-        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTimeOffset.UtcNow };
+        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTime.UtcNow };
         _context.Add(client);
         await _context.SaveChangesAsync();
 
-        var a1 = new Assessment { Client = client, Title = "First", Status = AssessmentStatus.Draft, CreatedDate = DateTimeOffset.UtcNow };
-        var a2 = new Assessment { Client = client, Title = "Second", Status = AssessmentStatus.Active, CreatedDate = DateTimeOffset.UtcNow.AddDays(1) };
+        var a1 = new Assessment { Client = client, Title = "First", Status = AssessmentStatus.Draft, CreatedDate = DateTime.UtcNow };
+        var a2 = new Assessment { Client = client, Title = "Second", Status = AssessmentStatus.Active, CreatedDate = DateTime.UtcNow.AddDays(1) };
         _context.AddRange(a1, a2);
         await _context.SaveChangesAsync();
 
-        var otherClient = new ClientAccount { Name = "Bob", CreatedDate = DateTimeOffset.UtcNow };
+        var otherClient = new ClientAccount { Name = "Bob", CreatedDate = DateTime.UtcNow };
         _context.Add(otherClient);
         await _context.SaveChangesAsync();
-        var a3 = new Assessment { Client = otherClient, Title = "Other", Status = AssessmentStatus.Draft, CreatedDate = DateTimeOffset.UtcNow };
+        var a3 = new Assessment { Client = otherClient, Title = "Other", Status = AssessmentStatus.Draft, CreatedDate = DateTime.UtcNow };
         _context.Add(a3);
         await _context.SaveChangesAsync();
 
@@ -66,7 +67,7 @@ public class AssessmentQueryHandlerTests
     [Test]
     public async Task Should_ReturnNull_When_AssessmentNotFound()
     {
-        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTimeOffset.UtcNow };
+        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTime.UtcNow };
         _context.Add(client);
         await _context.SaveChangesAsync();
 
@@ -78,11 +79,11 @@ public class AssessmentQueryHandlerTests
     [Test]
     public async Task Should_ReturnAssessmentWithClient_When_FoundById()
     {
-        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTimeOffset.UtcNow };
+        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTime.UtcNow };
         _context.Add(client);
         await _context.SaveChangesAsync();
 
-        var assessment = new Assessment { Client = client, Title = "Detail", Status = AssessmentStatus.Active, CreatedDate = DateTimeOffset.UtcNow };
+        var assessment = new Assessment { Client = client, Title = "Detail", Status = AssessmentStatus.Active, CreatedDate = DateTime.UtcNow };
         _context.Add(assessment);
         await _context.SaveChangesAsync();
 
@@ -96,7 +97,7 @@ public class AssessmentQueryHandlerTests
     [Test]
     public async Task Should_CreateAssessment_When_ValidCommand()
     {
-        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTimeOffset.UtcNow };
+        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTime.UtcNow };
         _context.Add(client);
         await _context.SaveChangesAsync();
 
@@ -114,7 +115,7 @@ public class AssessmentQueryHandlerTests
     [Test]
     public async Task Should_ReturnFailed_When_TitleIsEmpty()
     {
-        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTimeOffset.UtcNow };
+        var client = new ClientAccount { Name = "Alice", CreatedDate = DateTime.UtcNow };
         _context.Add(client);
         await _context.SaveChangesAsync();
 
@@ -134,14 +135,5 @@ public class AssessmentQueryHandlerTests
 
         result.Succeeded.ShouldBeFalse();
         result.Id.ShouldBeNull();
-    }
-
-    private sealed class FileDbConfig(string connectionString) : IDatabaseConfiguration
-    {
-        public string GetConnectionString() => connectionString;
-
-        public void ResetConnectionPool()
-        {
-        }
     }
 }

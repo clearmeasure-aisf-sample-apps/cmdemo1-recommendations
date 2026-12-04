@@ -92,7 +92,7 @@ public static class ObjectMother
         {
             Name = name,
             EmailAddress = emailAddress ?? $"{name}@example.test",
-            CreatedDate = DateTimeOffset.UtcNow
+            CreatedDate = DateTime.UtcNow
         };
 
     /// <summary>An assessment for a client account, optionally with a title and status.</summary>
@@ -105,7 +105,7 @@ public static class ObjectMother
             Client = client ?? ClientAccount(),
             Title = title,
             Status = status,
-            CreatedDate = DateTimeOffset.UtcNow
+            CreatedDate = DateTime.UtcNow
         };
 
 

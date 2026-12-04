@@ -16,7 +16,7 @@ public class ClientAccount : EntityBase<ClientAccount>
     public string? EmailAddress { get; init; }
 
     /// <summary>The date and time the account was created.</summary>
-    public DateTimeOffset CreatedDate { get; init; } = default;
+    public DateTime CreatedDate { get; init; }
 
     /// <summary>Assessments belonging to this client.</summary>
     public ICollection<Assessment> Assessments { get; set; } = [];

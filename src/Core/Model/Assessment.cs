@@ -22,8 +22,8 @@ public class Assessment : EntityBase<Assessment>
     public AssessmentStatus Status { get; set; } = AssessmentStatus.Draft;
 
     /// <summary>The date and time the assessment was created.</summary>
-    public DateTimeOffset CreatedDate { get; init; } = default;
+    public DateTime CreatedDate { get; init; }
 
     /// <summary>The date and time the assessment was last updated, if any.</summary>
-    public DateTimeOffset? UpdatedDate { get; set; }
+    public DateTime? UpdatedDate { get; set; }
 }
