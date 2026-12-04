@@ -22,7 +22,7 @@ public class BuildFactsWorkflowTests
 
         config.ShouldContain("\"prepare\": \"pwsh -NoProfile -File scripts/ci/release-prepare.ps1\"");
         config.ShouldContain("\"dockerfile\": \"Dockerfile\"");
-        config.ShouldContain("\"name\": \"churchbulletin-nuget-packages\"");
+        config.ShouldContain("\"name\": \"recommendations-nuget-packages\"");
     }
 
     [Test]

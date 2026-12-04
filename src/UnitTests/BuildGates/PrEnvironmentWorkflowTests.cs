@@ -126,7 +126,7 @@ public class PrEnvironmentWorkflowTests
         text.ShouldContain("off this check's clock");
         text.ShouldContain("Sticky PR artifact comment");
         text.ShouldContain("channel: Pull requests");
-        text.ShouldContain("require-artifact churchbulletin-nuget-packages-pr");
+        text.ShouldContain("require-artifact recommendations-nuget-packages-pr");
     }
 
     [TestCase("parallel-shards")]
