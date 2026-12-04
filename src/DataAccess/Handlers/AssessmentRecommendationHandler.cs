@@ -1,0 +1,92 @@
+using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.DataAccess.Mappings;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+
+namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
+
+/// <summary>
+/// Attaches library recommendations to assessments (#4). Adding a library item creates an
+/// <see cref="AssessmentRecommendation"/> derived from it, starting in Draft status. The handler validates
+/// that the assessment exists and is open (not Closed) and that the library item exists; otherwise it
+/// returns a failed result and writes nothing.
+/// </summary>
+public class AssessmentRecommendationHandler(DataContext context) :
+    IRequestHandler<AddLibraryRecommendationToAssessmentCommand, AddLibraryRecommendationToAssessmentResult>,
+    IRequestHandler<AssessmentRecommendationsQuery, AssessmentRecommendation[]>
+{
+    /// <summary>
+    /// Creates an assessment recommendation derived from the library item when the assessment exists and is
+    /// open and the library item exists. Otherwise returns a failed result and writes nothing.
+    /// </summary>
+    public async Task<AddLibraryRecommendationToAssessmentResult> Handle(
+        AddLibraryRecommendationToAssessmentCommand request, CancellationToken cancellationToken = default)
+    {
+        var assessment = await LoadAssessment(request.AssessmentId, cancellationToken);
+        if (PrepareAdd(assessment, request) is { } failure)
+        {
+            return AddLibraryRecommendationToAssessmentResult.Failure(failure);
+        }
+
+        var library = await LoadLibraryItem(request.LibraryRecommendationId, cancellationToken);
+        if (library is null)
+        {
+            return AddLibraryRecommendationToAssessmentResult.Failure("Library recommendation not found.");
+        }
+
+        ApplyAdd(assessment!, library);
+        await context.SaveChangesAsync(cancellationToken);
+        return AddLibraryRecommendationToAssessmentResult.Success(
+            assessment!.Recommendations[^1].Id, "Recommendation added to the assessment.");
+    }
+
+    /// <summary>Returns every recommendation attached to the assessment, ordered by pillar then title.</summary>
+    public async Task<AssessmentRecommendation[]> Handle(AssessmentRecommendationsQuery request,
+        CancellationToken cancellationToken = default)
+    {
+        var items = await context.Set<AssessmentRecommendation>()
+            .AsNoTracking()
+            .Where(r => r.AssessmentId == request.AssessmentId)
+            .ToListAsync(cancellationToken);
+
+        return Order(items);
+    }
+
+    /// <summary>Loads the assessment by id, or null when it does not exist.</summary>
+    private Task<Assessment?> LoadAssessment(Guid assessmentId, CancellationToken cancellationToken) =>
+        context.Set<Assessment>().AsNoTracking().Include(a => a.Recommendations)
+            .SingleOrDefaultAsync(a => a.Id == assessmentId, cancellationToken);
+
+    /// <summary>Loads the library recommendation by id, or null when it does not exist.</summary>
+    private Task<Recommendation?> LoadLibraryItem(Guid libraryId, CancellationToken cancellationToken) =>
+        context.Set<Recommendation>().AsNoTracking().SingleOrDefaultAsync(r => r.Id == libraryId, cancellationToken);
+
+    /// <summary>
+    /// Returns a failure message when the assessment is missing or closed; otherwise null.
+    /// </summary>
+    private static string? PrepareAdd(Assessment? assessment, AddLibraryRecommendationToAssessmentCommand request)
+    {
+        if (assessment is null)
+            return "Assessment not found.";
+        if (assessment.Status == AssessmentStatus.Closed)
+            return "The assessment is closed and cannot receive recommendations.";
+        return null;
+    }
+
+    /// <summary>Derives a new draft recommendation from the library item and attaches it to the assessment.</summary>
+    private void ApplyAdd(Assessment assessment, Recommendation libraryItem)
+    {
+        var derived = AssessmentRecommendation.FromLibrary(libraryItem);
+        derived.AssessmentId = assessment.Id;
+        context.Add(derived);
+        assessment.Recommendations.Add(derived);
+    }
+
+    /// <summary>Orders recommendations by pillar then title, ignoring case.</summary>
+    private static AssessmentRecommendation[] Order(List<AssessmentRecommendation> items) =>
+        items
+            .OrderBy(r => r.Pillar, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(r => r.Title, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+}

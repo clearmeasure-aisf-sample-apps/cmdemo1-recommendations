@@ -44,6 +44,7 @@ public class DataContext : DbContext
         new RecommendationMap().Map(modelBuilder);
         new ClientAccountMap().Map(modelBuilder);
         new AssessmentMap().Map(modelBuilder);
+        new AssessmentRecommendationMap().Map(modelBuilder);
     }
 
     public sealed override string ToString()
