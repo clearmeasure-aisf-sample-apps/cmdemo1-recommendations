@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.Queries;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Queries;
