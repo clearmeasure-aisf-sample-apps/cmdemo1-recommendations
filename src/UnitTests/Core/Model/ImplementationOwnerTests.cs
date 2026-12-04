@@ -53,7 +53,7 @@ public class ImplementationOwnerTests
 
         var owner = ImplementationOwner.ClearMeasure(atLimit);
 
-        owner.DealReference.Length.ShouldBe(ImplementationOwner.DealReferenceMaxLength);
+        owner.DealReference!.Length.ShouldBe(ImplementationOwner.DealReferenceMaxLength);
     }
 
     [Test]
