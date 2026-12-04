@@ -26,22 +26,22 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     public override Guid Id { get; set; }
 
     /// <summary>The pillar copied from the library recommendation.</summary>
-    public string Pillar { get; set; }
+    public string Pillar { get; init; }
 
     /// <summary>The title copied from the library recommendation.</summary>
-    public string Title { get; set; }
+    public string Title { get; init; }
 
     /// <summary>The body copied from the library recommendation, if it had one.</summary>
-    public string? Body { get; set; }
+    public string? Body { get; init; }
 
     /// <summary>The assessment this recommendation is attached to. Required.</summary>
     public Guid AssessmentId { get; set; }
 
     /// <summary>The library recommendation it was derived from, or null when the library item was deleted.</summary>
-    public Guid? LibraryRecommendationId { get; set; }
+    public Guid? LibraryRecommendationId { get; init; }
 
     /// <summary>The lifecycle state of this recommendation. New rows start in <see cref="RecommendationStatus.Draft"/>.</summary>
-    public RecommendationStatus Status { get; set; } = RecommendationStatus.Draft;
+    public RecommendationStatus Status { get; init; } = RecommendationStatus.Draft;
 
     /// <summary>
     /// Creates a new assessment recommendation derived from the given library item, copying pillar, title and

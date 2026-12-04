@@ -15,10 +15,29 @@ public static class MapModelBuilder
         return context.Model;
     }
 
+    /// <summary>Returns the model produced by applying every <paramref name="mappings"/> entry in one shared SQLite context.</summary>
+    public static IModel Build(IReadOnlyList<IEntityFrameworkMapping> mappings)
+    {
+        var options = new DbContextOptionsBuilder<MultiMapContext>().UseSqlite("DataSource=:memory:").Options;
+        using var context = new MultiMapContext(options, mappings);
+        return context.Model;
+    }
+
     /// <summary>One context type per mapping so EF Core's model cache never mixes two mappings.</summary>
     private sealed class SingleMapContext<TMapping>(DbContextOptions options, TMapping mapping) : DbContext(options)
         where TMapping : IEntityFrameworkMapping
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder) => mapping.Map(modelBuilder);
+    }
+
+    /// <summary>Applies several mappings in one context for tests that need related entities together.</summary>
+    private sealed class MultiMapContext(DbContextOptions options, IReadOnlyList<IEntityFrameworkMapping> mappings)
+        : DbContext(options)
+    {
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            foreach (var mapping in mappings)
+                mapping.Map(modelBuilder);
+        }
     }
 }

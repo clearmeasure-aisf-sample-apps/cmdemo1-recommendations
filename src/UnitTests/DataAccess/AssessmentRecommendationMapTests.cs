@@ -9,22 +9,8 @@ namespace ClearMeasure.Bootcamp.UnitTests.DataAccess;
 [TestFixture]
 public class AssessmentRecommendationMapTests
 {
-    private sealed class TestContext(DbContextOptions options) : DbContext(options)
-    {
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            new AssessmentMap().Map(modelBuilder);
-            new RecommendationMap().Map(modelBuilder);
-            new AssessmentRecommendationMap().Map(modelBuilder);
-        }
-    }
-
-    private static IModel BuildModel()
-    {
-        var options = new DbContextOptionsBuilder<TestContext>().UseSqlite("DataSource=:memory:").Options;
-        using var context = new TestContext(options);
-        return context.Model;
-    }
+    private static IModel BuildModel() =>
+        MapModelBuilder.Build(new IEntityFrameworkMapping[] { new AssessmentMap(), new RecommendationMap(), new AssessmentRecommendationMap() });
 
     [Test]
     public void Map_Should_TargetAssessmentRecommendationTableInDbo()

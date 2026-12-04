@@ -36,7 +36,7 @@ public class AssessmentRecommendationMap : IEntityFrameworkMapping
         entity.HasOne<Assessment>()
             .WithMany(a => a.Recommendations)
             .HasForeignKey(e => e.AssessmentId)
-            .IsRequired(true)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
 
         // The library item is optional provenance; deleting it keeps the derived recommendation.

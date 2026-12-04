@@ -35,10 +35,7 @@ public class AssessmentRecommendationHandlerTests
     {
         await _context.DisposeAsync();
         SqliteConnection.ClearAllPools();
-        if (File.Exists(_dbPath))
-        {
-            File.Delete(_dbPath);
-        }
+        if (File.Exists(_dbPath)) File.Delete(_dbPath);
     }
 
     [Test]
