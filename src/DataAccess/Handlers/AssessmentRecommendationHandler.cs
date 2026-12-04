@@ -61,22 +61,16 @@ public class AssessmentRecommendationHandler(DataContext context) :
     /// Returns a failure message when the assessment is missing or closed, or when the library item is
     /// missing; otherwise null.
     /// </summary>
-    private static string? PrepareAdd(Assessment? assessment, Recommendation? library)
-    {
-        if (AssessOpenOrNull(assessment) is { } failure)
-            return failure;
-        return LibraryOrNull(library);
-    }
+    private static string? PrepareAdd(Assessment? assessment, Recommendation? library) =>
+        MissingAssessmentOrNull(assessment) ?? ClosedAssessmentOrNull(assessment) ?? LibraryOrNull(library);
 
-    /// <summary>Returns a failure message when the assessment is missing or closed; otherwise null.</summary>
-    private static string? AssessOpenOrNull(Assessment? assessment)
-    {
-        if (assessment is null)
-            return "Assessment not found.";
-        if (assessment.Status == AssessmentStatus.Closed)
-            return "The assessment is closed and cannot receive recommendations.";
-        return null;
-    }
+    /// <summary>Returns a failure message when the assessment is missing; otherwise null.</summary>
+    private static string? MissingAssessmentOrNull(Assessment? assessment) =>
+        assessment is null ? "Assessment not found." : null;
+
+    /// <summary>Returns a failure message when the assessment is closed; otherwise null.</summary>
+    private static string? ClosedAssessmentOrNull(Assessment? assessment) =>
+        assessment is { Status: AssessmentStatus.Closed } ? "The assessment is closed and cannot receive recommendations." : null;
 
     /// <summary>Returns a failure message when the library item is missing; otherwise null.</summary>
     private static string? LibraryOrNull(Recommendation? library) =>
