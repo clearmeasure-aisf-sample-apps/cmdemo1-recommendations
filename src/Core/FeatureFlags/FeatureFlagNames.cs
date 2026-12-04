@@ -117,6 +117,9 @@ public static class FeatureFlagNames
     /// <summary>When enabled, the Recommendation Library (list by pillar, create, update, delete) is available.</summary>
     public const string RecommendationLibrary = "recommendation-library";
 
+    /// <summary>When enabled, client assessments (list by client and open detail) are available.</summary>
+    public const string Assessments = "assessments";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }

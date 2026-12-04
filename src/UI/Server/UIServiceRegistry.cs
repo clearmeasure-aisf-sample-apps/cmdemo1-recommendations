@@ -37,9 +37,6 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddSingleton<IOptions<AutoReformatOptions>>(sp =>
             Options.Create(new AutoReformatOptions(sp.GetRequiredService<IConfiguration>())));
         this.AddHostedService<AutoReformatAgentService>();
-        // Recommendation Library (#2): explicit DI registration of the CRUD handler so its concrete type is
-        // resolvable in production, alongside the Lamar scan that connects closed IRequestHandler interfaces.
-        this.AddScoped<RecommendationHandler>();
         ScanForHandlersAndHealthChecks();
         this.AddScoped<DatabaseMigrationVersionReader>();
         AddHealthReporting();
@@ -57,6 +54,8 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddSingleton(sp => new CreateTeamCommandShapeRules(CreateDeferredValidator<CreateTeamCommandValidator>(sp)));
         this.AddSingleton(sp => new CreateDatedWorkOrdersCommandShapeRules(
             CreateDeferredValidator<CreateDatedWorkOrdersCommandValidator>(sp)));
+        this.AddSingleton(sp => new CreateAssessmentCommandShapeRules(
+            CreateDeferredValidator<CreateAssessmentCommandValidator>(sp)));
     }
 
     private static TValidator CreateDeferredValidator<TValidator>(IServiceProvider services)
