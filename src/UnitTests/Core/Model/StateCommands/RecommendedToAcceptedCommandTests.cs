@@ -11,7 +11,7 @@ public class RecommendedToAcceptedCommandTests
     [Test]
     public void ShouldNotBeValidInWrongStatus()
     {
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Draft };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Draft };
 
         var command = new RecommendedToAcceptedCommand(recommendation, new Employee());
 
@@ -21,7 +21,7 @@ public class RecommendedToAcceptedCommandTests
     [Test]
     public void ShouldBeValidOnRecommended()
     {
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Recommended };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Recommended };
 
         var command = new RecommendedToAcceptedCommand(recommendation, new Employee());
 
@@ -31,7 +31,7 @@ public class RecommendedToAcceptedCommandTests
     [Test]
     public void ShouldTransitionRecommendedToAcceptedAndStartImplementation()
     {
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Recommended };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Recommended };
 
         var command = new RecommendedToAcceptedCommand(recommendation, new Employee());
         command.Execute(new StateCommandContext());
@@ -45,7 +45,7 @@ public class RecommendedToAcceptedCommandTests
     public void ShouldBeIdempotentOnReAccept()
     {
         var existing = new Implementation { Status = ImplementationStatus.InProgress };
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Recommended, Implementation = existing };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Recommended, Implementation = existing };
 
         var command = new RecommendedToAcceptedCommand(recommendation, new Employee());
         command.Execute(new StateCommandContext());

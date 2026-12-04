@@ -18,10 +18,28 @@ public class AssessmentRecommendationMap : IEntityFrameworkMapping
                 .ValueGeneratedOnAdd()
                 .HasDefaultValue(Guid.Empty);
             MapColumns(entity);
-            entity.Ignore(e => e.Creator);
-            entity.Ignore(e => e.Implementation);
+            ConfigureConventionOnly(entity);
             MapRelationships(entity);
         });
+    }
+
+    /// <summary>
+    /// Ignores not-yet-wired lifecycle navigations and configures status conversion when
+    /// <see cref="AssessmentRecommendation"/> is discovered via <see cref="Assessment.Recommendations"/>.
+    /// </summary>
+    internal static void ConfigureConventionOnly(EntityTypeBuilder<AssessmentRecommendation> entity)
+    {
+        entity.Ignore(e => e.Creator);
+        entity.Ignore(e => e.Implementation);
+        ConfigureStatusColumn(entity);
+    }
+
+    private static void ConfigureStatusColumn(EntityTypeBuilder<AssessmentRecommendation> entity)
+    {
+        entity.Property(e => e.Status)
+            .HasConversion(new RecommendationStatusConverter())
+            .HasMaxLength(3)
+            .IsRequired();
     }
 
     private static void MapColumns(EntityTypeBuilder<AssessmentRecommendation> entity)
@@ -29,10 +47,7 @@ public class AssessmentRecommendationMap : IEntityFrameworkMapping
         entity.Property(e => e.Pillar).IsRequired().HasMaxLength(AssessmentRecommendation.PillarMaxLength);
         entity.Property(e => e.Title).IsRequired().HasMaxLength(AssessmentRecommendation.TitleMaxLength);
         entity.Property(e => e.Body).IsRequired(false).HasMaxLength(AssessmentRecommendation.BodyMaxLength);
-        entity.Property(e => e.Status)
-            .HasConversion(new RecommendationStatusConverter())
-            .HasMaxLength(3)
-            .IsRequired();
+        ConfigureStatusColumn(entity);
     }
 
     private static void MapRelationships(EntityTypeBuilder<AssessmentRecommendation> entity)

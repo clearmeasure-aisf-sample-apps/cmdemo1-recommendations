@@ -1,6 +1,8 @@
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
 
+// ReSharper disable UnusedMember.Global -- lifecycle model surface consumed by UI, DataAccess, and state commands (wiring expands in follow-up PRs)
+// ReSharper disable AutoPropertyCanBeMadeGetOnly.Global -- setters required for lifecycle transitions and forthcoming persistence
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 /// <summary>
@@ -52,7 +54,7 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     public Employee? Creator { get; set; }
 
     /// <summary>When the assessment recommendation was created.</summary>
-    public DateTime? CreatedDate { get; set; }
+    public DateTime? CreatedDate { get; init; }
 
     /// <summary>
     /// The implementation started when this recommendation was accepted. Null until the recommendation

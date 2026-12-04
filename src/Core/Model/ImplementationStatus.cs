@@ -8,6 +8,7 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 /// </summary>
 // ReSharper disable MemberCanBePrivate.Global -- canonical status instances and enumeration are public API for persistence/UI
 // ReSharper disable UnusedMember.Global -- FromCode/FromKey are the public lookup entry points for persistence/UI
+// ReSharper disable MemberAccessedViaBase.Global -- identity members are accessed through derived status types
 public sealed class ImplementationStatus : LifecycleStatus, IEquatable<ImplementationStatus>
 {
     /// <summary>Not Started: the implementation was created (when its recommendation was accepted) but work has not begun.</summary>

@@ -11,7 +11,7 @@ public class RecommendedToRejectedCommandTests
     [Test]
     public void ShouldNotBeValidInWrongStatus()
     {
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Draft };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Draft };
 
         var command = new RecommendedToRejectedCommand(recommendation, new Employee());
 
@@ -21,7 +21,7 @@ public class RecommendedToRejectedCommandTests
     [Test]
     public void ShouldBeValidOnRecommended()
     {
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Recommended };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Recommended };
 
         var command = new RecommendedToRejectedCommand(recommendation, new Employee());
 
@@ -31,7 +31,7 @@ public class RecommendedToRejectedCommandTests
     [Test]
     public void ShouldTransitionRecommendedToRejected()
     {
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Recommended };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Recommended };
 
         var command = new RecommendedToRejectedCommand(recommendation, new Employee());
         command.Execute(new StateCommandContext());

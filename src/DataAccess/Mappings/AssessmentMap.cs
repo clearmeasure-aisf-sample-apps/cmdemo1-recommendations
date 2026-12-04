@@ -17,7 +17,18 @@ public class AssessmentMap : IEntityFrameworkMapping
                 .HasDefaultValue(Guid.Empty);
             MapColumns(entity);
             MapClient(entity);
+            MapRecommendations(modelBuilder, entity);
         });
+    }
+
+    private static void MapRecommendations(ModelBuilder modelBuilder, EntityTypeBuilder<Assessment> entity)
+    {
+        entity.HasMany(e => e.Recommendations)
+            .WithOne()
+            .HasForeignKey(r => r.AssessmentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<AssessmentRecommendation>(AssessmentRecommendationMap.ConfigureConventionOnly);
     }
 
     private static void MapColumns(EntityTypeBuilder<Assessment> entity)

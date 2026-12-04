@@ -12,7 +12,7 @@ public class DraftToRecommendedCommandTests
     public void ShouldNotBeValidInWrongStatus()
     {
         var creator = new Employee();
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Recommended, Creator = creator };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Recommended, Creator = creator };
 
         var command = new DraftToRecommendedCommand(recommendation, creator);
 
@@ -24,7 +24,7 @@ public class DraftToRecommendedCommandTests
     {
         var creator = new Employee();
         var other = new Employee();
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Draft, Creator = creator };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Draft, Creator = creator };
 
         var command = new DraftToRecommendedCommand(recommendation, other);
 
@@ -35,7 +35,7 @@ public class DraftToRecommendedCommandTests
     public void ShouldBeValidForCreatorOnDraft()
     {
         var creator = new Employee();
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Draft, Creator = creator };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Draft, Creator = creator };
 
         var command = new DraftToRecommendedCommand(recommendation, creator);
 
@@ -46,7 +46,7 @@ public class DraftToRecommendedCommandTests
     public void ShouldTransitionDraftToRecommended()
     {
         var creator = new Employee();
-        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test",  Status = RecommendationStatus.Draft, Creator = creator };
+        var recommendation = new AssessmentRecommendation { Pillar = "Delivery", Title = "Test", Status = RecommendationStatus.Draft, Creator = creator };
 
         var command = new DraftToRecommendedCommand(recommendation, creator);
         command.Execute(new StateCommandContext());

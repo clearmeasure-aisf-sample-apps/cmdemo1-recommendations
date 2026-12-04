@@ -7,6 +7,7 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 /// Accepting a recommendation starts an implementation in the Not Started state.
 /// </summary>
 // ReSharper disable UnusedMember.Global -- canonical status instances and lookup entry points are public API for persistence/UI
+// ReSharper disable MemberAccessedViaBase.Global -- identity members are accessed through derived status types
 public sealed class RecommendationStatus : LifecycleStatus, IEquatable<RecommendationStatus>
 {
     /// <summary>Draft: the recommendation has been created but not yet put forward.</summary>

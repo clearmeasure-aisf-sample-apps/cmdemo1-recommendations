@@ -21,6 +21,7 @@ public record RecommendedToRejectedCommand(AssessmentRecommendation Recommendati
     /// <inheritdoc />
     public override void Execute(StateCommandContext context)
     {
+        _ = context;
         Recommendation.ChangeStatus(RecommendationStatus.Rejected);
     }
 }
