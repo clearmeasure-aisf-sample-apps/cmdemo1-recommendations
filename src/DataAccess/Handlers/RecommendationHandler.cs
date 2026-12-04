@@ -31,7 +31,7 @@ public class RecommendationHandler(DataContext context) :
             var pillar = request.Pillar.Trim().ToLowerInvariant();
             recommendations = recommendations
                 .Where(r => r.Pillar is not null && r.Pillar.Trim().ToLowerInvariant() == pillar)
-                .ToArray();
+                .ToList();
         }
         return recommendations
             .OrderBy(r => r.Pillar, StringComparer.OrdinalIgnoreCase)
