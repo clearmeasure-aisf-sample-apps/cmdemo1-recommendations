@@ -25,14 +25,14 @@ public class RecommendationHandler(DataContext context) :
     public async Task<Recommendation[]> Handle(RecommendationsQuery request,
         CancellationToken cancellationToken = default)
     {
-        var query = context.Set<Recommendation>().AsNoTracking().AsQueryable();
+        var recommendations = await context.Set<Recommendation>().AsNoTracking().ToListAsync(cancellationToken);
         if (!string.IsNullOrWhiteSpace(request.Pillar))
         {
-            var pillar = request.Pillar.Trim();
-            query = query.Where(r => EF.Functions.ToLower(r.Pillar) == pillar.ToLowerInvariant());
+            var pillar = request.Pillar.Trim().ToLowerInvariant();
+            recommendations = recommendations
+                .Where(r => r.Pillar is not null && r.Pillar.Trim().ToLowerInvariant() == pillar)
+                .ToArray();
         }
-
-        var recommendations = await query.ToListAsync(cancellationToken);
         return recommendations
             .OrderBy(r => r.Pillar, StringComparer.OrdinalIgnoreCase)
             .ThenBy(r => r.Title, StringComparer.OrdinalIgnoreCase)
