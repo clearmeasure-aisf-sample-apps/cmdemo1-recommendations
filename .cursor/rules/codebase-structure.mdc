@@ -1,0 +1,9 @@
+---
+description: Solution layout, project list, key paths by concern, request flow, domain model and per-project dependencies of the Work Order app. Use when locating code or deciding where a new type, handler, query, migration or test belongs.
+alwaysApply: false
+---
+
+# Codebase structure
+
+Onion rules and other always-on rules are in `AGENTS.md`. Project table, key paths, request flow, domain model and DI:
+`docs/conventions/codebase-reference.md`. Packages per project: `docs/conventions/dependencies.md`.
