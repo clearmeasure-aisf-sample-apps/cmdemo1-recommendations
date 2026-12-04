@@ -106,6 +106,19 @@ Set-Location $RepoRoot
 $dotnetTools = Join-Path $HOME ".dotnet" "tools"
 $env:PATH = "$dotnetTools$([IO.Path]::PathSeparator)$env:PATH"
 
+# Global tool apphosts (dotnet-script, dotnet-crap) resolve the runtime via DOTNET_ROOT.
+# When dotnet lives outside /usr/share/dotnet (e.g. ~/.dotnet), set it so tools launch.
+if ([string]::IsNullOrWhiteSpace($env:DOTNET_ROOT)) {
+    $dotnetCmd = Get-Command dotnet -ErrorAction SilentlyContinue
+    if ($null -ne $dotnetCmd) {
+        $resolvedDotnet = (Resolve-Path $dotnetCmd.Source).Path
+        $candidateRoot = Split-Path -Parent $resolvedDotnet
+        if (Test-Path (Join-Path $candidateRoot "shared")) {
+            $env:DOTNET_ROOT = $candidateRoot
+        }
+    }
+}
+
 function Ensure-Tool {
     param([string]$PackageId, [string]$Command, [string]$Version)
     Write-AuditHost "Ensuring $PackageId $Version ..."
