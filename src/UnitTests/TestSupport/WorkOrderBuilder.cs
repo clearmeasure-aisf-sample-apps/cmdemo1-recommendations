@@ -23,6 +23,7 @@ public sealed class WorkOrderBuilder
     private DateOnly? _dueDate;
     private WorkOrderPriority _priority = WorkOrderPriority.Medium;
     private DateTime? _waitingOnVendorSince;
+    private ImplementationOwner? _implementationOwner;
 
     /// <summary>Starts a draft work order builder.</summary>
     public static WorkOrderBuilder Create() => new();
@@ -144,6 +145,27 @@ public sealed class WorkOrderBuilder
         return this;
     }
 
+    /// <summary>Records the implementation owner on the work order.</summary>
+    public WorkOrderBuilder WithImplementationOwner(ImplementationOwner? owner)
+    {
+        _implementationOwner = owner;
+        return this;
+    }
+
+    /// <summary>Records a Clear Measure implementation owner for <paramref name="dealReference"/>.</summary>
+    public WorkOrderBuilder OwnedByClearMeasure(string dealReference)
+    {
+        _implementationOwner = ImplementationOwner.ClearMeasure(dealReference);
+        return this;
+    }
+
+    /// <summary>Records the client in-house team as the implementation owner.</summary>
+    public WorkOrderBuilder OwnedByClientInHouse()
+    {
+        _implementationOwner = ImplementationOwner.ClientInHouse;
+        return this;
+    }
+
     /// <summary>Builds the work order.</summary>
     public WorkOrder Build()
     {
@@ -168,6 +190,11 @@ public sealed class WorkOrderBuilder
         if (_id.HasValue)
         {
             order.Id = _id.Value;
+        }
+
+        if (_implementationOwner is not null)
+        {
+            order.SetImplementationOwner(_implementationOwner);
         }
 
         return order;
