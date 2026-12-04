@@ -73,6 +73,17 @@ public static class ObjectMother
         byte sortBy) =>
         new(code, key, friendlyName, sortBy);
 
+    /// <summary>A reusable recommendation in the given pillar with a short body.</summary>
+    public static Recommendation Recommendation(
+        string pillar = "Delivery",
+        string title = "Prefer small, verified increments") =>
+        new()
+        {
+            Pillar = pillar,
+            Title = title,
+            Body = $"Body for {title}."
+        };
+
 
     private static void ConfigureBogus()
     {

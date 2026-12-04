@@ -41,6 +41,7 @@ public class DataContext : DbContext
         new TeamMap().Map(modelBuilder);
         new VendorMap().Map(modelBuilder);
         new SavedSearchViewMap().Map(modelBuilder);
+        new RecommendationMap().Map(modelBuilder);
     }
 
     public sealed override string ToString()

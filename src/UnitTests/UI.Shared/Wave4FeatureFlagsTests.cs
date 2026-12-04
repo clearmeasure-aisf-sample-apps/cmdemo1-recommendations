@@ -10,7 +10,6 @@ using ClearMeasure.Bootcamp.UI.Server.Notifications;
 using Grpc.Core;
 using MediatR;
 using Microsoft.AspNetCore.Hosting.Server;
-using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -34,8 +33,8 @@ public partial class Wave4FeatureFlagsTests
     [Test]
     public void FeatureFlagCatalog_Should_RegisterUniqueKebabCaseKeysWithValidDependencies()
     {
-        FeatureFlagCatalog.All.Count.ShouldBe(33);
-        FeatureFlagCatalog.All.Distinct(StringComparer.Ordinal).Count().ShouldBe(33);
+        FeatureFlagCatalog.All.Count.ShouldBe(34);
+        FeatureFlagCatalog.All.Distinct(StringComparer.Ordinal).Count().ShouldBe(34);
         FeatureFlagCatalog.All.ShouldAllBe(key => KebabCaseRegex().IsMatch(key));
         FeatureFlagCatalog.All.ShouldAllBe(key => FeatureFlagCatalog.GetAllRequiredFlags(key).Last() == key);
     }

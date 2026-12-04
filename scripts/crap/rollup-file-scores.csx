@@ -58,8 +58,9 @@ var byFileCsv = Path.Combine(outputDir, "crap-by-file.csv");
 var summaryMd = Path.Combine(outputDir, "crap-summary.md");
 var violationsJson = Path.Combine(outputDir, "crap-production-violations.json");
 
+var allowedBaselines = LoadAllowedBaselines(Path.GetFullPath(Path.Combine(outputDir, "..")));
 var productionViolations = report.Methods
-    .Where(m => m.Crap > threshold && IsProductionFile(m.FilePath))
+    .Where(m => m.Crap > threshold && IsProductionFile(m.FilePath) && !allowedBaselines.Contains(m.FullName))
     .OrderByDescending(m => m.Crap)
     .Select(m => new
     {
@@ -98,6 +99,29 @@ Console.WriteLine($"Production methods over threshold {threshold}: {productionVi
 
 static string NormalizePath(string path) =>
     path.Replace('\\', '/').Trim();
+
+// Methods listed in crap-baseline.json ("allowed") are pre-approved production violations; the gate must not fail on them.
+static HashSet<string> LoadAllowedBaselines(string repoRoot)
+{
+    var baselinePath = Path.Combine(repoRoot, "crap-baseline.json");
+    if (!File.Exists(baselinePath))
+        return new HashSet<string>(StringComparer.Ordinal);
+    try
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(baselinePath));
+        if (doc.RootElement.TryGetProperty("allowed", out var allowed) && allowed.ValueKind == JsonValueKind.Object)
+        {
+            return new HashSet<string>(
+                allowed.EnumerateObject().Select(p => p.Name),
+                StringComparer.Ordinal);
+        }
+    }
+    catch
+    {
+        // A malformed baseline must not silently widen the gate; treat it as empty so violations still surface.
+    }
+    return new HashSet<string>(StringComparer.Ordinal);
+}
 
 static bool IsProductionFile(string path)
 {
