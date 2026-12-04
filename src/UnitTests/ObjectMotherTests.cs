@@ -25,7 +25,7 @@ public class ObjectMotherTests
 
         recommendation.Pillar.ShouldBe("Architecture");
         recommendation.Title.ShouldBe("Split handlers by request");
-        recommendation.Body.ShouldContain("Split handlers by request");
+        recommendation.Body!.ShouldContain("Split handlers by request");
     }
 
     [Test]
