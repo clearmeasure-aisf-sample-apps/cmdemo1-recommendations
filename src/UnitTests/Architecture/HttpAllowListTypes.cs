@@ -14,9 +14,12 @@ internal static class HttpAllowListTypes
     internal static readonly IReadOnlyList<string> MasterNames =
     [
         "ApplicationChatQuery",
+        "AssessmentByIdQuery",
+        "AssessmentsByClientQuery",
         "AssignedToCancelledCommand",
         "AssignedToInProgressCommand",
         "BuildingRoomSummaryQuery",
+        "CreateAssessmentCommand",
         "CreateDatedWorkOrdersCommand",
         "CreateRecommendationCommand",
         "CreateTeamCommand",

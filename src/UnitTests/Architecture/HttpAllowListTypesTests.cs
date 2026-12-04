@@ -6,9 +6,9 @@ namespace ClearMeasure.Bootcamp.UnitTests.Architecture;
 public class HttpAllowListTypesTests
 {
     [Test]
-    public void MasterNames_WhenListed_HasExactlyFortySixEntries()
+    public void MasterNames_WhenListed_HasExactlyFortyNineEntries()
     {
-        HttpAllowListTypes.MasterNames.Count.ShouldBe(46);
+        HttpAllowListTypes.MasterNames.Count.ShouldBe(49);
     }
 
     [Test]

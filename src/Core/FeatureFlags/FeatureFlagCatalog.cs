@@ -42,7 +42,8 @@ public static class FeatureFlagCatalog
         new(FeatureFlagNames.ApiTools, DefaultEnabled: true),
         new(FeatureFlagNames.StatusCountsApi, DefaultEnabled: true),
         new(FeatureFlagNames.AbAssignPicker, DefaultEnabled: false),
-        new(FeatureFlagNames.RecommendationLibrary, DefaultEnabled: true)
+        new(FeatureFlagNames.RecommendationLibrary, DefaultEnabled: true),
+        new(FeatureFlagNames.Assessments, DefaultEnabled: true)
     ];
 
     private static readonly Dictionary<string, FeatureFlagDefinition> ByKey =

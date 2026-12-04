@@ -84,6 +84,29 @@ public static class ObjectMother
             Body = $"Body for {title}."
         };
 
+    /// <summary>A client account with the given name and optional email address.</summary>
+    private static ClientAccount ClientAccount(
+        string name = "Test",
+        string? emailAddress = null) =>
+        new()
+        {
+            Name = name,
+            EmailAddress = emailAddress ?? $"{name}@example.test",
+            CreatedDate = DateTime.UtcNow
+        };
+
+    /// <summary>An assessment for a client account, optionally with a title and status.</summary>
+    public static Assessment Assessment(
+        ClientAccount? client = null,
+        string title = "Assessment",
+        AssessmentStatus status = AssessmentStatus.Draft) =>
+        new()
+        {
+            Client = client ?? ClientAccount(),
+            Title = title,
+            Status = status,
+            CreatedDate = DateTime.UtcNow
+        };
 
     private static void ConfigureBogus()
     {
@@ -95,6 +118,8 @@ public static class ObjectMother
                 .WithSkip<WorkOrder>(wo => wo.DueDate)
                 .WithSkip<WorkOrder>(wo => wo.WaitingOnVendorSince)
                 .WithSkip<Employee>(wo => wo.Roles)
+                .WithSkip<Assessment>(a => a.Client)
+                .WithSkip<ClientAccount>(c => c.Assessments)
                 .WithOverride(new BogusOverrides());
         });
     }

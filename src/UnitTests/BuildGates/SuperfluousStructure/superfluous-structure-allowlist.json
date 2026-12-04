@@ -1,7 +1,12 @@
 {
   "singleImplementationInterfaces": [],
   "singleSubclassAbstractClasses": [],
-  "passThroughClasses": [],
+  "passThroughClasses": [
+    {
+      "id": "ClearMeasure.Bootcamp.UnitTests.DataAccess.MapModelBuilder+SingleMapContext`1",
+      "reason": "Test seam: one thin DbContext per mapping so map unit tests can inspect the EF model in isolation."
+    }
+  ],
   "singleFileFolders": [
     {
       "id": "src/AcceptanceTests/Properties",
