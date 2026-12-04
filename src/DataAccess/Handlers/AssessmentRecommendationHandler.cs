@@ -24,18 +24,13 @@ public class AssessmentRecommendationHandler(DataContext context) :
         AddLibraryRecommendationToAssessmentCommand request, CancellationToken cancellationToken = default)
     {
         var assessment = await LoadAssessment(request.AssessmentId, cancellationToken);
-        if (PrepareAdd(assessment, request) is { } failure)
+        var library = await LoadLibraryItem(request.LibraryRecommendationId, cancellationToken);
+        if (PrepareAdd(assessment, library) is { } failure)
         {
             return AddLibraryRecommendationToAssessmentResult.Failure(failure);
         }
 
-        var library = await LoadLibraryItem(request.LibraryRecommendationId, cancellationToken);
-        if (library is null)
-        {
-            return AddLibraryRecommendationToAssessmentResult.Failure("Library recommendation not found.");
-        }
-
-        ApplyAdd(assessment!, library);
+        ApplyAdd(assessment!, library!);
         await context.SaveChangesAsync(cancellationToken);
         return AddLibraryRecommendationToAssessmentResult.Success(
             assessment!.Recommendations[^1].Id, "Recommendation added to the assessment.");
@@ -63,9 +58,18 @@ public class AssessmentRecommendationHandler(DataContext context) :
         context.Set<Recommendation>().AsNoTracking().SingleOrDefaultAsync(r => r.Id == libraryId, cancellationToken);
 
     /// <summary>
-    /// Returns a failure message when the assessment is missing or closed; otherwise null.
+    /// Returns a failure message when the assessment is missing or closed, or when the library item is
+    /// missing; otherwise null.
     /// </summary>
-    private static string? PrepareAdd(Assessment? assessment, AddLibraryRecommendationToAssessmentCommand request)
+    private static string? PrepareAdd(Assessment? assessment, Recommendation? library)
+    {
+        if (AssessOpenOrNull(assessment) is { } failure)
+            return failure;
+        return LibraryOrNull(library);
+    }
+
+    /// <summary>Returns a failure message when the assessment is missing or closed; otherwise null.</summary>
+    private static string? AssessOpenOrNull(Assessment? assessment)
     {
         if (assessment is null)
             return "Assessment not found.";
@@ -73,6 +77,10 @@ public class AssessmentRecommendationHandler(DataContext context) :
             return "The assessment is closed and cannot receive recommendations.";
         return null;
     }
+
+    /// <summary>Returns a failure message when the library item is missing; otherwise null.</summary>
+    private static string? LibraryOrNull(Recommendation? library) =>
+        library is null ? "Library recommendation not found." : null;
 
     /// <summary>Derives a new draft recommendation from the library item and attaches it to the assessment.</summary>
     private void ApplyAdd(Assessment assessment, Recommendation libraryItem)
