@@ -3,7 +3,8 @@ using System.Collections.Immutable;
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 /// <summary>
-/// Implementation lifecycle status identity: NotStarted → InProgress → Complete. An implementation is
+/// Implementation lifecycle status identity for accepted recommendations: NotStarted, InProgress,
+/// Blocked, Completed, or Abandoned. An implementation is
 /// created in the Not Started state when its recommendation is accepted and progressed independently.
 /// </summary>
 // ReSharper disable MemberCanBePrivate.Global -- canonical status instances and enumeration are public API for persistence/UI
@@ -17,8 +18,14 @@ public sealed class ImplementationStatus : LifecycleStatus, IEquatable<Implement
     /// <summary>In Progress: implementation work is underway.</summary>
     public static readonly ImplementationStatus InProgress = new("INP", "InProgress", "In Progress");
 
-    /// <summary>Complete: the implementation finished.</summary>
-    public static readonly ImplementationStatus Complete = new("CPL", "Complete", "Complete");
+    /// <summary>Blocked: implementation work cannot proceed until a blocker is cleared.</summary>
+    public static readonly ImplementationStatus Blocked = new("BLK", "Blocked", "Blocked");
+
+    /// <summary>Completed: the implementation finished successfully.</summary>
+    public static readonly ImplementationStatus Completed = new("CPL", "Completed", "Completed");
+
+    /// <summary>Abandoned: the implementation was stopped without completion.</summary>
+    public static readonly ImplementationStatus Abandoned = new("ABN", "Abandoned", "Abandoned");
 
     private static readonly ImmutableDictionary<string, ImplementationStatus> CodeLookup =
         GetAllItems().ToImmutableDictionary(status => status.Code, StringComparer.Ordinal);
@@ -26,8 +33,9 @@ public sealed class ImplementationStatus : LifecycleStatus, IEquatable<Implement
     private static readonly ImmutableDictionary<string, ImplementationStatus> KeyLookup =
         GetAllItems().ToImmutableDictionary(status => status.Key, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>All populated statuses in lifecycle order (NotStarted, InProgress, Complete).</summary>
-    public static IReadOnlyList<ImplementationStatus> GetAllItems() => [NotStarted, InProgress, Complete];
+    /// <summary>All populated statuses in lifecycle order.</summary>
+    public static IReadOnlyList<ImplementationStatus> GetAllItems() =>
+        [NotStarted, InProgress, Blocked, Completed, Abandoned];
 
     /// <inheritdoc />
     public bool Equals(ImplementationStatus? other) => EqualsByCode(other);
