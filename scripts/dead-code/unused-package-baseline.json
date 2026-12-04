@@ -41,7 +41,7 @@
       "reason": "Same instrumentation package as UI.Server so the acceptance host restore matches production. Registration lives in ServiceDefaults, so this assembly is not referenced here."
     },
     {
-      "project": "src/ChurchBulletin.ServiceDefaults/ChurchBulletin.ServiceDefaults.csproj",
+      "project": "src/Recommendations.ServiceDefaults/Recommendations.ServiceDefaults.csproj",
       "package": "OpenTelemetry.Exporter.Console",
       "reason": "Console exporter is part of the shared telemetry package set. No ServiceDefaults call site references that assembly."
     },

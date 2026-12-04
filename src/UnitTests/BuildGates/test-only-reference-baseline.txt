@@ -5,8 +5,8 @@ src/Analyzers/ClearMeasure.NpoAnalyzers/DbContextInUiAnalyzer.cs :: DbContextInU
 src/Analyzers/ClearMeasure.NpoAnalyzers/EfMaterializerInLoopAnalyzer.cs :: EfMaterializerInLoopAnalyzer
 src/Analyzers/ClearMeasure.NpoAnalyzers/HttpInLoopAnalyzer.cs :: HttpInLoopAnalyzer
 src/Analyzers/ClearMeasure.NpoAnalyzers/PrematureMaterializationAnalyzer.cs :: PrematureMaterializationAnalyzer
-src/ChurchBulletin.ServiceDefaults/LocalTelemetryLoggerProvider.cs :: LocalTelemetryLoggerProvider.SetScopeProvider(IExternalScopeProvider)
-src/ChurchBulletin.ServiceDefaults/SerilogExtensions.cs :: SerilogExtensions
+src/Recommendations.ServiceDefaults/LocalTelemetryLoggerProvider.cs :: LocalTelemetryLoggerProvider.SetScopeProvider(IExternalScopeProvider)
+src/Recommendations.ServiceDefaults/SerilogExtensions.cs :: SerilogExtensions
 src/Core/FeatureFlags/FeatureDisabledException.cs :: FeatureDisabledException.RequestName
 src/Core/Model/Employee.cs :: Employee.GetDisplayName()
 src/Core/Validation/DeleteSearchViewCommandValidator.cs :: DeleteSearchViewCommandValidator

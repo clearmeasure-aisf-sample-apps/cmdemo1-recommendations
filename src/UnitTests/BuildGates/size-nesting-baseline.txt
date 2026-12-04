@@ -88,7 +88,7 @@ method src/UnitTests/Worker/AiBotWorkOrderSagaTests.cs AiBotWorkOrderSagaTests.H
 parameters src/AcceptanceTests/Extensions/DateTimeTestExtensions.cs DateTimeTestExtensions.BuildDateTimeFromMatch(Match,int,int,int,string)
 parameters src/AcceptanceTests/PageLoadBudget.cs PageLoadBudget.MeasureAsync(IPage,string,Func<Task>,ILocator,int)
 parameters src/AcceptanceTests/WorkOrders/WorkOrderSearchRedesignTests.cs WorkOrderSearchRedesignTests.SeedOrderAsync(Employee,WorkOrderPriority,WorkOrderStatus,DateOnly?,Employee?)
-parameters src/ChurchBulletin.ServiceDefaults/LocalTelemetryLoggerProvider.cs LocalTelemetryLoggerProvider.LocalTelemetryLogger.Log<1>(LogLevel,EventId,TState,Exception?,Func<TState,Exception?,string>)
+parameters src/Recommendations.ServiceDefaults/LocalTelemetryLoggerProvider.cs LocalTelemetryLoggerProvider.LocalTelemetryLogger.Log<1>(LogLevel,EventId,TState,Exception?,Func<TState,Exception?,string>)
 parameters src/Core/Import/WorkOrderBulkImportRow.cs WorkOrderBulkImportRow(int,string?,string?,string?,string?,string?,WorkOrderPriority?,DateOnly?,string?)
 parameters src/Core/Model/StateCommands/AddAttachmentMetadataCommand.cs AddAttachmentMetadataCommand(WorkOrder,Employee,string,string,long)
 parameters src/Core/Model/StateCommands/CreateDatedWorkOrdersCommand.cs CreateDatedWorkOrdersCommand(string,string,string,string,IReadOnlyList<DateOnly>)

@@ -57,7 +57,7 @@ public class CoreCoberturaPresenceTests
     {
         var xml = RepositoryCheckout.Current.ReadText("coverlet.runsettings");
 
-        xml.ShouldContain("<Include>[ClearMeasure.Bootcamp.*]*,[Worker]*,[ChurchBulletin.ServiceDefaults]*</Include>");
+        xml.ShouldContain("<Include>[ClearMeasure.Bootcamp.*]*,[Worker]*,[Recommendations.ServiceDefaults]*</Include>");
         xml.ShouldContain("UnitTests");
         xml.ShouldContain("IntegrationTests");
         xml.ShouldContain("AcceptanceTests");
