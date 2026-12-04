@@ -19,5 +19,5 @@ public class ClientAccount : EntityBase<ClientAccount>
     public DateTime CreatedDate { get; init; }
 
     /// <summary>Assessments belonging to this client.</summary>
-    public ICollection<Assessment> Assessments { get; set; } = [];
+    public ICollection<Assessment> Assessments { get; init; } = [];
 }
