@@ -113,6 +113,10 @@ public static class FeatureFlagNames
     /// fulfil-capable employees ordered by open workload with a suggested marker; variant A is the legacy list.</summary>
     public const string AbAssignPicker = "ab-assign-picker";
 
+    // Recommendation Library
+    /// <summary>When enabled, the Recommendation Library (list by pillar, create, update, delete) is available.</summary>
+    public const string RecommendationLibrary = "recommendation-library";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }

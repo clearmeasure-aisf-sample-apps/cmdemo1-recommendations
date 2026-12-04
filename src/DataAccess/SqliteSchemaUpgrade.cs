@@ -48,6 +48,16 @@ public static class SqliteSchemaUpgrade
         CREATE INDEX IF NOT EXISTS "IX_TeamMember_EmployeeId" ON "TeamMember" ("EmployeeId");
         """;
 
+    public const string CreateRecommendationSql = """
+        CREATE TABLE IF NOT EXISTS "Recommendation" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_Recommendation" PRIMARY KEY,
+            "Pillar" TEXT NOT NULL,
+            "Title" TEXT NOT NULL,
+            "Body" TEXT NULL
+        );
+        CREATE INDEX IF NOT EXISTS "IX_Recommendation_Pillar" ON "Recommendation" ("Pillar");
+        """;
+
     /// <summary>EnsureCreated, then idempotently add tables that may be missing from a pre-existing SQLite file.</summary>
     public static void EnsureCreatedAndUpgraded(DbContext context)
     {
@@ -56,6 +66,7 @@ public static class SqliteSchemaUpgrade
         {
             context.Database.ExecuteSqlRaw(CreateSavedSearchViewSql);
             context.Database.ExecuteSqlRaw(CreateTeamAndVendorSql);
+            context.Database.ExecuteSqlRaw(CreateRecommendationSql);
         }
     }
 }
