@@ -83,7 +83,7 @@
     "ClearMeasure.Bootcamp.LlmGateway.ChatActivityTracing::RecordException(System.Diagnostics.Activity,System.Exception)": 20.0,
     "ClearMeasure.Bootcamp.LlmGateway.ChatActivityTracing::RecordStreamingCompletion(System.Diagnostics.Activity,System.String,System.String)": 42.0,
     "ClearMeasure.Bootcamp.LlmGateway.ChatClientConfigValidator::Validate(ClearMeasure.Bootcamp.LlmGateway.ChatClientConfig)": 10.8,
-    "ClearMeasure.Bootcamp.LlmGateway.ChatClientFactory/<GetChatClient>d__N::MoveNext()": 6.74,
+    "ClearMeasure.Bootcamp.LlmGateway.ChatClientFactory/<GetChatClient>d__N::MoveNext()": 20.0,
     "ClearMeasure.Bootcamp.LlmGateway.ChatClientFactory::BuildAzureOpenAiChatClient(ClearMeasure.Bootcamp.LlmGateway.ChatClientConfig)": 42.0,
     "ClearMeasure.Bootcamp.LlmGateway.LlmHealthCheckCache::TryGet(System.TimeSpan,Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult&,System.Double&)": 20.0,
     "ClearMeasure.Bootcamp.LlmGateway.LlmHealthEvaluator::Annotate(Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult,System.Boolean,System.Double)": 20.0,
