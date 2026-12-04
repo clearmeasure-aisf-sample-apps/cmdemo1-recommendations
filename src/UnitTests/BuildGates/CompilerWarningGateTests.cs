@@ -102,7 +102,7 @@ public class CompilerWarningGateTests
         privateBuild.ShouldContain("--verify-no-changes");
 
         string workflow = RepositoryCheckout.Current.ReadText(".github/workflows/build.yml");
-        workflow.ShouldContain("dotnet format style src/ChurchBulletin.sln --verify-no-changes --severity warn");
+        workflow.ShouldContain("dotnet format style src/Recommendations.sln --verify-no-changes --severity warn");
         workflow.ShouldContain("/p:TreatWarningsAsErrors=true");
         workflow.ShouldContain("/p:EnforceCodeStyleInBuild=true");
     }

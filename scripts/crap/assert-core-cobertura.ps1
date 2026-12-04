@@ -7,7 +7,7 @@
   Directory to search recursively for coverage.cobertura.xml (default: build/test under repo root).
 
 .PARAMETER RepoRoot
-  Repository root. Defaults to current directory when it contains src/ChurchBulletin.sln.
+  Repository root. Defaults to current directory when it contains src/Recommendations.sln.
 #>
 param(
     [string]$CoverageRoot = "",
@@ -18,7 +18,7 @@ $ErrorActionPreference = "Stop"
 
 if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
     $cwdRoot = (Get-Location).Path
-    if (Test-Path (Join-Path $cwdRoot "src/ChurchBulletin.sln")) {
+    if (Test-Path (Join-Path $cwdRoot "src/Recommendations.sln")) {
         $RepoRoot = $cwdRoot
     }
     else {

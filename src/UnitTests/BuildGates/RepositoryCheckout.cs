@@ -7,7 +7,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.BuildGates;
 /// </summary>
 public sealed class RepositoryCheckout
 {
-    private const string SolutionMarker = "src/ChurchBulletin.sln";
+    private const string SolutionMarker = "src/Recommendations.sln";
 
     private static readonly Lazy<RepositoryCheckout> CurrentCheckout = new(FindFromTestDirectory);
 

@@ -7,7 +7,7 @@ if ($env:ConnectionStrings__SqlConnectionString -and -not (Test-IsGitHubActions)
 	[Environment]::SetEnvironmentVariable("ConnectionStrings__SqlConnectionString", $null, "User")
 }
 
-$projectName = "ChurchBulletin"
+$projectName = "Recommendations"
 $base_dir = resolve-path .\
 $source_dir = Join-Path $base_dir "src"
 $solutionName = Join-Path $source_dir "$projectName.sln"
@@ -93,7 +93,7 @@ Function Init {
 		}
 		"SQLite" {
 			if ([string]::IsNullOrEmpty($env:ConnectionStrings__SqlConnectionString)) {
-				$env:ConnectionStrings__SqlConnectionString = "Data Source=ChurchBulletin.db"
+				$env:ConnectionStrings__SqlConnectionString = "Data Source=Recommendations.db"
 			}
 		}
 	}

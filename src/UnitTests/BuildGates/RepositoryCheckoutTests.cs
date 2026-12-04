@@ -10,7 +10,7 @@ public class RepositoryCheckoutTests
     {
         var checkout = RepositoryCheckout.Current;
 
-        File.Exists(checkout.PathOf("src/ChurchBulletin.sln")).ShouldBeTrue(checkout.Root);
+        File.Exists(checkout.PathOf("src/Recommendations.sln")).ShouldBeTrue(checkout.Root);
         TestContext.CurrentContext.TestDirectory.ShouldStartWith(checkout.Root);
     }
 

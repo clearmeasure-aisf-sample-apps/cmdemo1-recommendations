@@ -10,7 +10,7 @@
 
   Stray artifacts (*.bak and the other scratch names below) fail anywhere outside
   compiler and tool output. .git is ignored. build/, private-build.json, build-facts.json,
-  build_version.txt, crap-metrics/, and ChurchBulletin.db* are build output and are not root entries.
+  build_version.txt, crap-metrics/, and Recommendations.db* are build output and are not root entries.
 
   -SelfTest runs the fixture cases, then checks this repo. Exits 0 only when both pass.
 #>
@@ -33,9 +33,9 @@ $script:GeneratedRootNames = [System.Collections.Generic.HashSet[string]]::new(
         'build-facts.json',
         'build_version.txt',
         'crap-metrics',
-        'ChurchBulletin.db',
-        'ChurchBulletin.db-shm',
-        'ChurchBulletin.db-wal',
+        'Recommendations.db',
+        'Recommendations.db-shm',
+        'Recommendations.db-wal',
         # cmdemo1 pipeline standard (std-ci): its checkout of the standard and its test results folder.
         '.std',
         'TestResults'),
@@ -306,7 +306,7 @@ function Invoke-RepoRootAllowlistSelfTest {
             Allowlist = 'README.md'
             Entries = @(
                 'README.md', 'build/noise.tmp', 'private-build.json', 'build-facts.json', 'build_version.txt',
-                'crap-metrics/report.json', 'ChurchBulletin.db', 'ChurchBulletin.db-shm', 'ChurchBulletin.db-wal')
+                'crap-metrics/report.json', 'Recommendations.db', 'Recommendations.db-shm', 'Recommendations.db-wal')
         }
         @{
             Name = 'tmp outside build output fails'

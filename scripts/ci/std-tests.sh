@@ -6,7 +6,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 export DATABASE_ENGINE=SQLite
-export ConnectionStrings__SqlConnectionString="${ConnectionStrings__SqlConnectionString:-Data Source=ChurchBulletin.db}"
+export ConnectionStrings__SqlConnectionString="${ConnectionStrings__SqlConnectionString:-Data Source=Recommendations.db}"
 ARGS=()
 for a in "$@"; do
   # --results-directory is relative to where std-ci runs (the repository root); the runs below change directory.

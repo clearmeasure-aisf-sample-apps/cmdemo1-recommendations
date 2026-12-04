@@ -54,6 +54,6 @@ public class DeadCodeGateConfigTests
         var job = WorkflowFile.Read(RepositoryCheckout.Current, "build.yml").Job("code-analysis").Text;
 
         job.ShouldContain("scripts/dead-code/Invoke-DeadCodeGates.ps1");
-        job.ShouldContain("dotnet build src/ChurchBulletin.sln");
+        job.ShouldContain("dotnet build src/Recommendations.sln");
     }
 }

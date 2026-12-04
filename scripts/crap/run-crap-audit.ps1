@@ -4,7 +4,7 @@
   Collect Cobertura coverage, compute CRAP scores, and roll up per-file metrics.
 
 .PARAMETER Solution
-  Path to the .NET solution. Defaults to src/ChurchBulletin.sln.
+  Path to the .NET solution. Defaults to src/Recommendations.sln.
 
 .PARAMETER OutputDir
   Directory for reports. Defaults to crap-metrics at repo root.
@@ -21,7 +21,7 @@
   must pass. Use only when diagnosing coverage from a partial run.
 
 .PARAMETER RepoRoot
-  Repository root containing src/ChurchBulletin.sln. Defaults to the directory that
+  Repository root containing src/Recommendations.sln. Defaults to the directory that
   is two levels above scripts/crap/. When using a git worktree, pass
   the worktree path explicitly or run the script from that directory.
 
@@ -37,7 +37,7 @@
   PrivateBuild uses this so the gate runs without printing the CRAP report.
 #>
 param(
-    [string]$Solution = "src/ChurchBulletin.sln",
+    [string]$Solution = "src/Recommendations.sln",
     [string]$OutputDir = "crap-metrics",
     [int]$Threshold = 0,
     [switch]$SkipTests,
@@ -91,7 +91,7 @@ if (-not $PSBoundParameters.ContainsKey("Threshold")) {
 
 if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
     $cwdRoot = (Get-Location).Path
-    if (Test-Path (Join-Path $cwdRoot "src/ChurchBulletin.sln")) {
+    if (Test-Path (Join-Path $cwdRoot "src/Recommendations.sln")) {
         $RepoRoot = $cwdRoot
     }
     else {

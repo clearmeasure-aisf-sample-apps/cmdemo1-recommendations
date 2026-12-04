@@ -11,7 +11,7 @@ public class QodanaTestScopeGateTests
         var yaml = RepositoryCheckout.Current.ReadText("qodana.yaml");
 
         yaml.ShouldContain("failThreshold: 0");
-        yaml.ShouldContain("solution: src/ChurchBulletin.sln");
+        yaml.ShouldContain("solution: src/Recommendations.sln");
     }
 
     [Test]
@@ -20,7 +20,7 @@ public class QodanaTestScopeGateTests
         var workflow = RepositoryCheckout.Current.ReadText(".github/workflows/build.yml");
 
         workflow.ShouldContain("--fail-threshold,0");
-        workflow.ShouldContain("--solution,src/ChurchBulletin.sln");
+        workflow.ShouldContain("--solution,src/Recommendations.sln");
     }
 
     [Test]

@@ -129,7 +129,7 @@ public sealed class RefactoringPullRequestSteps : IDisposable
     }
 
     private static string RepositoryRootAbove(DirectoryInfo directory) =>
-        File.Exists(Path.Combine(directory.FullName, "src", "ChurchBulletin.sln"))
+        File.Exists(Path.Combine(directory.FullName, "src", "Recommendations.sln"))
             ? directory.FullName
             : RepositoryRootAbove(directory.Parent ?? throw new DirectoryNotFoundException("Repository root not found."));
 

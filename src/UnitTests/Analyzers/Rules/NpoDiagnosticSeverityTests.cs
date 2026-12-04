@@ -22,7 +22,7 @@ public class NpoDiagnosticSeverityTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            var solution = Path.Combine(dir.FullName, "src", "ChurchBulletin.sln");
+            var solution = Path.Combine(dir.FullName, "src", "Recommendations.sln");
             if (File.Exists(solution))
             {
                 return Path.Combine(dir.FullName, "src", ".editorconfig");
