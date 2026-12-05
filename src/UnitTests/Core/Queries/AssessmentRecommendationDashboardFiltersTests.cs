@@ -37,6 +37,18 @@ public class AssessmentRecommendationDashboardFiltersTests
         filtered.Single().Title.ShouldBe("In progress");
     }
 
+    [Test]
+    public void Apply_ShouldFilterByLifecycleAndImplementation_When_BothKeysSet()
+    {
+        var items = SampleItems();
+        var filtered = AssessmentRecommendationDashboardFilters.Apply(items, new AssessmentRecommendationDashboardQuery
+        {
+            LifecycleKey = RecommendationStatus.Accepted.Key,
+            ImplementationKey = ImplementationStatus.NotStarted.Key
+        });
+        filtered.Single().Title.ShouldBe("Accepted");
+    }
+
     private static IQueryable<AssessmentRecommendation> SampleItems() =>
         new AssessmentRecommendation[]
         {
