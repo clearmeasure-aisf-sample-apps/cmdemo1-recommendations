@@ -44,7 +44,8 @@ public static class FeatureFlagCatalog
         new(FeatureFlagNames.AbAssignPicker, DefaultEnabled: false),
         new(FeatureFlagNames.RecommendationLibrary, DefaultEnabled: true),
         new(FeatureFlagNames.Assessments, DefaultEnabled: true),
-        new(FeatureFlagNames.Recommendations, DefaultEnabled: true, FeatureFlagNames.Assessments)
+        new(FeatureFlagNames.Recommendations, DefaultEnabled: true, FeatureFlagNames.Assessments),
+        new(FeatureFlagNames.RecommendationsDashboard, DefaultEnabled: true, FeatureFlagNames.Assessments)
     ];
 
     private static readonly Dictionary<string, FeatureFlagDefinition> ByKey =

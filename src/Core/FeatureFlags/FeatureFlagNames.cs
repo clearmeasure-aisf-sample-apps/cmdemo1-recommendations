@@ -123,6 +123,9 @@ public static class FeatureFlagNames
     /// <summary>When enabled, the recommendations by-status dashboard and its query are available.</summary>
     public const string Recommendations = "recommendations";
 
+    /// <summary>When enabled, the by-client recommendations dashboard and its query are available.</summary>
+    public const string RecommendationsDashboard = "recommendations-dashboard";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }
