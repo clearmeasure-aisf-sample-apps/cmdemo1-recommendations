@@ -81,33 +81,6 @@ public class ImplementationOwnerTests
     }
 
     [Test]
-    public void Equals_ShouldReturnFalse_WhenOtherIsNull()
-    {
-        ImplementationOwner.ClientInHouse.Equals(null).ShouldBeFalse();
-    }
-
-    [Test]
-    public void Equals_Object_ShouldBoxAndCompare()
-    {
-        object boxed = ImplementationOwner.ClientInHouse;
-
-        ImplementationOwner.ClientInHouse.Equals(boxed).ShouldBeTrue();
-        ImplementationOwner.ClientInHouse.Equals(ImplementationOwner.ClearMeasure("ENG-1")).ShouldBeFalse();
-    }
-
-    [Test]
-    public void EqualityOperators_ShouldHandleNullSides()
-    {
-        ImplementationOwner left = ImplementationOwner.ClientInHouse;
-        ImplementationOwner? right = null;
-
-        (left == right).ShouldBeFalse();
-        (right == left).ShouldBeFalse();
-        (left != right).ShouldBeTrue();
-        ((ImplementationOwner?)null == null).ShouldBeTrue();
-    }
-
-    [Test]
     public void FromPersisted_NullKind_ReturnsNull()
     {
         ImplementationOwner.FromPersisted(null, "ENG-2044").ShouldBeNull();

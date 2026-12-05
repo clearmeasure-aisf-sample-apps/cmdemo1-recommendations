@@ -5,7 +5,7 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 /// in-house team, or Clear Measure against a deal/engagement reference. A Clear Measure owner
 /// must carry a deal reference; a client in-house owner carries none.
 /// </summary>
-public sealed class ImplementationOwner : IEquatable<ImplementationOwner>
+public sealed record ImplementationOwner
 {
     /// <summary>
     /// Maximum length of a deal/engagement reference (for example "ENG-2044").
@@ -69,17 +69,13 @@ public sealed class ImplementationOwner : IEquatable<ImplementationOwner>
     /// length. A Clear Measure kind with a null reference yields an owner whose reference is null;
     /// this is a read path and is never used to create new owners (use the factories instead).
     /// </summary>
-    internal static ImplementationOwner? FromPersisted(ImplementationOwnerKind? kind, string? dealReference)
-    {
-        if (kind is null)
+    internal static ImplementationOwner? FromPersisted(ImplementationOwnerKind? kind, string? dealReference) =>
+        kind switch
         {
-            return null;
-        }
-
-        return kind == ImplementationOwnerKind.ClientInHouse
-            ? ClientInHouse
-            : new ImplementationOwner(ImplementationOwnerKind.ClearMeasure, dealReference);
-    }
+            null => null,
+            ImplementationOwnerKind.ClientInHouse => ClientInHouse,
+            _ => new ImplementationOwner(ImplementationOwnerKind.ClearMeasure, dealReference)
+        };
 
     /// <summary>
     /// The user-facing ownership text: "Client in-house" for a client owner, or
@@ -94,29 +90,4 @@ public sealed class ImplementationOwner : IEquatable<ImplementationOwner>
 
     private string FormatClearMeasureDisplay() =>
         DealReference is null ? "Clear Measure" : $"Clear Measure ({DealReference})";
-
-    /// <inheritdoc />
-    public bool Equals(ImplementationOwner? other)
-    {
-        if (other is null)
-        {
-            return false;
-        }
-
-        return ReferenceEquals(this, other) || SameValuesAs(other);
-    }
-
-    private bool SameValuesAs(ImplementationOwner other) =>
-        Kind == other.Kind &&
-        string.Equals(DealReference, other.DealReference, StringComparison.Ordinal);
-
-    public override bool Equals(object? obj) => Equals(obj as ImplementationOwner);
-
-    public override int GetHashCode() => HashCode.Combine(Kind, DealReference);
-
-    public static bool operator ==(ImplementationOwner? left, ImplementationOwner? right) =>
-        left?.Equals(right) ?? right is null;
-
-    public static bool operator !=(ImplementationOwner? left, ImplementationOwner? right) =>
-        !(left == right);
 }
