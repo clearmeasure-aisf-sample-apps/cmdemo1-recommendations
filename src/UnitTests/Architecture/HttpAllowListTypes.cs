@@ -50,6 +50,7 @@ internal static class HttpAllowListTypes
         "ServerHealthCheckQuery",
         "SetImplementationStatusCommand",
         "SlaHealthQuery",
+        "StaleAssessmentRecommendationsQuery",
         "TeamsQuery",
         "UpdateRecommendationCommand",
         "UserLoggedInEvent",

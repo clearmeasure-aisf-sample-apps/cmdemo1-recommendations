@@ -49,6 +49,7 @@ public class AssessmentRecommendationMap : IEntityFrameworkMapping
         entity.Property(e => e.Body).IsRequired(false).HasMaxLength(AssessmentRecommendation.BodyMaxLength);
         entity.Property(e => e.Current).IsRequired().HasDefaultValue(true);
         entity.Property(e => e.SupersededById).IsRequired(false);
+        entity.Property(e => e.LastProgressedDate).IsRequired(false);
         ConfigureStatusColumn(entity);
     }
 

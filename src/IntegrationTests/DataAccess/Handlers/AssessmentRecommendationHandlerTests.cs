@@ -28,7 +28,7 @@ public class AssessmentRecommendationHandlerTests
         _dbPath = Path.Combine(Path.GetTempPath(), $"assessrec_{Guid.NewGuid():N}.db");
         _context = new DataContext(new FileDbConfig($"Data Source={_dbPath}"));
         _context.Database.EnsureCreated();
-        _handler = new AssessmentRecommendationHandler(_context);
+        _handler = new AssessmentRecommendationHandler(_context, TimeProvider.System);
     }
 
     [TearDown]

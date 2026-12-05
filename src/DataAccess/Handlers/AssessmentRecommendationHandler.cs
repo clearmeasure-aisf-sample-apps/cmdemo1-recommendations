@@ -13,7 +13,7 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 /// that the assessment exists and is open (not Closed) and that the library item exists; otherwise it
 /// returns a failed result and writes nothing.
 /// </summary>
-public class AssessmentRecommendationHandler(DataContext context) :
+public class AssessmentRecommendationHandler(DataContext context, TimeProvider timeProvider) :
     IRequestHandler<AddLibraryRecommendationToAssessmentCommand, AddLibraryRecommendationToAssessmentResult>,
     IRequestHandler<AssessmentRecommendationsQuery, AssessmentRecommendation[]>,
     IRequestHandler<SetImplementationStatusCommand, SetImplementationStatusCommandResult>,
@@ -52,6 +52,7 @@ public class AssessmentRecommendationHandler(DataContext context) :
 
         var command = request with { Recommendation = recommendation };
         command.Execute();
+        recommendation.RecordProgress(timeProvider.GetUtcNow().UtcDateTime);
         await context.SaveChangesAsync(cancellationToken);
 
         return new SetImplementationStatusCommandResult(recommendation, request.ImplementationStatus);

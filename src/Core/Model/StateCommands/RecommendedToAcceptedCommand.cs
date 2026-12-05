@@ -22,8 +22,8 @@ public record RecommendedToAcceptedCommand(AssessmentRecommendation Recommendati
     /// <inheritdoc />
     public override void Execute(StateCommandContext context)
     {
-        _ = context;
         Recommendation.StartImplementation();
         Recommendation.ChangeStatus(RecommendationStatus.Accepted);
+        Recommendation.RecordProgress(context.CurrentDateTime);
     }
 }
