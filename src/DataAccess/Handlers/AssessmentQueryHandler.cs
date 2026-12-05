@@ -50,10 +50,10 @@ public class AssessmentQueryHandler(DataContext context, TimeProvider time, Crea
             where client.Name == request.Client
             orderby recommendation.CreatedDate descending, recommendation.Title
             select new RecommendationsByClient(
-                client.Name,
-                recommendation.Title,
-                recommendation.Body,
-                recommendation.CreatedDate ?? DateTime.MinValue))
+                Client: client.Name,
+                Title: recommendation.Title,
+                Description: recommendation.Body,
+                CreatedDate: recommendation.CreatedDate ?? DateTime.MinValue))
             .ToListAsync(cancellationToken);
     }
 
