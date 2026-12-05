@@ -86,11 +86,14 @@ public sealed class ImplementationOwner : IEquatable<ImplementationOwner>
     /// "Clear Measure (ENG-2044)" for a Clear Measure owner. A Clear Measure owner with no stored
     /// reference renders as "Clear Measure".
     /// </summary>
-    public string Display => IsClientInHouse
-        ? "Client in-house"
-        : DealReference is null ? "Clear Measure" : $"Clear Measure ({DealReference})";
+    public string Display => IsClientInHouse ? ClientInHouseDisplay : FormatClearMeasureDisplay();
 
     public override string ToString() => Display;
+
+    private static string ClientInHouseDisplay => "Client in-house";
+
+    private string FormatClearMeasureDisplay() =>
+        DealReference is null ? "Clear Measure" : $"Clear Measure ({DealReference})";
 
     /// <inheritdoc />
     public bool Equals(ImplementationOwner? other)
@@ -100,13 +103,12 @@ public sealed class ImplementationOwner : IEquatable<ImplementationOwner>
             return false;
         }
 
-        if (ReferenceEquals(this, other))
-        {
-            return true;
-        }
-
-        return Kind == other.Kind && string.Equals(DealReference, other.DealReference, StringComparison.Ordinal);
+        return ReferenceEquals(this, other) || SameValuesAs(other);
     }
+
+    private bool SameValuesAs(ImplementationOwner other) =>
+        Kind == other.Kind &&
+        string.Equals(DealReference, other.DealReference, StringComparison.Ordinal);
 
     public override bool Equals(object? obj) => Equals(obj as ImplementationOwner);
 

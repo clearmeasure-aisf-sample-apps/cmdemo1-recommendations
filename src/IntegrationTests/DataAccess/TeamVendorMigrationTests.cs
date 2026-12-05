@@ -56,19 +56,36 @@ public class TeamVendorMigrationTests
         TableExists("Employee").ShouldBeTrue();
         NewTables.Select(TableExists).ShouldAllBe(exists => !exists);
         var schemaBefore = SnapshotExistingSchema();
+        SeedEmployeeFor036Check();
+
+        var full = Upgrade(scriptDirectory, null);
+
+        Assert036AppliedUnchangedExistingSchema(full, scriptDirectory, schemaBefore);
+        AssertTeamVendorTablesMatch036Expectations();
+    }
+
+    private void SeedEmployeeFor036Check() =>
         Execute("INSERT INTO [dbo].[Employee] ([Id], [UserName], [FirstName], [LastName], [EmailAddress], " +
                 "[PreferredLanguage]) VALUES (@id, N'mig291', N'Migration', N'Check', N'mig291@example.com', N'fr-FR')",
             new SqlParameter("@id", SeededEmployeeId));
 
-        var full = Upgrade(scriptDirectory, null);
-
+    private void Assert036AppliedUnchangedExistingSchema(
+        DbUp.Engine.DatabaseUpgradeResult full,
+        string scriptDirectory,
+        string[] schemaBefore)
+    {
         full.Successful.ShouldBeTrue(full.Error?.ToString());
-        full.Scripts.Select(s => Path.GetFileName(s.Name)).Where(n => string.CompareOrdinal(n, "037_") < 0).ShouldBe([ScriptName]);
+        full.Scripts.Select(s => Path.GetFileName(s.Name)).Where(n => string.CompareOrdinal(n, "037_") < 0)
+            .ShouldBe([ScriptName]);
         SnapshotExistingSchema().ShouldBe(schemaBefore);
         Query("SELECT [UserName], [FirstName], [LastName], [EmailAddress], [PreferredLanguage] " +
               "FROM [dbo].[Employee] WHERE [Id] = @id",
-                new SqlParameter("@id", SeededEmployeeId))
+            new SqlParameter("@id", SeededEmployeeId))
             .ShouldBe(["mig291|Migration|Check|mig291@example.com|fr-FR"]);
+    }
+
+    private void AssertTeamVendorTablesMatch036Expectations()
+    {
         NewTables.Select(TableExists).ShouldAllBe(exists => exists);
         ColumnsOf("Team").ShouldBe(["Id|uniqueidentifier||NO", "Name|nvarchar|100|NO", "Description|nvarchar|500|YES"]);
         ColumnsOf("Vendor").ShouldBe([

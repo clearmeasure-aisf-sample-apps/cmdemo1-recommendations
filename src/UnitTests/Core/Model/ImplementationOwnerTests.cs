@@ -79,4 +79,62 @@ public class ImplementationOwnerTests
         ImplementationOwner.ClientInHouse.ShouldBe(ImplementationOwner.ClientInHouse);
         ImplementationOwner.ClearMeasure("ENG-2044").ShouldNotBe(ImplementationOwner.ClientInHouse);
     }
+
+    [Test]
+    public void Equals_ShouldReturnFalse_WhenOtherIsNull()
+    {
+        ImplementationOwner.ClientInHouse.Equals(null).ShouldBeFalse();
+    }
+
+    [Test]
+    public void Equals_Object_ShouldBoxAndCompare()
+    {
+        object boxed = ImplementationOwner.ClientInHouse;
+
+        ImplementationOwner.ClientInHouse.Equals(boxed).ShouldBeTrue();
+        ImplementationOwner.ClientInHouse.Equals("Client in-house").ShouldBeFalse();
+    }
+
+    [Test]
+    public void EqualityOperators_ShouldHandleNullSides()
+    {
+        ImplementationOwner? left = ImplementationOwner.ClientInHouse;
+        ImplementationOwner? right = null;
+
+        (left == right).ShouldBeFalse();
+        (right == left).ShouldBeFalse();
+        (left != right).ShouldBeTrue();
+        ((ImplementationOwner?)null == null).ShouldBeTrue();
+    }
+
+    [Test]
+    public void FromPersisted_NullKind_ReturnsNull()
+    {
+        ImplementationOwner.FromPersisted(null, "ENG-2044").ShouldBeNull();
+    }
+
+    [Test]
+    public void FromPersisted_ClientInHouse_ReturnsCanonicalInstance()
+    {
+        ImplementationOwner.FromPersisted(ImplementationOwnerKind.ClientInHouse, "ignored")!
+            .ShouldBe(ImplementationOwner.ClientInHouse);
+    }
+
+    [Test]
+    public void FromPersisted_ClearMeasureWithoutDealReference_DisplayIsClearMeasureOnly()
+    {
+        var owner = ImplementationOwner.FromPersisted(ImplementationOwnerKind.ClearMeasure, null)!;
+
+        owner.Display.ShouldBe("Clear Measure");
+        owner.DealReference.ShouldBeNull();
+    }
+
+    [Test]
+    public void FromPersisted_ClearMeasureWithDealReference_PreservesReference()
+    {
+        var owner = ImplementationOwner.FromPersisted(ImplementationOwnerKind.ClearMeasure, "ENG-99")!;
+
+        owner.DealReference.ShouldBe("ENG-99");
+        owner.Display.ShouldBe("Clear Measure (ENG-99)");
+    }
 }
