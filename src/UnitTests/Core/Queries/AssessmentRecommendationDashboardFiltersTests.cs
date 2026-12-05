@@ -21,9 +21,9 @@ public class AssessmentRecommendationDashboardFiltersTests
         var items = SampleItems();
         var filtered = AssessmentRecommendationDashboardFilters.Apply(items, new AssessmentRecommendationDashboardQuery
         {
-            LifecycleKey = RecommendationStatus.Accepted.Key
+            LifecycleKey = RecommendationStatus.Draft.Key
         });
-        filtered.Single().Title.ShouldBe("Accepted");
+        filtered.Single().Title.ShouldBe("Draft");
     }
 
     [Test]
