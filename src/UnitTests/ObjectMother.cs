@@ -95,16 +95,10 @@ public static class ObjectMother
             CreatedDate = DateTime.UtcNow
         };
 
-    /// <summary>An assessment recommendation in Draft status.</summary>
-    public static AssessmentRecommendation AssessmentRecommendation(
-        string pillar = "Delivery",
-        string title = "Prefer small, verified increments") =>
-        AssessmentRecommendation(RecommendationStatus.Draft, pillar, title);
-
     /// <summary>An assessment recommendation in the given lifecycle status.</summary>
     public static AssessmentRecommendation AssessmentRecommendation(
         RecommendationStatus status,
-        string pillar,
+        string pillar = "Delivery",
         string title = "Prefer small, verified increments") =>
         new()
         {

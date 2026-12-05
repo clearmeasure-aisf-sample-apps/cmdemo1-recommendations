@@ -46,7 +46,7 @@ public class SetImplementationStatusCommandTests
         var recommendation = ObjectMother.AssessmentRecommendation(RecommendationStatus.Draft, "Delivery", "Test");
         var command = new SetImplementationStatusCommand(recommendation, ImplementationStatus.InProgress, new Employee());
 
-        Should.Throw<InvalidOperationException>(() => command.Execute());
+        Should.Throw<InvalidOperationException>(command.Execute);
     }
 
     [Test]
