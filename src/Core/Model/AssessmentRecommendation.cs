@@ -102,27 +102,22 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     }
 
     /// <summary>
-    /// <c>true</c> when the recommendation is accepted and implementation progress may be tracked.
-    /// </summary>
-    public bool IsAccepted => Status.Equals(RecommendationStatus.Accepted);
-
-    /// <summary>
     /// Sets the <see cref="Implementation.Status"/> when this recommendation is accepted. Throws
     /// <see cref="InvalidOperationException"/> when not accepted or when no implementation exists yet.
     /// </summary>
     public void SetImplementationStatus(ImplementationStatus status)
     {
-        if (!IsAccepted)
+        if (!Status.Equals(RecommendationStatus.Accepted))
         {
             throw new InvalidOperationException(
                 $"Cannot set implementation status on a {nameof(AssessmentRecommendation)} that is {Status}, not {RecommendationStatus.Accepted}.");
         }
 
-        if (Implementation is null)
+        Implementation ??= new Implementation
         {
-            throw new InvalidOperationException(
-                $"Cannot set implementation status on a {nameof(AssessmentRecommendation)} with no {nameof(Implementation)}.");
-        }
+            AssessmentRecommendationId = Id,
+            Status = ImplementationStatus.NotStarted
+        };
 
         Implementation.ChangeStatus(status);
     }

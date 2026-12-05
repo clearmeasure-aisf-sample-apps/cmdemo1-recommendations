@@ -20,7 +20,7 @@ public sealed record SetImplementationStatusCommand(
     public bool IsValid()
     {
         _ = CurrentUser;
-        return Recommendation.IsAccepted;
+        return Recommendation.Status.Equals(RecommendationStatus.Accepted);
     }
 
     /// <summary>
