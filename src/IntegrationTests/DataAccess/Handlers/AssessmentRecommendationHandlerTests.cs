@@ -147,6 +147,28 @@ public class AssessmentRecommendationHandlerTests
     }
 
     [Test]
+    public async Task Should_ListStaleRecommendations_When_PastThreshold()
+    {
+        var assessment = await SeedAssessment(status: AssessmentStatus.Active);
+        var staleAt = DateTime.UtcNow.AddDays(-40);
+        var recommendation = new AssessmentRecommendation
+        {
+            Pillar = "Delivery",
+            Title = "Stale item",
+            AssessmentId = assessment.Id,
+            Status = RecommendationStatus.Recommended,
+            CreatedDate = staleAt
+        };
+        _context.Add(recommendation);
+        await _context.SaveChangesAsync();
+
+        var result = await _handler.Handle(new StaleAssessmentRecommendationsQuery());
+
+        result.ShouldHaveSingleItem().Title.ShouldBe("Stale item");
+        result[0].IsStale(DateTime.UtcNow).ShouldBeTrue();
+    }
+
+    [Test]
     public async Task Should_FilterDashboardByImplementation_When_ImplementationKeySet()
     {
         var assessment = await SeedAssessment(status: AssessmentStatus.Active);
