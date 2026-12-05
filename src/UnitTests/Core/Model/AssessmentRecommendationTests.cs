@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
@@ -63,5 +64,29 @@ public class AssessmentRecommendationTests
     public void NewInstance_WhenDefaulted_StartsInDraft()
     {
         new AssessmentRecommendation().Status.ShouldBe(RecommendationStatus.Draft);
+    }
+
+    [Test]
+    public void ShouldSetImplementationStatus_WhenAccepted()
+    {
+        var recommendation = ObjectMother.AcceptedAssessmentRecommendation();
+
+        recommendation.SetImplementationStatus(ImplementationStatus.InProgress);
+
+        recommendation.Implementation!.Status.ShouldBe(ImplementationStatus.InProgress);
+    }
+
+    [Test]
+    public void ShouldThrowInvalidOperationException_WhenSetImplementationStatusOnDraft()
+    {
+        var recommendation = new AssessmentRecommendation
+        {
+            Pillar = "Delivery",
+            Title = "Test",
+            Status = RecommendationStatus.Draft
+        };
+
+        Should.Throw<InvalidOperationException>(
+            () => recommendation.SetImplementationStatus(ImplementationStatus.InProgress));
     }
 }

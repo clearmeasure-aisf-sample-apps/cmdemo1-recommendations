@@ -29,33 +29,4 @@ public class SetImplementationStatusCommandTests
         command.IsValid().ShouldBeFalse();
     }
 
-    [Test]
-    public void ShouldSetImplementationStatus_WhenExecuteOnAcceptedRecommendation()
-    {
-        var recommendation = ObjectMother.AcceptedAssessmentRecommendation();
-        var command = new SetImplementationStatusCommand(recommendation, ImplementationStatus.Completed, new Employee());
-
-        command.Execute();
-
-        recommendation.Implementation!.Status.ShouldBe(ImplementationStatus.Completed);
-    }
-
-    [Test]
-    public void ShouldThrowInvalidOperationException_WhenExecuteOnDraftRecommendation()
-    {
-        var recommendation = ObjectMother.AssessmentRecommendation(RecommendationStatus.Draft, "Delivery", "Test");
-        var command = new SetImplementationStatusCommand(recommendation, ImplementationStatus.InProgress, new Employee());
-
-        Should.Throw<InvalidOperationException>(command.Execute);
-    }
-
-    [Test]
-    public void ResultShouldCarryRecommendationAndStatus()
-    {
-        var recommendation = ObjectMother.AcceptedAssessmentRecommendation();
-        var result = new SetImplementationStatusCommandResult(recommendation, ImplementationStatus.Blocked);
-
-        result.Recommendation.ShouldBeSameAs(recommendation);
-        result.ImplementationStatus.ShouldBe(ImplementationStatus.Blocked);
-    }
 }

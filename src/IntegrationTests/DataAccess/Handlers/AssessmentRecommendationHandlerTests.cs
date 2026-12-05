@@ -1,5 +1,6 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
@@ -97,6 +98,19 @@ public class AssessmentRecommendationHandlerTests
     }
 
     [Test]
+    public async Task ShouldPersistImplementationStatus_WhenAcceptedRecommendationExists()
+    {
+        var recommendation = await SeedAcceptedRecommendation();
+
+        var result = await _handler.Handle(
+            new SetImplementationStatusCommand(recommendation, ImplementationStatus.InProgress, new Employee()));
+
+        result.ImplementationStatus.ShouldBe(ImplementationStatus.InProgress);
+        (await _context.Set<AssessmentRecommendation>().FindAsync(recommendation.Id))!
+            .Implementation!.Status.ShouldBe(ImplementationStatus.InProgress);
+    }
+
+    [Test]
     public async Task ShouldFail_WhenLibraryItemDoesNotExist()
     {
         var assessment = await SeedAssessment(status: AssessmentStatus.Draft);
@@ -120,6 +134,23 @@ public class AssessmentRecommendationHandlerTests
         _context.AddRange(client, assessment);
         await _context.SaveChangesAsync();
         return assessment;
+    }
+
+    private async Task<AssessmentRecommendation> SeedAcceptedRecommendation()
+    {
+        var assessment = await SeedAssessment(status: AssessmentStatus.Active);
+        var recommendation = new AssessmentRecommendation
+        {
+            Pillar = "Delivery",
+            Title = "Test",
+            AssessmentId = assessment.Id,
+            Status = RecommendationStatus.Accepted
+        };
+        recommendation.StartImplementation();
+        assessment.Recommendations.Add(recommendation);
+        _context.Add(recommendation);
+        await _context.SaveChangesAsync();
+        return recommendation;
     }
 
     private async Task<Recommendation> SeedLibraryItem()
