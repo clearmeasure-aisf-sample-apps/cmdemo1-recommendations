@@ -49,7 +49,8 @@ public class AssessmentRecommendationHandler(DataContext context) :
         var recommendation = await context.Set<AssessmentRecommendation>()
             .SingleAsync(item => item.Id == request.Recommendation.Id, cancellationToken);
 
-        recommendation.SetImplementationStatus(request.ImplementationStatus);
+        var command = request with { Recommendation = recommendation };
+        command.Execute();
         await context.SaveChangesAsync(cancellationToken);
 
         return new SetImplementationStatusCommandResult(recommendation, request.ImplementationStatus);

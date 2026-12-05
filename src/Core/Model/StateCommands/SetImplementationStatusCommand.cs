@@ -26,6 +26,5 @@ public sealed record SetImplementationStatusCommand(
     /// Applies the <see cref="ImplementationStatus"/> to the recommendation. Throws
     /// <see cref="InvalidOperationException"/> when the recommendation is not accepted.
     /// </summary>
-    // ReSharper disable once UnusedMember.Global -- in-process and UI paths call Execute; persistence uses the loaded entity in the handler
     public void Execute() => Recommendation.SetImplementationStatus(ImplementationStatus);
 }

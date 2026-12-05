@@ -105,9 +105,9 @@ public class AssessmentRecommendationHandlerTests
         var result = await _handler.Handle(
             new SetImplementationStatusCommand(recommendation, ImplementationStatus.InProgress, new Employee()));
 
+        result.Recommendation.Id.ShouldBe(recommendation.Id);
         result.ImplementationStatus.ShouldBe(ImplementationStatus.InProgress);
-        (await _context.Set<AssessmentRecommendation>().FindAsync(recommendation.Id))!
-            .Implementation!.Status.ShouldBe(ImplementationStatus.InProgress);
+        result.Recommendation.Implementation!.Status.ShouldBe(ImplementationStatus.InProgress);
     }
 
     [Test]
