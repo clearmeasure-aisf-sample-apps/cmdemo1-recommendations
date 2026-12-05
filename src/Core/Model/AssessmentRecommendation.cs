@@ -95,7 +95,7 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     public DateTime EffectiveLastProgressed => LastProgressedDate ?? CreatedDate ?? DateTime.MinValue;
 
     /// <summary>True while the recommendation can still progress (recommended or accepted, not rejected).</summary>
-    public bool IsOpenForProgress() =>
+      private bool IsOpenForProgress() =>
         Status.Equals(RecommendationStatus.Recommended) || Status.Equals(RecommendationStatus.Accepted);
 
     /// <summary>

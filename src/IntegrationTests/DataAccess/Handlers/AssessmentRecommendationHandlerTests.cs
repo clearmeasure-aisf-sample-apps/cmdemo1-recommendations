@@ -129,6 +129,43 @@ public class AssessmentRecommendationHandlerTests
     }
 
     [Test]
+    public async Task Should_ReturnStaleRecommendations_When_OpenAndPastThreshold()
+    {
+        var assessment = await SeedAssessment(status: AssessmentStatus.Active);
+        var stale = new AssessmentRecommendation
+        {
+            AssessmentId = assessment.Id,
+            Pillar = "Delivery",
+            Title = "Stale item",
+            Status = RecommendationStatus.Recommended,
+            CreatedDate = DateTime.UtcNow.AddDays(-60)
+        };
+        var fresh = new AssessmentRecommendation
+        {
+            AssessmentId = assessment.Id,
+            Pillar = "Delivery",
+            Title = "Fresh item",
+            Status = RecommendationStatus.Recommended,
+            CreatedDate = DateTime.UtcNow,
+            LastProgressedDate = DateTime.UtcNow
+        };
+        var rejected = new AssessmentRecommendation
+        {
+            AssessmentId = assessment.Id,
+            Pillar = "Delivery",
+            Title = "Rejected item",
+            Status = RecommendationStatus.Rejected,
+            CreatedDate = DateTime.UtcNow.AddDays(-90)
+        };
+        _context.AddRange(stale, fresh, rejected);
+        await _context.SaveChangesAsync();
+
+        var result = await _handler.Handle(new StaleAssessmentRecommendationsQuery());
+
+        result.ShouldHaveSingleItem().Title.ShouldBe("Stale item");
+    }
+
+    [Test]
     public async Task ShouldFail_WhenLibraryItemDoesNotExist()
     {
         var assessment = await SeedAssessment(status: AssessmentStatus.Draft);
