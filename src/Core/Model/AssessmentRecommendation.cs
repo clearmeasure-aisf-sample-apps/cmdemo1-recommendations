@@ -22,6 +22,14 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     /// <summary>Maximum length of <see cref="Body"/>, matching <see cref="Recommendation.BodyMaxLength"/>.</summary>
     public const int BodyMaxLength = Recommendation.BodyMaxLength;
 
+    /// <summary>
+    /// A recommendation that has not progressed within this many days appears on the stale list.
+    /// </summary>
+    public const int StaleThresholdDays = 30;
+
+    /// <summary>The default stale threshold as a <see cref="TimeSpan"/>.</summary>
+    public static TimeSpan StaleThreshold { get; } = TimeSpan.FromDays(StaleThresholdDays);
+
     /// <summary>Creates an empty assessment recommendation. Used by EF Core and serialization.</summary>
     public AssessmentRecommendation()
     {
@@ -57,6 +65,12 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     public DateTime? CreatedDate { get; init; }
 
     /// <summary>
+    /// UTC instant of the most recent lifecycle or implementation progress. When unset, staleness uses
+    /// <see cref="CreatedDate"/>.
+    /// </summary>
+    public DateTime? LastProgressedDate { get; set; }
+
+    /// <summary>
     /// The implementation started when this recommendation was accepted. Null until the recommendation
     /// is <see cref="RecommendationStatus.Accepted"/>.
     /// </summary>
@@ -77,6 +91,23 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     /// <summary>Human display of the current status.</summary>
     public string FriendlyStatus => Status.Display;
 
+    /// <summary>The latest recorded progress instant, falling back to <see cref="CreatedDate"/>.</summary>
+    public DateTime EffectiveLastProgressed => LastProgressedDate ?? CreatedDate ?? DateTime.MinValue;
+
+    /// <summary>True while the recommendation can still progress (recommended or accepted, not rejected).</summary>
+    private bool IsOpenForProgress() =>
+        Status.Equals(RecommendationStatus.Recommended) || Status.Equals(RecommendationStatus.Accepted);
+
+    /// <summary>
+    /// True when the recommendation is open for progress and has not progressed within
+    /// <see cref="StaleThreshold"/>.
+    /// </summary>
+    public bool IsStale(DateTime utcNow) =>
+        Current && IsOpenForProgress() && utcNow - EffectiveLastProgressed >= StaleThreshold;
+
+    /// <summary>Records that this recommendation progressed at the given UTC instant.</summary>
+    public void RecordProgress(DateTime progressedAt) => LastProgressedDate = progressedAt;
+
     /// <summary>
     /// The lifecycle state commands that can currently act on this recommendation for the given user
     /// (for example Recommend, Accept, Reject), in workflow order.
@@ -94,10 +125,7 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     }
 
     /// <summary>The single status-transition path: sets <see cref="Status"/> to <paramref name="status"/>.</summary>
-    public void ChangeStatus(RecommendationStatus status)
-    {
-        Status = status;
-    }
+    public void ChangeStatus(RecommendationStatus status) => Status = status;
 
     /// <summary>
     /// Ensures this recommendation has an implementation in the Not Started state, creating one if absent.

@@ -13,10 +13,11 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 /// that the assessment exists and is open (not Closed) and that the library item exists; otherwise it
 /// returns a failed result and writes nothing.
 /// </summary>
-public class AssessmentRecommendationHandler(DataContext context) :
+public class AssessmentRecommendationHandler(DataContext context, TimeProvider timeProvider) :
     IRequestHandler<AddLibraryRecommendationToAssessmentCommand, AddLibraryRecommendationToAssessmentResult>,
     IRequestHandler<AssessmentRecommendationsQuery, AssessmentRecommendation[]>,
     IRequestHandler<SetImplementationStatusCommand, SetImplementationStatusCommandResult>,
+    IRequestHandler<StaleAssessmentRecommendationsQuery, AssessmentRecommendation[]>,
     IRequestHandler<SupersedeAssessmentRecommendationCommand, Unit>
 {
     /// <summary>
@@ -52,6 +53,7 @@ public class AssessmentRecommendationHandler(DataContext context) :
 
         var command = request with { Recommendation = recommendation };
         command.Execute();
+        recommendation.RecordProgress(timeProvider.GetUtcNow().UtcDateTime);
         await context.SaveChangesAsync(cancellationToken);
 
         return new SetImplementationStatusCommandResult(recommendation, request.ImplementationStatus);
@@ -88,6 +90,22 @@ public class AssessmentRecommendationHandler(DataContext context) :
             .ToListAsync(cancellationToken);
 
         return Order(items);
+    }
+
+    /// <summary>Returns stale assessment recommendations, oldest first.</summary>
+    public async Task<AssessmentRecommendation[]> Handle(
+        StaleAssessmentRecommendationsQuery request,
+        CancellationToken cancellationToken = default)
+    {
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var results = await context.Set<AssessmentRecommendation>()
+            .AsNoTracking()
+            .Where(AssessmentRecommendationSpecifications.Stale(now))
+            .OrderBy(recommendation => recommendation.LastProgressedDate ?? recommendation.CreatedDate)
+            .ThenBy(recommendation => recommendation.Title)
+            .ToListAsync(cancellationToken);
+
+        return results.ToArray();
     }
 
     /// <summary>Loads the assessment by id, or null when it does not exist.</summary>
