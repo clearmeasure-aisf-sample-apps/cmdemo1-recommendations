@@ -16,6 +16,7 @@ internal static class HttpAllowListTypes
         "AddLibraryRecommendationToAssessmentCommand",
         "ApplicationChatQuery",
         "AssessmentByIdQuery",
+        "AssessmentRecommendationDashboardQuery",
         "AssessmentRecommendationsQuery",
         "AssessmentsByClientQuery",
         "AssignedToCancelledCommand",

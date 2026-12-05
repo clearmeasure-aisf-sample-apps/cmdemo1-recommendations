@@ -40,6 +40,11 @@ public class AssessmentRecommendationMap : IEntityFrameworkMapping
             .HasConversion(new RecommendationStatusConverter())
             .HasMaxLength(3)
             .IsRequired();
+
+        entity.Property(e => e.ImplementationProgress)
+            .HasConversion(new ImplementationStatusConverter())
+            .HasMaxLength(3)
+            .IsRequired(false);
     }
 
     private static void MapColumns(EntityTypeBuilder<AssessmentRecommendation> entity)

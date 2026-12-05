@@ -51,4 +51,14 @@ public class AssessmentRecommendationMapTests
 
         entityType.GetIndexes().Any(i => i.GetDatabaseName() == "IX_AssessmentRecommendation_AssessmentId").ShouldBeTrue();
     }
+
+    [Test]
+    public void ImplementationStatusConverter_ShouldRoundTripStatus()
+    {
+        var converter = new ImplementationStatusConverter();
+        var model = ImplementationStatus.InProgress;
+        var toProvider = converter.ConvertToProviderExpression.Compile();
+        var fromProvider = converter.ConvertFromProviderExpression.Compile();
+        fromProvider(toProvider(model)).ShouldBe(model);
+    }
 }

@@ -16,6 +16,7 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 public class AssessmentRecommendationHandler(DataContext context, TimeProvider timeProvider) :
     IRequestHandler<AddLibraryRecommendationToAssessmentCommand, AddLibraryRecommendationToAssessmentResult>,
     IRequestHandler<AssessmentRecommendationsQuery, AssessmentRecommendation[]>,
+    IRequestHandler<AssessmentRecommendationDashboardQuery, AssessmentRecommendation[]>,
     IRequestHandler<SetImplementationStatusCommand, SetImplementationStatusCommandResult>,
     IRequestHandler<StaleAssessmentRecommendationsQuery, AssessmentRecommendation[]>,
     IRequestHandler<SupersedeAssessmentRecommendationCommand, Unit>
@@ -90,6 +91,21 @@ public class AssessmentRecommendationHandler(DataContext context, TimeProvider t
             .ToListAsync(cancellationToken);
 
         return Order(items);
+    }
+
+    /// <summary>Lists assessment recommendations for the by-status dashboard.</summary>
+    public async Task<AssessmentRecommendation[]> Handle(
+        AssessmentRecommendationDashboardQuery request,
+        CancellationToken cancellationToken = default)
+    {
+        var query = AssessmentRecommendationDashboardFilters.Apply(
+            context.Set<AssessmentRecommendation>().AsNoTracking(),
+            request);
+
+        return await query
+            .OrderBy(recommendation => recommendation.Pillar)
+            .ThenBy(recommendation => recommendation.Title)
+            .ToArrayAsync(cancellationToken);
     }
 
     /// <summary>Returns stale assessment recommendations, oldest first.</summary>
