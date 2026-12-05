@@ -25,29 +25,16 @@ public class ChatClientFactory(IBus bus)
     public virtual async Task<IChatClient> GetChatClient()
     {
         var config = await bus.Send(new ChatClientConfigQuery());
-        return new TracingChatClient(ResolveInnerClient(config));
+        return new TracingChatClient(ChatClientInnerFactory.Create(config));
     }
 
-    private static IChatClient ResolveInnerClient(ChatClientConfig config)
-    {
-        var availability = ChatClientConfigValidator.Validate(config);
-        if (!availability.IsAvailable)
-        {
-            throw new InvalidOperationException(availability.Message);
-        }
-
-        return config.UseStubChatClient
-            ? BuildStubChatClient()
-            : BuildAzureOpenAiChatClient(config);
-    }
-
-    private static IChatClient BuildStubChatClient() =>
+    internal static IChatClient BuildStubChatClient() =>
         new StubChatClient()
             .AsBuilder()
             .UseFunctionInvocation()
             .Build();
 
-    private static IChatClient BuildAzureOpenAiChatClient(ChatClientConfig config)
+    internal static IChatClient BuildAzureOpenAiChatClient(ChatClientConfig config)
     {
         var apiKey = config.AiOpenAiApiKey ?? throw new InvalidOperationException("AI_OpenAI_ApiKey is not configured.");
         var openAiUrl = config.AiOpenAiUrl ?? throw new InvalidOperationException("AI_OpenAI_Url is not configured.");
