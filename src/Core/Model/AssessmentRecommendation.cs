@@ -62,6 +62,18 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     /// </summary>
     public Implementation? Implementation { get; set; }
 
+    /// <summary>True while this row is the active recommendation for its subject after reassessment.</summary>
+    public bool Current { get; set; } = true;
+
+    /// <summary>Id of the replacement row that supersedes this one; null until superseded.</summary>
+    public Guid? SupersededById { get; set; }
+
+    /// <summary>The replacement this row points at, or null when not yet superseded.</summary>
+    public AssessmentRecommendation? SupersededBy { get; set; }
+
+    /// <summary>True when a later reassessment has superseded this recommendation.</summary>
+    public bool IsSuperseded => SupersededById.HasValue;
+
     /// <summary>Human display of the current status.</summary>
     public string FriendlyStatus => Status.Display;
 
@@ -120,6 +132,18 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
         };
 
         Implementation.ChangeStatus(status);
+    }
+
+    /// <summary>
+    /// Marks this recommendation as superseded by <paramref name="replacement"/>: it is no longer current and
+    /// points at the replacement. The prior row is retained; only <see cref="Current"/> and
+    /// <see cref="SupersededBy"/> change.
+    /// </summary>
+    public void SupersedeBy(AssessmentRecommendation replacement)
+    {
+        Current = false;
+        SupersededById = replacement.Id;
+        SupersededBy = replacement;
     }
 
     /// <summary>
