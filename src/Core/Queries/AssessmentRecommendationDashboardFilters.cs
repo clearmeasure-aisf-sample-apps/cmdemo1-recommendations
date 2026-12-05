@@ -8,20 +8,32 @@ public static class AssessmentRecommendationDashboardFilters
     /// <summary>Applies optional lifecycle and implementation filters from the dashboard query.</summary>
     public static IQueryable<AssessmentRecommendation> Apply(
         IQueryable<AssessmentRecommendation> query,
+        AssessmentRecommendationDashboardQuery request) =>
+        FilterByImplementation(FilterByLifecycle(query, request), request);
+
+    private static IQueryable<AssessmentRecommendation> FilterByLifecycle(
+        IQueryable<AssessmentRecommendation> query,
         AssessmentRecommendationDashboardQuery request)
     {
-        if (request.LifecycleKey is { Length: > 0 } lifecycleKey)
+        if (request.LifecycleKey is not { Length: > 0 } lifecycleKey)
         {
-            var lifecycle = RecommendationStatus.FromKey(lifecycleKey);
-            query = query.Where(recommendation => recommendation.Status == lifecycle);
+            return query;
         }
 
-        if (request.ImplementationKey is { Length: > 0 } implementationKey)
+        var lifecycle = RecommendationStatus.FromKey(lifecycleKey);
+        return query.Where(recommendation => recommendation.Status == lifecycle);
+    }
+
+    private static IQueryable<AssessmentRecommendation> FilterByImplementation(
+        IQueryable<AssessmentRecommendation> query,
+        AssessmentRecommendationDashboardQuery request)
+    {
+        if (request.ImplementationKey is not { Length: > 0 } implementationKey)
         {
-            var implementation = ImplementationStatus.FromKey(implementationKey);
-            query = query.Where(recommendation => recommendation.ImplementationProgress == implementation);
+            return query;
         }
 
-        return query;
+        var implementation = ImplementationStatus.FromKey(implementationKey);
+        return query.Where(recommendation => recommendation.ImplementationProgress == implementation);
     }
 }

@@ -25,6 +25,12 @@ namespace ClearMeasure.Bootcamp.UI.Server;
 /// </summary>
 public static class ServerServices
 {
+    private static readonly Type[] ApiControllerAnchors =
+    [
+        typeof(DetailedHealthController),
+        typeof(RecommendationsByClientController)
+    ];
+
     public static void AddServerServices(this WebApplicationBuilder builder)
     {
         builder.AddServiceDefaults();
@@ -39,7 +45,7 @@ public static class ServerServices
     {
         builder.Services.AddProblemDetails();
         builder.Services.AddControllersWithViews(options => options.Filters.Add<FeatureFlagActionFilter>())
-            .AddApplicationPart(typeof(DetailedHealthController).Assembly);
+            .AddApplicationPart(ApiControllerAnchors[0].Assembly);
         builder.Services.AddApiVersioning(options =>
         {
             options.DefaultApiVersion = new ApiVersion(1, 0);

@@ -65,6 +65,41 @@ public class AssessmentQueryHandlerTests
     }
 
     [Test]
+    public async Task Should_ReturnOnlyMatchingClient_When_RecommendationsListedByClientName()
+    {
+        await SeedClientRecommendation("Acme Corp", "Acme recommendation");
+        await SeedClientRecommendation("Other Inc", "Other recommendation");
+
+        var result = await _handler.Handle(new RecommendationsByClientQuery("Acme Corp"));
+
+        result.Count.ShouldBe(1);
+        result[0].Client.ShouldBe("Acme Corp");
+        result[0].Title.ShouldBe("Acme recommendation");
+    }
+
+    private async Task SeedClientRecommendation(string clientName, string recommendationTitle)
+    {
+        var client = new ClientAccount { Name = clientName, CreatedDate = DateTime.UtcNow };
+        var assessment = new Assessment
+        {
+            Client = client,
+            Title = $"{clientName} assessment",
+            Status = AssessmentStatus.Active,
+            CreatedDate = DateTime.UtcNow
+        };
+        _context.AddRange(client, assessment);
+        await _context.SaveChangesAsync();
+        _context.Add(new AssessmentRecommendation
+        {
+            AssessmentId = assessment.Id,
+            Pillar = "Delivery",
+            Title = recommendationTitle,
+            CreatedDate = DateTime.UtcNow
+        });
+        await _context.SaveChangesAsync();
+    }
+
+    [Test]
     public async Task Should_ReturnNull_When_AssessmentNotFound()
     {
         var client = new ClientAccount { Name = "Alice", CreatedDate = DateTime.UtcNow };

@@ -11,7 +11,8 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 public class AssessmentQueryHandler(DataContext context, TimeProvider time, CreateAssessmentCommandShapeRules shapeRules)
     : IRequestHandler<AssessmentsByClientQuery, Assessment[]>,
         IRequestHandler<AssessmentByIdQuery, Assessment?>,
-        IRequestHandler<CreateAssessmentCommand, CreateAssessmentResult>
+        IRequestHandler<CreateAssessmentCommand, CreateAssessmentResult>,
+        IRequestHandler<RecommendationsByClientQuery, IReadOnlyList<RecommendationsByClient>>
 {
     /// <summary>Returns every assessment for the client, ordered by creation date descending.</summary>
     public async Task<Assessment[]> Handle(AssessmentsByClientQuery request,
@@ -34,6 +35,26 @@ public class AssessmentQueryHandler(DataContext context, TimeProvider time, Crea
             .AsNoTracking()
             .Include(a => a.Client)
             .SingleOrDefaultAsync(a => a.Id == request.Id, cancellationToken);
+    }
+
+    /// <summary>Returns assessment recommendations for one client account, newest first.</summary>
+    public async Task<IReadOnlyList<RecommendationsByClient>> Handle(
+        RecommendationsByClientQuery request,
+        CancellationToken cancellationToken = default)
+    {
+        return await (
+            from recommendation in context.Set<AssessmentRecommendation>().AsNoTracking()
+            join assessment in context.Set<Assessment>() on recommendation.AssessmentId equals assessment.Id
+            join client in context.Set<ClientAccount>()
+                on EF.Property<Guid>(assessment, "ClientId") equals client.Id
+            where client.Name == request.Client
+            orderby recommendation.CreatedDate descending, recommendation.Title
+            select new RecommendationsByClient(
+                Client: client.Name,
+                Title: recommendation.Title,
+                Description: recommendation.Body,
+                CreatedDate: recommendation.CreatedDate ?? DateTime.MinValue))
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>Creates the assessment when shape validation passes and the client exists. Otherwise returns a Failed result and writes nothing.</summary>
