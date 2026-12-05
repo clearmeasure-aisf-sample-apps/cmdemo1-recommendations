@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 using ClearMeasure.Bootcamp.Core.Model;
 using Shouldly;
 
@@ -79,7 +78,3 @@ public class AssessmentRecommendationStaleTests
             LastProgressedDate = lastProgressed
         };
 }
-=======
-
->>>>>>> d340ce2 (fix: final newline on AssessmentRecommendationStaleTests)
-
