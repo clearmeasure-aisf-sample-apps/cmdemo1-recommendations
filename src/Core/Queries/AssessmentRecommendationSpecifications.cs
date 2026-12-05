@@ -21,8 +21,9 @@ public static class AssessmentRecommendationSpecifications
     /// </summary>
     public static Expression<Func<AssessmentRecommendation, bool>> Stale(DateTime utcNow) =>
         recommendation =>
-            (recommendation.Status == RecommendationStatus.Recommended
-             || recommendation.Status == RecommendationStatus.Accepted)
+            recommendation.Current
+            && (recommendation.Status == RecommendationStatus.Recommended
+                || recommendation.Status == RecommendationStatus.Accepted)
             && (recommendation.LastProgressedDate ?? recommendation.CreatedDate ?? DateTime.MinValue)
             <= utcNow - AssessmentRecommendation.StaleThreshold;
 
