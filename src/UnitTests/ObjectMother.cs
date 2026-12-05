@@ -34,6 +34,17 @@ public static class ObjectMother
             .WithStatus(WorkOrderStatus.Draft)
             .Build();
 
+    /// <summary>
+    /// An accepted recommendation: a work order in the <see cref="WorkOrderStatus.Complete"/> state
+    /// (accepted and finalized), optionally carrying an implementation owner.
+    /// </summary>
+    public static WorkOrder AcceptedRecommendation(Employee? createdBy = null, ImplementationOwner? owner = null) =>
+        WorkOrderBuilder.Create()
+            .CreatedBy(createdBy)
+            .WithStatus(WorkOrderStatus.Complete)
+            .WithImplementationOwner(owner)
+            .Build();
+
     /// <summary>An employee with the given user name and optional display names.</summary>
     public static Employee Employee(
         string userName,
@@ -137,6 +148,8 @@ public static class ObjectMother
                 .WithSkip<WorkOrder>(wo => wo.Assignee)
                 .WithSkip<WorkOrder>(wo => wo.DueDate)
                 .WithSkip<WorkOrder>(wo => wo.WaitingOnVendorSince)
+                .WithSkip<WorkOrder>(wo => wo.ImplementationOwnerKind)
+                .WithSkip<WorkOrder>(wo => wo.ImplementationOwnerDealReference)
                 .WithSkip<Employee>(wo => wo.Roles)
                 .WithSkip<Assessment>(a => a.Client)
                 .WithSkip<ClientAccount>(c => c.Assessments)

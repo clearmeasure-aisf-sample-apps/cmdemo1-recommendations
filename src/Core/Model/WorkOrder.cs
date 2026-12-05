@@ -126,6 +126,51 @@ public class WorkOrder : EntityBase<WorkOrder>
     public DateTime? WaitingOnVendorSince { get; set; }
 
     /// <summary>
+    /// The persisted implementation-owner kind (client in-house or Clear Measure). Null when no owner
+    /// has been recorded. See <see cref="ImplementationOwner"/>.
+    /// </summary>
+    public ImplementationOwnerKind? ImplementationOwnerKind { get; set; }
+
+    /// <summary>
+    /// The persisted deal/engagement reference for a Clear Measure implementation owner. Null unless
+    /// <see cref="ImplementationOwnerKind"/> is <see cref="ImplementationOwnerKind.ClearMeasure"/>.
+    /// </summary>
+    public string? ImplementationOwnerDealReference { get; set; }
+
+    /// <summary>
+    /// The recorded implementation owner, or null when none has been set. Read from the persisted
+    /// <see cref="ImplementationOwnerKind"/> and <see cref="ImplementationOwnerDealReference"/>.
+    /// </summary>
+    public ImplementationOwner? ImplementationOwner =>
+        ImplementationOwner.FromPersisted(ImplementationOwnerKind, ImplementationOwnerDealReference);
+
+    /// <summary>
+    /// True when an implementation owner has been recorded on the recommendation.
+    /// </summary>
+    public bool HasImplementationOwner => ImplementationOwnerKind is not null;
+
+    /// <summary>
+    /// Records the implementation owner for this recommendation. A Clear Measure owner must carry a
+    /// deal reference; the reference is trimmed and length-checked by <see cref="ImplementationOwner"/>.
+    /// </summary>
+    public void SetImplementationOwner(ImplementationOwner owner)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+
+        ImplementationOwnerKind = owner.Kind;
+        ImplementationOwnerDealReference = owner.IsClearMeasure ? owner.DealReference : null;
+    }
+
+    /// <summary>
+    /// Clears the recorded implementation owner, resetting both persisted columns to null.
+    /// </summary>
+    public void ClearImplementationOwner()
+    {
+        ImplementationOwnerKind = null;
+        ImplementationOwnerDealReference = null;
+    }
+
+    /// <summary>
     /// <c>true</c> when the work order is In Progress and waiting on a vendor. A stale
     /// <see cref="WaitingOnVendorSince"/> on any other status is ignored.
     /// </summary>
