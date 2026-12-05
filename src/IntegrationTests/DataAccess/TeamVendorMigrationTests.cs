@@ -60,7 +60,7 @@ public class TeamVendorMigrationTests
 
         var full = Upgrade(scriptDirectory, null);
 
-        Assert036AppliedUnchangedExistingSchema(full, scriptDirectory, schemaBefore);
+        Assert036AppliedUnchangedExistingSchema(full, schemaBefore);
         AssertTeamVendorTablesMatch036Expectations();
     }
 
@@ -71,7 +71,6 @@ public class TeamVendorMigrationTests
 
     private void Assert036AppliedUnchangedExistingSchema(
         DbUp.Engine.DatabaseUpgradeResult full,
-        string scriptDirectory,
         string[] schemaBefore)
     {
         full.Successful.ShouldBeTrue(full.Error?.ToString());

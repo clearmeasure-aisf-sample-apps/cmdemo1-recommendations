@@ -92,13 +92,13 @@ public class ImplementationOwnerTests
         object boxed = ImplementationOwner.ClientInHouse;
 
         ImplementationOwner.ClientInHouse.Equals(boxed).ShouldBeTrue();
-        ImplementationOwner.ClientInHouse.Equals("Client in-house").ShouldBeFalse();
+        ImplementationOwner.ClientInHouse.Equals(ImplementationOwner.ClearMeasure("ENG-1")).ShouldBeFalse();
     }
 
     [Test]
     public void EqualityOperators_ShouldHandleNullSides()
     {
-        ImplementationOwner? left = ImplementationOwner.ClientInHouse;
+        ImplementationOwner left = ImplementationOwner.ClientInHouse;
         ImplementationOwner? right = null;
 
         (left == right).ShouldBeFalse();
