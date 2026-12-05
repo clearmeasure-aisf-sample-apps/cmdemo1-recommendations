@@ -111,6 +111,24 @@ public class AssessmentRecommendationHandlerTests
     }
 
     [Test]
+    public async Task ShouldSupersedePrior_WhenReplacementExists()
+    {
+        var assessment = await SeedAssessment(status: AssessmentStatus.Active);
+        var prior = await SeedRecommendation(assessment, "Prior");
+        var replacement = await SeedRecommendation(assessment, "Replacement");
+
+        await _handler.Handle(new SupersedeAssessmentRecommendationCommand(prior.Id, replacement.Id));
+
+        (await _context.Set<AssessmentRecommendation>().FindAsync(prior.Id))!
+            .Current.ShouldBeFalse();
+        (await _context.Set<AssessmentRecommendation>().FindAsync(prior.Id))!
+            .SupersededById.ShouldBe(replacement.Id);
+        (await _handler.Handle(new AssessmentRecommendationsQuery(assessment.Id)))
+            .ShouldHaveSingleItem()
+            .Id.ShouldBe(replacement.Id);
+    }
+
+    [Test]
     public async Task ShouldFail_WhenLibraryItemDoesNotExist()
     {
         var assessment = await SeedAssessment(status: AssessmentStatus.Draft);
@@ -134,6 +152,20 @@ public class AssessmentRecommendationHandlerTests
         _context.AddRange(client, assessment);
         await _context.SaveChangesAsync();
         return assessment;
+    }
+
+    private async Task<AssessmentRecommendation> SeedRecommendation(Assessment assessment, string title)
+    {
+        var recommendation = new AssessmentRecommendation
+        {
+            Pillar = "Delivery",
+            Title = title,
+            AssessmentId = assessment.Id,
+            Status = RecommendationStatus.Draft
+        };
+        _context.Add(recommendation);
+        await _context.SaveChangesAsync();
+        return recommendation;
     }
 
     private async Task<AssessmentRecommendation> SeedAcceptedRecommendation()

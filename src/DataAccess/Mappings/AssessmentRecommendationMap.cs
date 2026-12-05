@@ -47,6 +47,8 @@ public class AssessmentRecommendationMap : IEntityFrameworkMapping
         entity.Property(e => e.Pillar).IsRequired().HasMaxLength(AssessmentRecommendation.PillarMaxLength);
         entity.Property(e => e.Title).IsRequired().HasMaxLength(AssessmentRecommendation.TitleMaxLength);
         entity.Property(e => e.Body).IsRequired(false).HasMaxLength(AssessmentRecommendation.BodyMaxLength);
+        entity.Property(e => e.Current).IsRequired().HasDefaultValue(true);
+        entity.Property(e => e.SupersededById).IsRequired(false);
         ConfigureStatusColumn(entity);
     }
 
@@ -67,5 +69,11 @@ public class AssessmentRecommendationMap : IEntityFrameworkMapping
             .OnDelete(DeleteBehavior.SetNull);
 
         entity.HasIndex(e => e.AssessmentId).HasDatabaseName("IX_AssessmentRecommendation_AssessmentId");
+
+        entity.HasOne(e => e.SupersededBy)
+            .WithMany()
+            .HasForeignKey(e => e.SupersededById)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

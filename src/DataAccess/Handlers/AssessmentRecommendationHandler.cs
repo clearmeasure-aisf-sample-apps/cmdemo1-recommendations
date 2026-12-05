@@ -16,7 +16,8 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 public class AssessmentRecommendationHandler(DataContext context) :
     IRequestHandler<AddLibraryRecommendationToAssessmentCommand, AddLibraryRecommendationToAssessmentResult>,
     IRequestHandler<AssessmentRecommendationsQuery, AssessmentRecommendation[]>,
-    IRequestHandler<SetImplementationStatusCommand, SetImplementationStatusCommandResult>
+    IRequestHandler<SetImplementationStatusCommand, SetImplementationStatusCommandResult>,
+    IRequestHandler<SupersedeAssessmentRecommendationCommand, Unit>
 {
     /// <summary>
     /// Creates an assessment recommendation derived from the library item when the assessment exists and is
@@ -56,13 +57,34 @@ public class AssessmentRecommendationHandler(DataContext context) :
         return new SetImplementationStatusCommandResult(recommendation, request.ImplementationStatus);
     }
 
-    /// <summary>Returns every recommendation attached to the assessment, ordered by pillar then title.</summary>
+    /// <summary>Links an existing replacement to a prior assessment recommendation via <see cref="AssessmentRecommendation.SupersedeBy"/>.</summary>
+    public async Task<Unit> Handle(
+        SupersedeAssessmentRecommendationCommand request,
+        CancellationToken cancellationToken = default)
+    {
+        var prior = await context.Set<AssessmentRecommendation>()
+            .SingleAsync(r => r.Id == request.PriorRecommendationId, cancellationToken);
+        var replacement = await context.Set<AssessmentRecommendation>()
+            .SingleAsync(r => r.Id == request.ReplacementRecommendationId, cancellationToken);
+
+        if (prior.IsSuperseded)
+        {
+            throw new InvalidOperationException("The prior assessment recommendation is already superseded.");
+        }
+
+        prior.SupersedeBy(replacement);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return Unit.Value;
+    }
+
+    /// <summary>Returns current recommendations attached to the assessment, ordered by pillar then title.</summary>
     public async Task<AssessmentRecommendation[]> Handle(AssessmentRecommendationsQuery request,
         CancellationToken cancellationToken = default)
     {
         var items = await context.Set<AssessmentRecommendation>()
             .AsNoTracking()
-            .Where(r => r.AssessmentId == request.AssessmentId)
+            .Where(r => r.AssessmentId == request.AssessmentId && r.Current)
             .ToListAsync(cancellationToken);
 
         return Order(items);
