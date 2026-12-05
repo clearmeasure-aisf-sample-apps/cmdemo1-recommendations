@@ -100,6 +100,26 @@ public class ChatClientFactoryAvailabilityTests
         response.Text.ShouldBe("OK");
     }
 
+    [Test]
+    public void GetChatClient_WhenConfigurationMissing_ThrowsInvalidOperationException()
+    {
+        var factory = new ChatClientFactory(new StubBus(available: false));
+
+        var ex = Should.Throw<InvalidOperationException>(() => factory.GetChatClient().GetAwaiter().GetResult());
+
+        ex.Message.ShouldContain("AI_OpenAI_ApiKey");
+    }
+
+    [Test]
+    public async Task GetChatClient_WhenAzureConfigured_ReturnsTracingWrappedClient()
+    {
+        var factory = new ChatClientFactory(new StubBus(available: true));
+
+        var client = await factory.GetChatClient();
+
+        client.ShouldBeOfType<TracingChatClient>();
+    }
+
     private sealed class StubBus(bool available, bool useStub = false) : Bus(null!)
     {
         public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request)

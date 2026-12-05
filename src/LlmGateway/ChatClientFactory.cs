@@ -25,20 +25,16 @@ public class ChatClientFactory(IBus bus)
     public virtual async Task<IChatClient> GetChatClient()
     {
         var config = await bus.Send(new ChatClientConfigQuery());
-        return new TracingChatClient(ResolveInnerClient(config));
-    }
-
-    private static IChatClient ResolveInnerClient(ChatClientConfig config)
-    {
         var availability = ChatClientConfigValidator.Validate(config);
         if (!availability.IsAvailable)
         {
             throw new InvalidOperationException(availability.Message);
         }
 
-        return config.UseStubChatClient
+        IChatClient inner = config.UseStubChatClient
             ? BuildStubChatClient()
             : BuildAzureOpenAiChatClient(config);
+        return new TracingChatClient(inner);
     }
 
     private static IChatClient BuildStubChatClient() =>
