@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using MediatR;
@@ -14,7 +15,8 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 /// </summary>
 public class AssessmentRecommendationHandler(DataContext context) :
     IRequestHandler<AddLibraryRecommendationToAssessmentCommand, AddLibraryRecommendationToAssessmentResult>,
-    IRequestHandler<AssessmentRecommendationsQuery, AssessmentRecommendation[]>
+    IRequestHandler<AssessmentRecommendationsQuery, AssessmentRecommendation[]>,
+    IRequestHandler<SetImplementationStatusCommand, SetImplementationStatusCommandResult>
 {
     /// <summary>
     /// Creates an assessment recommendation derived from the library item when the assessment exists and is
@@ -34,6 +36,24 @@ public class AssessmentRecommendationHandler(DataContext context) :
         await context.SaveChangesAsync(cancellationToken);
         return AddLibraryRecommendationToAssessmentResult.Success(
             assessment!.Recommendations[^1].Id, "Recommendation added to the assessment.");
+    }
+
+    /// <summary>
+    /// Loads an <see cref="AssessmentRecommendation"/> by id, applies the requested
+    /// <see cref="ImplementationStatus"/> (accepted recommendations only, enforced by the domain model), and saves.
+    /// </summary>
+    public async Task<SetImplementationStatusCommandResult> Handle(
+        SetImplementationStatusCommand request,
+        CancellationToken cancellationToken = default)
+    {
+        var recommendation = await context.Set<AssessmentRecommendation>()
+            .SingleAsync(item => item.Id == request.Recommendation.Id, cancellationToken);
+
+        var command = request with { Recommendation = recommendation };
+        command.Execute();
+        await context.SaveChangesAsync(cancellationToken);
+
+        return new SetImplementationStatusCommandResult(recommendation, request.ImplementationStatus);
     }
 
     /// <summary>Returns every recommendation attached to the assessment, ordered by pillar then title.</summary>

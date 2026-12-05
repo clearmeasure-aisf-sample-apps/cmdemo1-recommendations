@@ -95,6 +95,26 @@ public static class ObjectMother
             CreatedDate = DateTime.UtcNow
         };
 
+    /// <summary>An assessment recommendation in the given lifecycle status.</summary>
+    public static AssessmentRecommendation AssessmentRecommendation(
+        RecommendationStatus status,
+        string pillar = "Delivery",
+        string title = "Prefer small, verified increments") =>
+        new()
+        {
+            Pillar = pillar,
+            Title = title,
+            Status = status
+        };
+
+    /// <summary>An accepted assessment recommendation with implementation in the Not Started state.</summary>
+    public static AssessmentRecommendation AcceptedAssessmentRecommendation()
+    {
+        var recommendation = AssessmentRecommendation(RecommendationStatus.Accepted, "Delivery", "Test");
+        recommendation.StartImplementation();
+        return recommendation;
+    }
+
     /// <summary>An assessment for a client account, optionally with a title and status.</summary>
     public static Assessment Assessment(
         ClientAccount? client = null,

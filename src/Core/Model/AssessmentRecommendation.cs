@@ -102,6 +102,27 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     }
 
     /// <summary>
+    /// Sets the <see cref="Implementation.Status"/> when this recommendation is accepted. Throws
+    /// <see cref="InvalidOperationException"/> when not accepted or when no implementation exists yet.
+    /// </summary>
+    public void SetImplementationStatus(ImplementationStatus status)
+    {
+        if (!Status.Equals(RecommendationStatus.Accepted))
+        {
+            throw new InvalidOperationException(
+                $"Cannot set implementation status on a {nameof(AssessmentRecommendation)} that is {Status}, not {RecommendationStatus.Accepted}.");
+        }
+
+        Implementation ??= new Implementation
+        {
+            AssessmentRecommendationId = Id,
+            Status = ImplementationStatus.NotStarted
+        };
+
+        Implementation.ChangeStatus(status);
+    }
+
+    /// <summary>
     /// Creates a new assessment recommendation derived from the given library item, copying pillar, title and
     /// body, recording the source id, and starting in Draft status with a fresh identifier.
     /// </summary>

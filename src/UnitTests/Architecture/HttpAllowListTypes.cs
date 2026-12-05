@@ -48,6 +48,7 @@ internal static class HttpAllowListTypes
         "SaveSearchViewCommand",
         "SavedSearchViewsQuery",
         "ServerHealthCheckQuery",
+        "SetImplementationStatusCommand",
         "SlaHealthQuery",
         "TeamsQuery",
         "UpdateRecommendationCommand",
