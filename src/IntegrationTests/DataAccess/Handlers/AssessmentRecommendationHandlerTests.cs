@@ -132,32 +132,11 @@ public class AssessmentRecommendationHandlerTests
     public async Task Should_ReturnStaleRecommendations_When_OpenAndPastThreshold()
     {
         var assessment = await SeedAssessment(status: AssessmentStatus.Active);
-        var stale = new AssessmentRecommendation
-        {
-            AssessmentId = assessment.Id,
-            Pillar = "Delivery",
-            Title = "Stale item",
-            Status = RecommendationStatus.Recommended,
-            CreatedDate = DateTime.UtcNow.AddDays(-60)
-        };
-        var fresh = new AssessmentRecommendation
-        {
-            AssessmentId = assessment.Id,
-            Pillar = "Delivery",
-            Title = "Fresh item",
-            Status = RecommendationStatus.Recommended,
-            CreatedDate = DateTime.UtcNow,
-            LastProgressedDate = DateTime.UtcNow
-        };
-        var rejected = new AssessmentRecommendation
-        {
-            AssessmentId = assessment.Id,
-            Pillar = "Delivery",
-            Title = "Rejected item",
-            Status = RecommendationStatus.Rejected,
-            CreatedDate = DateTime.UtcNow.AddDays(-90)
-        };
-        _context.AddRange(stale, fresh, rejected);
+        var now = DateTime.UtcNow;
+        _context.AddRange(
+            ToRecommendation(assessment.Id, new ProgressSeed("Stale item", RecommendationStatus.Recommended, now.AddDays(-60))),
+            ToRecommendation(assessment.Id, new ProgressSeed("Fresh item", RecommendationStatus.Recommended, now, now)),
+            ToRecommendation(assessment.Id, new ProgressSeed("Rejected item", RecommendationStatus.Rejected, now.AddDays(-90))));
         await _context.SaveChangesAsync();
 
         var result = await _handler.Handle(new StaleAssessmentRecommendationsQuery());
@@ -221,6 +200,22 @@ public class AssessmentRecommendationHandlerTests
         await _context.SaveChangesAsync();
         return recommendation;
     }
+
+    private readonly record struct ProgressSeed(
+        string Title,
+        RecommendationStatus Status,
+        DateTime Created,
+        DateTime? LastProgressed = null);
+
+    private static AssessmentRecommendation ToRecommendation(Guid assessmentId, ProgressSeed seed) => new()
+    {
+        AssessmentId = assessmentId,
+        Pillar = "Delivery",
+        Title = seed.Title,
+        Status = seed.Status,
+        CreatedDate = seed.Created,
+        LastProgressedDate = seed.LastProgressed
+    };
 
     private async Task<Recommendation> SeedLibraryItem()
     {
