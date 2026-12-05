@@ -28,7 +28,7 @@ public class AssessmentRecommendationHandlerTests
         _dbPath = Path.Combine(Path.GetTempPath(), $"assessrec_{Guid.NewGuid():N}.db");
         _context = new DataContext(new FileDbConfig($"Data Source={_dbPath}"));
         _context.Database.EnsureCreated();
-        _handler = new AssessmentRecommendationHandler(_context, TimeProvider.System);
+        _handler = new AssessmentRecommendationHandler(_context);
     }
 
     [TearDown]
@@ -129,19 +129,43 @@ public class AssessmentRecommendationHandlerTests
     }
 
     [Test]
-    public async Task Should_ReturnStaleRecommendations_When_OpenAndPastThreshold()
+    public async Task Should_FilterDashboardByLifecycle_When_LifecycleKeySet()
     {
         var assessment = await SeedAssessment(status: AssessmentStatus.Active);
-        var now = DateTime.UtcNow;
-        _context.AddRange(
-            ToRecommendation(assessment.Id, new ProgressSeed("Stale item", RecommendationStatus.Recommended, now.AddDays(-60))),
-            ToRecommendation(assessment.Id, new ProgressSeed("Fresh item", RecommendationStatus.Recommended, now, now)),
-            ToRecommendation(assessment.Id, new ProgressSeed("Rejected item", RecommendationStatus.Rejected, now.AddDays(-90))));
+        var accepted = await SeedRecommendation(assessment, "Accepted item");
+        accepted.ChangeStatus(RecommendationStatus.Accepted);
+        accepted.StartImplementation();
+        _context.Update(accepted);
         await _context.SaveChangesAsync();
 
-        var result = await _handler.Handle(new StaleAssessmentRecommendationsQuery());
+        var result = await _handler.Handle(new AssessmentRecommendationDashboardQuery
+        {
+            LifecycleKey = RecommendationStatus.Accepted.Key
+        });
 
-        result.ShouldHaveSingleItem().Title.ShouldBe("Stale item");
+        result.ShouldHaveSingleItem().Title.ShouldBe("Accepted item");
+    }
+
+    [Test]
+    public async Task Should_FilterDashboardByImplementation_When_ImplementationKeySet()
+    {
+        var assessment = await SeedAssessment(status: AssessmentStatus.Active);
+        var inProgress = await SeedRecommendation(assessment, "In progress");
+        inProgress.ChangeStatus(RecommendationStatus.Accepted);
+        inProgress.StartImplementation();
+        inProgress.SetImplementationStatus(ImplementationStatus.InProgress);
+        var notStarted = await SeedRecommendation(assessment, "Not started");
+        notStarted.ChangeStatus(RecommendationStatus.Accepted);
+        notStarted.StartImplementation();
+        _context.UpdateRange(inProgress, notStarted);
+        await _context.SaveChangesAsync();
+
+        var result = await _handler.Handle(new AssessmentRecommendationDashboardQuery
+        {
+            ImplementationKey = ImplementationStatus.InProgress.Key
+        });
+
+        result.ShouldHaveSingleItem().Title.ShouldBe("In progress");
     }
 
     [Test]
@@ -200,22 +224,6 @@ public class AssessmentRecommendationHandlerTests
         await _context.SaveChangesAsync();
         return recommendation;
     }
-
-    private readonly record struct ProgressSeed(
-        string Title,
-        RecommendationStatus Status,
-        DateTime Created,
-        DateTime? LastProgressed = null);
-
-    private static AssessmentRecommendation ToRecommendation(Guid assessmentId, ProgressSeed seed) => new()
-    {
-        AssessmentId = assessmentId,
-        Pillar = "Delivery",
-        Title = seed.Title,
-        Status = seed.Status,
-        CreatedDate = seed.Created,
-        LastProgressedDate = seed.LastProgressed
-    };
 
     private async Task<Recommendation> SeedLibraryItem()
     {

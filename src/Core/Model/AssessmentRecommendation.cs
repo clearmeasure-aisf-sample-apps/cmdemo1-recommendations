@@ -71,6 +71,11 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
     public DateTime? LastProgressedDate { get; set; }
 
     /// <summary>
+    /// Persisted implementation progress for dashboard queries. Set when the recommendation is accepted.
+    /// </summary>
+    public ImplementationStatus? ImplementationProgress { get; set; }
+
+    /// <summary>
     /// The implementation started when this recommendation was accepted. Null until the recommendation
     /// is <see cref="RecommendationStatus.Accepted"/>.
     /// </summary>
@@ -139,6 +144,8 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
             AssessmentRecommendationId = Id,
             Status = ImplementationStatus.NotStarted
         };
+
+        ImplementationProgress = ImplementationStatus.NotStarted;
     }
 
     /// <summary>
@@ -160,6 +167,7 @@ public class AssessmentRecommendation : EntityBase<AssessmentRecommendation>
         };
 
         Implementation.ChangeStatus(status);
+        ImplementationProgress = status;
     }
 
     /// <summary>

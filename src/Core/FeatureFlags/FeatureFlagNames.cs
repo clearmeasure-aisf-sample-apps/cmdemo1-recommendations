@@ -120,6 +120,9 @@ public static class FeatureFlagNames
     /// <summary>When enabled, client assessments (list by client and open detail) are available.</summary>
     public const string Assessments = "assessments";
 
+    /// <summary>When enabled, the recommendations by-status dashboard and its query are available.</summary>
+    public const string Recommendations = "recommendations";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }
