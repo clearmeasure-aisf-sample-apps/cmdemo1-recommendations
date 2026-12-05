@@ -7,19 +7,20 @@ namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
 public class ImplementationStatusTests
 {
     [Test]
-    public void ShouldResolveEveryCanonicalStatusByCode()
+    public void ShouldListAllStatusesInLifecycleOrder()
     {
-        foreach (var status in ImplementationStatus.GetAllItems())
-        {
-            ImplementationStatus.FromCode(status.Code).ShouldBe(status);
-        }
+        var items = ImplementationStatus.GetAllItems();
+
+        items.Select(s => s.Code).ShouldBe(["NST", "INP", "BLK", "CPL", "ABN"]);
     }
 
     [Test]
-    public void ShouldIncludeBlockedCompletedAndAbandoned()
+    public void ShouldResolveByCode()
     {
-        ImplementationStatus.GetAllItems().ShouldContain(ImplementationStatus.Blocked);
-        ImplementationStatus.GetAllItems().ShouldContain(ImplementationStatus.Completed);
-        ImplementationStatus.GetAllItems().ShouldContain(ImplementationStatus.Abandoned);
+        ImplementationStatus.FromCode("NST").ShouldBe(ImplementationStatus.NotStarted);
+        ImplementationStatus.FromCode("INP").ShouldBe(ImplementationStatus.InProgress);
+        ImplementationStatus.FromCode("BLK").ShouldBe(ImplementationStatus.Blocked);
+        ImplementationStatus.FromCode("CPL").ShouldBe(ImplementationStatus.Completed);
+        ImplementationStatus.FromCode("ABN").ShouldBe(ImplementationStatus.Abandoned);
     }
 }

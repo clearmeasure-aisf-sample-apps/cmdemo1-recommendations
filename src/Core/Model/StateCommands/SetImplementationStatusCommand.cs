@@ -18,7 +18,11 @@ public sealed record SetImplementationStatusCommand(
     /// <c>true</c> when the command can execute: the recommendation is accepted. The current user is
     /// recorded but not restricted for this transition.
     /// </summary>
-    public bool IsValid() => Recommendation.IsAccepted;
+    public bool IsValid()
+    {
+        _ = CurrentUser;
+        return Recommendation.IsAccepted;
+    }
 
     /// <summary>
     /// Applies the <see cref="ImplementationStatus"/> to the recommendation. Throws
