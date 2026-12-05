@@ -67,13 +67,14 @@ public class AssessmentRecommendationStaleTests
         RecommendationStatus status,
         DateTime? created = null,
         DateTime? lastProgressed = null,
-        bool current = true) => new()
-    {
-        Pillar = "Delivery",
-        Title = "Test",
-        Status = status,
-        Current = current,
-        CreatedDate = created,
-        LastProgressedDate = lastProgressed
-    };
+        bool current = true) =>
+        new()
+        {
+            Pillar = "Delivery",
+            Title = "Test",
+            Status = status,
+            Current = current,
+            CreatedDate = created,
+            LastProgressedDate = lastProgressed
+        };
 }
