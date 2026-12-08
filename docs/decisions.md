@@ -54,6 +54,20 @@ so deploy succeeds as soon as a subscription **Owner** runs the platform seed.
 
 **Decision:** Defer Open, Awaiting Decision, Accepted Current and Completed Current on library rows to spec item 22 (live rollups). Feature 3 UI lists Library ID, name, pillar, default priority and active only.
 
+## Recommendation Library UI structure (feature 3 / CRAP gate)
+
+- **Date:** 2026-12-12
+- **Status:** Accepted
+
+**Context:** Splitting library list/edit into many Blazor child components multiplied uncovered
+`BuildRenderTree` methods (Coverlet excludes `*.g.cs`), which failed std-ci CRAP (threshold 6).
+
+**Decision:** Keep two routable pages with inline markup. Move grouping, edit mapping, navigation after
+save, and reference-list option shaping into `Core/Model/RecommendationLibrary/` with unit tests.
+
+**Consequence:** Fewer generated render methods; list/edit behavior is testable without bUnit component
+graphs.
+
 ## Master branch protection (std-drift)
 
 - **Date:** 2026-12-08
