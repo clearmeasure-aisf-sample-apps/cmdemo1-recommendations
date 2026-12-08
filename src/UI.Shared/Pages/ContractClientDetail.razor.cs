@@ -34,7 +34,7 @@ public partial class ContractClientDetail : AppComponentBase
     private ClientAccountDetailBody? _body;
     private Employee[]? _managerOptions;
     private Guid? _selectedManagerId;
-    private string? _saveMessage;
+    private string? SaveMessage { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -60,7 +60,7 @@ public partial class ContractClientDetail : AppComponentBase
             Bus,
             _body.Detail.Id,
             _selectedManagerId);
-        _saveMessage = result.Message;
+        SaveMessage = result.Message;
         if (result.Success)
         {
             _body = _body with

@@ -1,8 +1,8 @@
+using System.Globalization;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.ClientAccounts;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Components;
@@ -12,7 +12,7 @@ internal static class ContractClientDetailSectionsMarkup
 {
     internal readonly record struct CsmUiState(Employee[]? ManagerOptions, ContractClientCsmBindings Bindings, string? SaveMessage);
 
-    internal readonly record struct Model(ComponentBase Owner, ClientAccountDetailBody Body, CsmUiState Csm);
+    internal readonly record struct Model(ClientAccountDetailBody Body, CsmUiState Csm);
 
     internal static void Render(RenderTreeBuilder builder, ref int sequence, Model model)
     {
@@ -68,7 +68,7 @@ internal static class ContractClientDetailSectionsMarkup
         builder.AddContent(seq.Next++, assessment.Status.ToString());
         builder.CloseElement();
         builder.OpenElement(seq.Next++, "td");
-        builder.AddContent(seq.Next++, assessment.CreatedDate.ToString("yyyy-MM-dd"));
+        builder.AddContent(seq.Next++, assessment.CreatedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         builder.CloseElement();
     }
 
@@ -81,7 +81,7 @@ internal static class ContractClientDetailSectionsMarkup
         builder.AddContent(seq.Next++, row.Title);
         builder.CloseElement();
         builder.OpenElement(seq.Next++, "td");
-        builder.AddContent(seq.Next++, row.CreatedDate.ToString("yyyy-MM-dd"));
+        builder.AddContent(seq.Next++, row.CreatedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         builder.CloseElement();
     }
 }

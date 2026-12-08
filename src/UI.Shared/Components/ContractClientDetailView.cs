@@ -48,7 +48,7 @@ public sealed class ContractClientDetailView : ComponentBase
 
         var bindings = new ContractClientCsmBindings(SelectedManagerId, SelectedManagerIdChanged, SaveClientSuccessManager, this);
         var csm = new ContractClientDetailSectionsMarkup.CsmUiState(ManagerOptions, bindings, SaveMessage);
-        var model = new ContractClientDetailSectionsMarkup.Model(this, Body, csm);
+        var model = new ContractClientDetailSectionsMarkup.Model(Body, csm);
         ContractClientDetailSectionsMarkup.Render(builder, ref sequence, model);
     }
 }

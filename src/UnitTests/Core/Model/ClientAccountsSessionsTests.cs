@@ -36,4 +36,14 @@ public class ClientAccountsSessionsTests
         state.NotFound.ShouldBeTrue();
         state.Body.ShouldBeNull();
     }
+
+    [Test]
+    public async Task Should_OmitRecommendations_When_StageIsNotContractClient()
+    {
+        var bus = new StubBusContractClients { ContractClientStage = false };
+        var state = await ClientAccountDetailSession.LoadAsync(true, bus, bus.ListItems[0].Id);
+
+        state.Body.ShouldNotBeNull();
+        state.Body!.Recommendations.ShouldBeNull();
+    }
 }

@@ -17,7 +17,7 @@ internal static class ContractClientDetailHeaderMarkup
         builder.CloseElement();
         builder.AddMarkupContent(
             sequence++,
-            $"<p class=\"teams-subtitle\"><span data-testid=\"{ContractClientDetail.Elements.AccountStage}\">{detail.Stage.AccountStageLabel}</span></p>");
+            $"<p class=\"teams-subtitle\"><span data-testid=\"{ContractClientDetail.Elements.AccountStage}\" data-stage-key=\"{detail.Stage.AccountStageItemKey}\">{detail.Stage.AccountStageLabel}</span></p>");
         builder.CloseElement();
     }
 }

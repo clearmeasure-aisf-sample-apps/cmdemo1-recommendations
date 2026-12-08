@@ -8,6 +8,8 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 /// <summary>Stub bus for contract client Blazor tests.</summary>
 public sealed class StubBusContractClients : StubBus
 {
+    public bool ContractClientStage { get; init; } = true;
+
     public ContractClientAccountListItem[] ListItems { get; init; } =
     [
         new(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Acme Client", "A40-Client", "Pat Manager"),
@@ -49,7 +51,7 @@ public sealed class StubBusContractClients : StubBus
             ? new ClientAccountDetail(
                 row.Id,
                 row.Name,
-                new ClientAccountStageInfo(ClientAccountContractStage.ContractClientItemKey, row.AccountStageLabel, true),
+                new ClientAccountStageInfo(ClientAccountContractStage.ContractClientItemKey, row.AccountStageLabel, ContractClientStage),
                 new ClientAccountCsmInfo(null, row.ClientSuccessManagerDisplayName))
             : null;
 }
