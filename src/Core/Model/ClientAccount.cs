@@ -18,6 +18,15 @@ public class ClientAccount : EntityBase<ClientAccount>
     /// <summary>The date and time the account was created.</summary>
     public DateTime CreatedDate { get; init; }
 
+    /// <summary>
+    /// Stable account stage code from <see cref="ReferenceListKeys.AccountStage"/>
+    /// (for example <see cref="ClientAccountContractStage.ContractClientItemKey"/>).
+    /// </summary>
+    public string AccountStageItemKey { get; init; } = ClientAccountContractStage.ContractClientItemKey;
+
+    /// <summary>Optional client success manager (active employee).</summary>
+    public Guid? ClientSuccessManagerId { get; set; }
+
     /// <summary>Assessments belonging to this client.</summary>
     public ICollection<Assessment> Assessments { get; init; } = [];
 }

@@ -47,6 +47,14 @@
                 </NavLink>
             </li>
         </FeatureGate>
+        <FeatureGate Enabled="@_assessmentsEnabled">
+            <li class="nav-item">
+                <NavLink data-testid="@Elements.ContractClients" class="nav-link" href="recommendations/clients" title="Clients">
+                    <i class="bi bi-building-check nav-icon" aria-hidden="true"></i>
+                    <span class="nav-text">Clients</span>
+                </NavLink>
+            </li>
+        </FeatureGate>
     </ul>
 
     @if (CurrentUser != null)
@@ -132,7 +140,8 @@
         Reports,
         TeamsAndVendors,
         BuildingsAndRooms,
-        RecommendationLibrary
+        RecommendationLibrary,
+        ContractClients,
     }
 
     private RenderFragment QueueLink(Elements testId, string href, string icon, string label, int? count, bool danger) =>
