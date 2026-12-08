@@ -113,7 +113,7 @@ public class RecommendationHandlerTests
         var result = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
             $"P1-{Random.Shared.Next(100, 1000):000}",
             "P1",
-            new RecommendationLibraryItemContent("  ", null, null, true)));
+            new RecommendationLibraryItemContent("  ")));
 
         result.Succeeded.ShouldBeFalse();
     }

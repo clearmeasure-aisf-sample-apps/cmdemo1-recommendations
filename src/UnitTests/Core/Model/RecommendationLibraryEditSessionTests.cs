@@ -26,6 +26,6 @@ public class RecommendationLibraryEditSessionTests
         var model = new RecommendationLibraryItemEditModel { LibraryId = "P1-011", Pillar = "P1", Title = "T" };
         var outcome = await RecommendationLibraryEditSession.SaveAsync(bus, model, isNew: true, itemId: null);
 
-        outcome!.NavigateToCreatedItemId.ShouldNotBeNull();
+        outcome.NavigateToCreatedItemId.ShouldNotBeNull();
     }
 }
