@@ -12,30 +12,7 @@ else
 {
     @foreach (var group in Groups)
     {
-        <section class="building-card" data-testid="@($"{RecommendationLibrary.Elements.PillarGroup}{group.PillarKey}")">
-            <h2>@group.PillarLabel</h2>
-            <table class="table">
-                <thead>
-                <tr>
-                    <th>Library ID</th>
-                    <th>Name</th>
-                    <th>Priority</th>
-                    <th>Active</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var item in group.Items)
-                {
-                    <tr data-testid="@($"{RecommendationLibrary.Elements.LibraryRow}{item.Id}")">
-                        <td><a href="@($"recommendations/library/{item.Id}")">@item.LibraryId</a></td>
-                        <td>@item.Title</td>
-                        <td>@(item.DefaultPriority ?? "—")</td>
-                        <td>@(item.Active ? "Yes" : "Inactive")</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </section>
+        <RecommendationLibraryPillarSection Group="group" />
     }
 }
 

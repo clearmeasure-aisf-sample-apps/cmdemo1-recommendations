@@ -3,46 +3,8 @@
 @if (CanEdit && Model is not null)
 {
     <EditForm Model="Model" OnValidSubmit="OnSave">
-        <div class="mb-3">
-            <label>Library ID</label>
-            <InputText class="form-control" data-testid="@RecommendationLibraryEdit.Elements.LibraryId" @bind-Value="Model.LibraryId" disabled="@(!IsNew)" />
-        </div>
-        <div class="mb-3">
-            <label>Pillar</label>
-            <InputSelect class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Pillar" @bind-Value="Model.Pillar" disabled="@(!IsNew)">
-                @foreach (var pillar in PillarOptions)
-                {
-                    <option value="@pillar.Key">@pillar.Label</option>
-                }
-            </InputSelect>
-        </div>
-        <div class="mb-3">
-            <label>Name</label>
-            <InputText class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Title" @bind-Value="Model.Title" />
-        </div>
-        <div class="mb-3">
-            <label>Standard description</label>
-            <InputTextArea class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Body" @bind-Value="Model.Body" />
-        </div>
-        <div class="mb-3">
-            <label>Default priority</label>
-            <InputSelect class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Priority" @bind-Value="Model.DefaultPriority">
-                <option value="">(none)</option>
-                @foreach (var priority in PriorityOptions)
-                {
-                    <option value="@priority.Key">@priority.Label</option>
-                }
-            </InputSelect>
-        </div>
-        <div class="form-check mb-3">
-            <InputCheckbox class="form-check-input" data-testid="@RecommendationLibraryEdit.Elements.Active" @bind-Value="Model.Active" />
-            <label class="form-check-label">Active</label>
-        </div>
-        @if (!string.IsNullOrEmpty(Message))
-        {
-            <p role="status" data-testid="@RecommendationLibraryEdit.Elements.Message">@Message</p>
-        }
-        <button class="btn btn-primary" type="submit" data-testid="@RecommendationLibraryEdit.Elements.Save">Save</button>
+        <RecommendationLibraryEditIdentity Model="Model" IsNew="IsNew" PillarOptions="PillarOptions" />
+        <RecommendationLibraryEditDetails Model="Model" PriorityOptions="PriorityOptions" Message="Message" />
     </EditForm>
 }
 

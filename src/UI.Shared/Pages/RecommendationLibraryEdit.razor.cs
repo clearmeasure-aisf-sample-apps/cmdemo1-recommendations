@@ -1,6 +1,4 @@
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
-using ClearMeasure.Bootcamp.Core.Model;
-using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
@@ -30,49 +28,25 @@ public partial class RecommendationLibraryEdit : AppComponentBase
     private EditModel? _model;
     private bool _canEdit;
     private bool IsNew => !ItemId.HasValue;
-    private string? MessageText { get; set; }
+    private string? _statusMessage;
+
+    private string? StatusMessage => _statusMessage;
     private List<Option> _pillarOptions = [];
     private List<Option> _priorityOptions = [];
 
     protected override async Task OnInitializedAsync()
     {
-        if (!await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary))
+        if (await RecommendationLibraryEditLoad.RedirectWhenFeatureDisabledAsync(FeatureFlags, Navigation))
         {
-            Navigation.NavigateTo("recommendations/library");
             return;
         }
 
         var user = await UserSession.GetCurrentUserAsync();
-        _canEdit = user is { Profile: UserProfile.Administrator };
-        await LoadReferenceOptionsAsync();
-        _model = IsNew ? CreateNewModel() : await LoadExistingModelAsync();
-    }
-
-    private async Task LoadReferenceOptionsAsync()
-    {
-        _pillarOptions = (await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Pillar)))
-            .Select(row => new Option(row.ItemKey, row.DisplayLabel)).ToList();
-        _priorityOptions = (await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Priority)))
-            .Select(row => new Option(row.ItemKey, row.DisplayLabel)).ToList();
-    }
-
-    private EditModel CreateNewModel() =>
-        new() { Pillar = _pillarOptions.FirstOrDefault()?.Key ?? "P1", Active = true };
-
-    private async Task<EditModel?> LoadExistingModelAsync()
-    {
-        var item = (await Bus.Send(new RecommendationsQuery())).FirstOrDefault(row => row.Id == ItemId);
-        return item is null
-            ? null
-            : new EditModel
-            {
-                LibraryId = item.LibraryId,
-                Pillar = item.Pillar,
-                Title = item.Title,
-                Body = item.Body,
-                DefaultPriority = item.DefaultPriority ?? "",
-                Active = item.Active,
-            };
+        _canEdit = RecommendationLibraryEditLoad.CanEditLibrary(user);
+        (_pillarOptions, _priorityOptions) = await RecommendationLibraryEditLoad.LoadReferenceOptionsAsync(Bus);
+        _model = IsNew
+            ? RecommendationLibraryEditLoad.CreateNewModel(_pillarOptions)
+            : await RecommendationLibraryEditLoad.LoadExistingModelAsync(Bus, ItemId);
     }
 
     protected async Task SaveAsync()
@@ -82,20 +56,9 @@ public partial class RecommendationLibraryEdit : AppComponentBase
             return;
         }
 
-        var content = new RecommendationLibraryItemContent(
-            _model.Title,
-            _model.Body,
-            string.IsNullOrWhiteSpace(_model.DefaultPriority) ? null : _model.DefaultPriority,
-            _model.Active);
-        RecommendationResult result = IsNew
-            ? await Bus.Send(new CreateRecommendationCommand(_model.LibraryId, _model.Pillar, content))
-            : await Bus.Send(new UpdateRecommendationCommand(ItemId!.Value, content));
-
-        MessageText = result.Message;
-        if (result.Succeeded && IsNew && result.Id.HasValue)
-        {
-            Navigation.NavigateTo($"recommendations/library/{result.Id}");
-        }
+        var result = await RecommendationLibraryEditSave.SaveAsync(Bus, _model, IsNew, ItemId);
+        _statusMessage = result.Message;
+        RecommendationLibraryEditSave.NavigateAfterSave(Navigation, result, IsNew);
     }
 
     public sealed class EditModel

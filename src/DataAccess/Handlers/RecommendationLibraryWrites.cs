@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,20 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 /// <summary>Shared persistence helpers for recommendation library mutations.</summary>
 internal static class RecommendationLibraryWrites
 {
+    internal static Task<RecommendationResult> CreateAsync(
+        DataContext context,
+        IUserSession userSession,
+        CreateRecommendationCommand request,
+        CancellationToken cancellationToken) =>
+        CreateCoreAsync(context, userSession, request, cancellationToken);
+
+    internal static Task<RecommendationResult> UpdateAsync(
+        DataContext context,
+        IUserSession userSession,
+        UpdateRecommendationCommand request,
+        CancellationToken cancellationToken) =>
+        UpdateCoreAsync(context, userSession, request, cancellationToken);
+
     internal static async Task<IReadOnlyList<string>> LoadLibraryIds(
         DataContext context, CancellationToken cancellationToken) =>
         await context.Set<Recommendation>().AsNoTracking()
@@ -33,9 +48,7 @@ internal static class RecommendationLibraryWrites
             Pillar = request.Pillar.Trim(),
             Title = content.Title.Trim(),
             Body = content.Body,
-            DefaultPriority = string.IsNullOrWhiteSpace(content.DefaultPriority)
-                ? null
-                : content.DefaultPriority.Trim(),
+            DefaultPriority = TrimOrNull(content.DefaultPriority),
             Active = content.Active,
             RecordOwnerId = ownerId,
         };
@@ -48,11 +61,84 @@ internal static class RecommendationLibraryWrites
         var content = request.Content;
         recommendation.Title = content.Title.Trim();
         recommendation.Body = content.Body;
-        recommendation.DefaultPriority = string.IsNullOrWhiteSpace(content.DefaultPriority)
-            ? null
-            : content.DefaultPriority.Trim();
+        recommendation.DefaultPriority = TrimOrNull(content.DefaultPriority);
         recommendation.Active = content.Active;
     }
+
+    private static async Task<RecommendationResult> CreateCoreAsync(
+        DataContext context,
+        IUserSession userSession,
+        CreateRecommendationCommand request,
+        CancellationToken cancellationToken)
+    {
+        var preflight = await PreflightCreateAsync(context, userSession, request, cancellationToken);
+        if (preflight is not null)
+        {
+            return preflight;
+        }
+
+        var owner = (await userSession.GetCurrentUserAsync())!;
+        var recommendation = AddEntity(context, request, owner.Id);
+        await context.SaveChangesAsync(cancellationToken);
+        return RecommendationResult.Success(recommendation.Id, $"Library item '{recommendation.LibraryId}' created.");
+    }
+
+    private static async Task<RecommendationResult?> PreflightCreateAsync(
+        DataContext context,
+        IUserSession userSession,
+        CreateRecommendationCommand request,
+        CancellationToken cancellationToken)
+    {
+        var denied = await DeniedForUserAsync(userSession);
+        if (denied is not null)
+        {
+            return denied;
+        }
+
+        if (await userSession.GetCurrentUserAsync() is null)
+        {
+            return RecommendationResult.Failure(RecommendationLibraryMessages.CurrentUserMissing);
+        }
+
+        var existingIds = await LoadLibraryIds(context, cancellationToken);
+        var failure = ValidateCreate(request, existingIds);
+        return failure is null ? null : RecommendationResult.Failure(failure);
+    }
+
+    private static async Task<RecommendationResult> UpdateCoreAsync(
+        DataContext context,
+        IUserSession userSession,
+        UpdateRecommendationCommand request,
+        CancellationToken cancellationToken)
+    {
+        var denied = await DeniedForUserAsync(userSession);
+        if (denied is not null)
+        {
+            return denied;
+        }
+
+        var recommendation = await context.Set<Recommendation>()
+            .SingleOrDefaultAsync(row => row.Id == request.Id, cancellationToken);
+        if (recommendation is null)
+        {
+            return RecommendationResult.Failure("Recommendation not found.");
+        }
+
+        if (RecommendationShapeRule.ValidateForUpdate(request.Content) is { } failure)
+        {
+            return RecommendationResult.Failure(failure);
+        }
+
+        ApplyUpdate(recommendation, request);
+        await context.SaveChangesAsync(cancellationToken);
+        return RecommendationResult.Success(request.Id, $"Library item '{recommendation.LibraryId}' updated.");
+    }
+
+    private static async Task<RecommendationResult?> DeniedForUserAsync(IUserSession userSession) =>
+        RecommendationLibraryWriteAuthorization.TryGetDeniedResult(await userSession.GetCurrentUserAsync());
+
+    private static string? TrimOrNull(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static string? ViolationsOrNull(IReadOnlyList<string> violations) =>
         violations.Count > 0 ? string.Join(" ", violations) : null;
