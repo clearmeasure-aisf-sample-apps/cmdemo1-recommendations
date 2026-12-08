@@ -37,9 +37,9 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task ShouldGetAllEmployees()
     {
-        var one = new Employee(TestData.UserName("employee1"), "first1", "last1", "email1");
-        var two = new Employee(TestData.UserName("employee2"), "first2", "last2", "email2");
-        var three = new Employee(TestData.UserName("employee3"), "first3", "last3", "email3");
+        var one = new Employee(TestData.UserName("employee1"), "first1", "!ga1", "email1");
+        var two = new Employee(TestData.UserName("employee2"), "first2", "!ga2", "email2");
+        var three = new Employee(TestData.UserName("employee3"), "first3", "!ga3", "email3");
         await using (var context = TestHost.GetRequiredService<DbContext>())
         {
             context.Add(two);
@@ -57,7 +57,7 @@ public class EmployeeQueryHandlerTests
         employees.Length.ShouldBe(3);
         employees[0].UserName.ShouldBe(one.UserName);
         employees[0].FirstName.ShouldBe("first1");
-        employees[0].LastName.ShouldBe("last1");
+        employees[0].LastName.ShouldBe("!ga1");
         employees[0].EmailAddress.ShouldBe("email1");
     }
 
@@ -98,8 +98,8 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task Should_ReturnStoredEmployeeNames_Unchanged_When_EmployeeGetAllQueryHandled()
     {
-        var one = new Employee(TestData.UserName("employee1"), "first1", "last1", "email1");
-        var two = new Employee(TestData.UserName("employee2"), "First2", "Last2", "email2");
+        var one = new Employee(TestData.UserName("employee1"), "first1", "!rsn1", "email1");
+        var two = new Employee(TestData.UserName("employee2"), "First2", "!rsn2", "email2");
         await using (var context = TestHost.GetRequiredService<DbContext>())
         {
             context.Add(one);
@@ -114,9 +114,9 @@ public class EmployeeQueryHandlerTests
 
         employees.Length.ShouldBe(2);
         employees[0].FirstName.ShouldBe("first1");
-        employees[0].LastName.ShouldBe("last1");
+        employees[0].LastName.ShouldBe("!rsn1");
         employees[1].FirstName.ShouldBe("First2");
-        employees[1].LastName.ShouldBe("Last2");
+        employees[1].LastName.ShouldBe("!rsn2");
     }
 
     [Test]
@@ -248,9 +248,9 @@ public class EmployeeQueryHandlerTests
     [Test]
     public async Task Should_ReturnManagerChain_When_EmployeeManagerChainQueryHandled()
     {
-        var directorId = Guid.Parse("33333333-3333-3333-3333-333333333301");
-        var managerId = Guid.Parse("33333333-3333-3333-3333-333333333302");
-        var repId = Guid.Parse("33333333-3333-3333-3333-333333333303");
+        var directorId = Guid.NewGuid();
+        var managerId = Guid.NewGuid();
+        var repId = Guid.NewGuid();
         var director = EmployeeBuilder.Create(TestData.UserName("dir")).WithLastName("Dir").WithId(directorId).Build();
         var manager = EmployeeBuilder.Create(TestData.UserName("mgr")).WithLastName("Mgr").WithId(managerId).WithManagerId(directorId).Build();
         var rep = EmployeeBuilder.Create(TestData.UserName("rep")).WithLastName("Rep").WithId(repId).WithManagerId(managerId).Build();

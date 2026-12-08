@@ -1,5 +1,5 @@
-BEGIN TRY
-	BEGIN TRANSACTION
+IF OBJECT_ID(N'dbo.ClientAccount', N'U') IS NULL
+BEGIN
 	PRINT N'Creating [dbo].[ClientAccount]'
 	CREATE TABLE [dbo].[ClientAccount]
 	(
@@ -9,7 +9,11 @@ BEGIN TRY
 		[CreatedDate]	DATETIME2			NOT NULL CONSTRAINT [DF_ClientAccount_CreatedDate] DEFAULT GETDATE(),
 		CONSTRAINT [PK_ClientAccount] PRIMARY KEY CLUSTERED ([Id])
 	)
+END
+GO
 
+IF OBJECT_ID(N'dbo.Assessment', N'U') IS NULL
+BEGIN
 	PRINT N'Creating [dbo].[Assessment]'
 	CREATE TABLE [dbo].[Assessment]
 	(
@@ -23,13 +27,5 @@ BEGIN TRY
 		CONSTRAINT [PK_Assessment] PRIMARY KEY CLUSTERED ([Id]),
 		CONSTRAINT [FK_Assessment_ClientAccount] FOREIGN KEY ([ClientId]) REFERENCES [dbo].[ClientAccount] ([Id]) ON DELETE CASCADE
 	)
-
-	PRINT 'The database update succeeded'
-	COMMIT TRANSACTION
-END TRY
-BEGIN CATCH
-	IF @@TRANCOUNT > 0
-		ROLLBACK TRANSACTION
-	THROW
-END CATCH
+END
 GO

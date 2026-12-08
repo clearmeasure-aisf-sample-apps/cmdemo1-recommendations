@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClearMeasure.Bootcamp.DataAccess;
@@ -58,15 +59,71 @@ public static class SqliteSchemaUpgrade
         CREATE INDEX IF NOT EXISTS "IX_Recommendation_Pillar" ON "Recommendation" ("Pillar");
         """;
 
+    private static readonly (string Column, string AddColumnSql)[] EmployeeProfileColumnAdds =
+    [
+        ("Profile", """ALTER TABLE "Employee" ADD COLUMN "Profile" INTEGER NOT NULL DEFAULT 1"""),
+        ("ManagerId", """ALTER TABLE "Employee" ADD COLUMN "ManagerId" TEXT NULL"""),
+        ("Active", """ALTER TABLE "Employee" ADD COLUMN "Active" INTEGER NOT NULL DEFAULT 1"""),
+    ];
+
     /// <summary>EnsureCreated, then idempotently add tables that may be missing from a pre-existing SQLite file.</summary>
     public static void EnsureCreatedAndUpgraded(DbContext context)
     {
         context.Database.EnsureCreated();
         if (context.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
         {
+            EnsureEmployeeProfileColumns(context);
             context.Database.ExecuteSqlRaw(CreateSavedSearchViewSql);
             context.Database.ExecuteSqlRaw(CreateTeamAndVendorSql);
             context.Database.ExecuteSqlRaw(CreateRecommendationSql);
         }
+    }
+
+    private static void EnsureEmployeeProfileColumns(DbContext context)
+    {
+        var connection = context.Database.GetDbConnection();
+        if (connection.State != ConnectionState.Open)
+        {
+            connection.Open();
+        }
+
+        if (!SqliteTableExists(connection, "Employee"))
+        {
+            return;
+        }
+
+        foreach (var (column, addColumnSql) in EmployeeProfileColumnAdds)
+        {
+            if (SqliteColumnExists(connection, "Employee", column))
+            {
+                continue;
+            }
+
+            using var addColumn = connection.CreateCommand();
+            addColumn.CommandText = addColumnSql;
+            addColumn.ExecuteNonQuery();
+        }
+    }
+
+    private static bool SqliteTableExists(System.Data.Common.DbConnection connection, string table)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = @table";
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "@table";
+        parameter.Value = table;
+        command.Parameters.Add(parameter);
+        return Convert.ToInt32(command.ExecuteScalar()) > 0;
+    }
+
+    private static bool SqliteColumnExists(System.Data.Common.DbConnection connection, string table, string column)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('{table}') WHERE name = @column";
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "@column";
+        parameter.Value = column;
+        command.Parameters.Add(parameter);
+        return Convert.ToInt32(command.ExecuteScalar()) > 0;
     }
 }

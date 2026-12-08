@@ -1,5 +1,5 @@
-BEGIN TRY
-	BEGIN TRANSACTION
+IF OBJECT_ID(N'dbo.AssessmentRecommendation', N'U') IS NULL
+BEGIN
 	PRINT N'Creating [dbo].[AssessmentRecommendation]'
 	CREATE TABLE [dbo].[AssessmentRecommendation]
 	(
@@ -16,13 +16,5 @@ BEGIN TRY
 	)
 
 	CREATE NONCLUSTERED INDEX [IX_AssessmentRecommendation_AssessmentId] ON [dbo].[AssessmentRecommendation] ([AssessmentId])
-
-	PRINT 'The database update succeeded'
-	COMMIT TRANSACTION
-END TRY
-BEGIN CATCH
-	IF @@TRANCOUNT > 0
-		ROLLBACK TRANSACTION
-	THROW
-END CATCH
+END
 GO

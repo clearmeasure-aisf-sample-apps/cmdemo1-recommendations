@@ -1,6 +1,23 @@
 # Architecture and product decisions
 
-## Octopus release OIDC (cmdemo1-recommendations)
+## Platform deployable name `recommend` (cmdemo1-system #1513)
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+
+**Context:** The cmdemo1 platform enforces a 10-character deployable slug. System apply #1513 registers
+this app as **`recommend`**, not `recommendations`.
+
+**Decision:** `pipeline.json` uses `deployable: "recommend"`, Octopus project `cmdemo1-recommend`
+(Projects-1181, lifecycle Lifecycles-854: TDD automatic, UAT promoted), and container image
+`acrcmdemo1chu4gq.azurecr.io/cmdemo1/recommend:{version}`. Database and acceptance packages keep the
+`Recommendations.*` package IDs at the same version.
+
+**Consequence:** TDD placeholder URL until first release:
+`https://ca-cmdemo1-tdd-recommend.graybush-19a6e13b.southcentralus.azurecontainerapps.io`.
+SQL schema scripts 043–050 are idempotent on the **shared work-orders database** per environment.
+
+## Octopus release OIDC (`cmdemo1-recommend`)
 
 - **Date:** 2026-12-08
 - **Status:** Accepted
@@ -14,5 +31,29 @@ Release automation proceeds only after Jeffrey-approved Octopus trust exists for
 
 **Consequence:** UAT promotion follows the standard `build.yml` → `std-release` → Octopus lifecycle
 path. Octopus trust `ServiceAccountOidcIdentitys-163` (`cmdemo1-recommendations-release`, Users-782)
-was added by Jeffrey on 2026-12-08. Octopus project slug: `cmdemo1-recommendations` in space
+was added by Jeffrey on 2026-12-08. Octopus project slug: **`cmdemo1-recommend`** in space
 `cmdemo1 demo` (Spaces-355).
+
+## Azure federated credentials (release blocker)
+
+- **Date:** 2026-12-08
+- **Status:** Open (platform)
+
+**Context:** Image push and Azure deploy steps need federated credentials for deploy identity
+`cmdemo1-recommend` and ACR push identity `github-release-recommendations`.
+
+**Decision:** Do not work around missing trusts from this repository. Ship green builds and releases
+so deploy succeeds as soon as a subscription **Owner** runs the platform seed.
+
+## Master branch protection (std-drift)
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+
+**Context:** cmdemo1-system promotion to UAT expects the repository default branch to require a pull
+request and the `ci / Pipeline result` (and repo `Build result`) status checks, matching other
+deployables.
+
+**Decision:** Applied repository ruleset `default-branch` (PR required on `master`, required checks:
+`Build result`, `secret-scan`, `NuGet package gate`, `Refactoring rationale`, `ci / Pipeline result`),
+matching `cmdemo1-workorders`.

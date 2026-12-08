@@ -1,6 +1,6 @@
 {
   "$comment": "cmdemo1 pipeline standard: this repository's settings for std-ci (cmdemo1-system docs/pipeline-standard.md). Thresholds come from the standard, not from here. build.yml keeps its own extra jobs (SQL Server, Windows LocalDB, ARM, acceptance shards, dead-code gates, Qodana and CodeQL metrics for the twin) next to std-ci.",
-  "deployable": "recommendations",
+  "deployable": "recommend",
   "version": {
     "major": 2,
     "minor": 4
@@ -36,7 +36,7 @@
     "port": 8080
   },
   "octopus": {
-    "project": "cmdemo1-recommendations",
+    "project": "cmdemo1-recommend",
     "feed": "Feeds-1847"
   },
   "release": {
@@ -52,7 +52,7 @@
       "dockerfile": "Dockerfile",
       "context": ".",
       "registry": "acrcmdemo1chu4gq.azurecr.io",
-      "repository": "cmdemo1/recommendations"
+      "repository": "cmdemo1/recommend"
     },
     "packages": [
       "packages/Recommendations.Database.{version}.nupkg",
