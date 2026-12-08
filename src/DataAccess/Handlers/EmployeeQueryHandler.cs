@@ -8,7 +8,9 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 
 public class EmployeeQueryHandler(DataContext context)
     : IRequestHandler<EmployeeByUserNameQuery, Employee>,
-        IRequestHandler<EmployeeGetAllQuery, Employee[]>
+        IRequestHandler<EmployeeGetAllQuery, Employee[]>,
+        IRequestHandler<ActiveEmployeesForOwnerQuery, Employee[]>,
+        IRequestHandler<EmployeeManagerChainQuery, Employee[]>
 {
     public async Task<Employee> Handle(EmployeeByUserNameQuery request,
         CancellationToken cancellationToken = default)
@@ -19,20 +21,72 @@ public class EmployeeQueryHandler(DataContext context)
         return employee;
     }
 
-    public async Task<Employee[]> Handle(EmployeeGetAllQuery request, CancellationToken cancellationToken = default)
+    public Task<Employee[]> Handle(EmployeeGetAllQuery request, CancellationToken cancellationToken = default) =>
+        QueryPagedEmployees(request.Skip, request.Take, activeOnly: false, cancellationToken);
+
+    public Task<Employee[]> Handle(ActiveEmployeesForOwnerQuery request, CancellationToken cancellationToken = default) =>
+        QueryPagedEmployees(request.Skip, request.Take, activeOnly: true, cancellationToken);
+
+    public async Task<Employee[]> Handle(EmployeeManagerChainQuery request, CancellationToken cancellationToken = default)
     {
-        var take = Math.Clamp(request.Take, 1, EmployeeGetAllQuery.MaxTake);
-        var skip = Math.Max(request.Skip, 0);
+        var employee = await context.Set<Employee>()
+            .AsNoTracking()
+            .SingleAsync(row => row.Id == request.EmployeeId, cancellationToken);
+        var managerLinks = await context.Set<Employee>()
+            .AsNoTracking()
+            .Select(row => new { row.Id, row.ManagerId })
+            .ToListAsync(cancellationToken);
+        var managerIdByEmployee = managerLinks.ToDictionary(row => row.Id, row => row.ManagerId);
+        var chainIds = new List<Guid>();
+        var visited = new HashSet<Guid> { employee.Id };
+        var nextId = employee.ManagerId;
+        while (nextId is Guid managerId)
+        {
+            if (!visited.Add(managerId))
+            {
+                break;
+            }
+
+            chainIds.Add(managerId);
+            nextId = managerIdByEmployee.GetValueOrDefault(managerId);
+        }
+
+        if (chainIds.Count == 0)
+        {
+            return [];
+        }
+
+        var managers = await context.Set<Employee>()
+            .AsNoTracking()
+            .Where(row => chainIds.Contains(row.Id))
+            .ToListAsync(cancellationToken);
+        var managerById = managers.ToDictionary(row => row.Id);
+        return chainIds.Where(managerById.ContainsKey).Select(id => managerById[id]).ToArray();
+    }
+
+    private async Task<Employee[]> QueryPagedEmployees(
+        int skip,
+        int take,
+        bool activeOnly,
+        CancellationToken cancellationToken)
+    {
+        var pageTake = Math.Clamp(take, 1, EmployeeGetAllQuery.MaxTake);
+        var pageSkip = Math.Max(skip, 0);
 
         // Page the keys first. Including Roles in the same statement would make Skip/Take
         // apply to the join rows instead of employees.
-        var ids = await context.Set<Employee>()
-            .AsNoTracking()
+        var baseQuery = context.Set<Employee>().AsNoTracking();
+        if (activeOnly)
+        {
+            baseQuery = baseQuery.Where(employee => employee.Active);
+        }
+
+        var ids = await baseQuery
             .OrderBy(employee => employee.LastName)
             .ThenBy(employee => employee.FirstName)
             .ThenBy(employee => employee.UserName)
-            .Skip(skip)
-            .Take(take)
+            .Skip(pageSkip)
+            .Take(pageTake)
             .Select(employee => employee.Id)
             .ToListAsync(cancellationToken);
 

@@ -14,6 +14,9 @@ public sealed class EmployeeBuilder
     private string _emailAddress = "employee@example.test";
     private string? _middleName;
     private Guid? _id;
+    private Guid? _managerId;
+    private UserProfile _profile = UserProfile.Standard;
+    private bool _active = true;
     private readonly List<Role> _roles = [];
 
     /// <summary>Starts a builder with default names derived from a user name.</summary>
@@ -67,6 +70,27 @@ public sealed class EmployeeBuilder
         return this;
     }
 
+    /// <summary>Sets the recommendation app profile.</summary>
+    public EmployeeBuilder WithProfile(UserProfile profile)
+    {
+        _profile = profile;
+        return this;
+    }
+
+    /// <summary>Sets the manager link.</summary>
+    public EmployeeBuilder WithManagerId(Guid? managerId)
+    {
+        _managerId = managerId;
+        return this;
+    }
+
+    /// <summary>Sets whether the user is active for owner selection.</summary>
+    public EmployeeBuilder WithActive(bool active)
+    {
+        _active = active;
+        return this;
+    }
+
     /// <summary>Adds a role with the given create/fulfill flags.</summary>
     public EmployeeBuilder WithRole(string name, bool canCreate, bool canFulfill)
     {
@@ -79,7 +103,10 @@ public sealed class EmployeeBuilder
     {
         var employee = new Employee(_userName, _firstName, _lastName, _emailAddress)
         {
-            MiddleName = _middleName
+            MiddleName = _middleName,
+            Profile = _profile,
+            ManagerId = _managerId,
+            Active = _active,
         };
         if (_id.HasValue)
         {

@@ -36,6 +36,15 @@ public class Employee : EntityBase<Employee>, IComparable<Employee>
 
     public string PreferredLanguage { get; set; } = "en-US";
 
+    /// <summary>Recommendation app profile (spec section 2.1).</summary>
+    public UserProfile Profile { get; set; } = UserProfile.Standard;
+
+    /// <summary>Manager in the role hierarchy, or null when none is assigned.</summary>
+    public Guid? ManagerId { get; set; }
+
+    /// <summary>When false, the user cannot be selected as a recommendation owner.</summary>
+    public bool Active { get; set; } = true;
+
     public ISet<Role> Roles { get; init; } = new HashSet<Role>();
 
     public int CompareTo(Employee? other)

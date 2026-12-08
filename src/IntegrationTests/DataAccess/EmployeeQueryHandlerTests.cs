@@ -224,4 +224,48 @@ public class EmployeeQueryHandlerTests
         found.Roles.Count.ShouldBe(1);
         found.Roles.Single().CanCreateWorkOrder.ShouldBeTrue();
     }
+
+    [Test]
+    public async Task Should_OmitInactiveEmployees_When_ActiveEmployeesForOwnerQueryHandled()
+    {
+        var active = EmployeeBuilder.Create(TestData.UserName("owner_active"))
+            .WithLastName("Active").WithActive(true).Build();
+        var inactive = EmployeeBuilder.Create(TestData.UserName("owner_inactive"))
+            .WithLastName("Inactive").WithActive(false).Build();
+        await using (var context = TestHost.GetRequiredService<DbContext>())
+        {
+            context.Add(active);
+            context.Add(inactive);
+            await context.SaveChangesAsync();
+        }
+
+        var handler = new EmployeeQueryHandler(TestHost.GetRequiredService<DataContext>());
+        var owners = await handler.Handle(new ActiveEmployeesForOwnerQuery { Take = 500 });
+        owners.Any(row => row.Id == active.Id).ShouldBeTrue();
+        owners.Any(row => row.Id == inactive.Id).ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task Should_ReturnManagerChain_When_EmployeeManagerChainQueryHandled()
+    {
+        var directorId = Guid.Parse("33333333-3333-3333-3333-333333333301");
+        var managerId = Guid.Parse("33333333-3333-3333-3333-333333333302");
+        var repId = Guid.Parse("33333333-3333-3333-3333-333333333303");
+        var director = EmployeeBuilder.Create(TestData.UserName("dir")).WithLastName("Dir").WithId(directorId).Build();
+        var manager = EmployeeBuilder.Create(TestData.UserName("mgr")).WithLastName("Mgr").WithId(managerId).WithManagerId(directorId).Build();
+        var rep = EmployeeBuilder.Create(TestData.UserName("rep")).WithLastName("Rep").WithId(repId).WithManagerId(managerId).Build();
+        await using (var context = TestHost.GetRequiredService<DbContext>())
+        {
+            context.Add(director);
+            context.Add(manager);
+            context.Add(rep);
+            await context.SaveChangesAsync();
+        }
+
+        var handler = new EmployeeQueryHandler(TestHost.GetRequiredService<DataContext>());
+        var chain = await handler.Handle(new EmployeeManagerChainQuery(repId));
+        chain.Length.ShouldBe(2);
+        chain[0].Id.ShouldBe(managerId);
+        chain[1].Id.ShouldBe(directorId);
+    }
 }

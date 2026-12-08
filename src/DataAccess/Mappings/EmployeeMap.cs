@@ -28,6 +28,13 @@ public class EmployeeMap : IEntityFrameworkMapping
         entity.Property(e => e.LastName).IsRequired().HasMaxLength(120);
         entity.Property(e => e.EmailAddress).IsRequired().HasMaxLength(255);
         entity.Property(e => e.PreferredLanguage).IsRequired().HasMaxLength(10).HasDefaultValue("en-US");
+        entity.Property(e => e.Profile).HasConversion<byte>().IsRequired().HasDefaultValue(UserProfile.Standard);
+        entity.Property(e => e.ManagerId);
+        entity.Property(e => e.Active).IsRequired().HasDefaultValue(true);
+        entity.HasOne<Employee>()
+            .WithMany()
+            .HasForeignKey(e => e.ManagerId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 
     private static void MapRoles(EntityTypeBuilder<Employee> entity) =>
