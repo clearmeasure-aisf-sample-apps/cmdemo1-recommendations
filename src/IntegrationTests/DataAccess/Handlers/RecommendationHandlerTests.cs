@@ -43,9 +43,7 @@ public class RecommendationHandlerTests
             .Handle(new CreateRecommendationCommand(
                 libraryId,
                 "P1",
-                $"  {title}  ",
-                "Details here.",
-                "High"));
+                new RecommendationLibraryItemContent($"  {title}  ", "Details here.", "High")));
 
         result.Succeeded.ShouldBeTrue($"Expected success but got: {result.Message}");
         var recommendation = (await OwnRecommendations()).ShouldHaveSingleItem();
@@ -63,7 +61,7 @@ public class RecommendationHandlerTests
             .WithProfile(UserProfile.Standard)
             .Build();
         var result = await Handler(standard).Handle(new CreateRecommendationCommand(
-            "P1-999", "P1", $"Nope {_tag}", null, null));
+            "P1-999", "P1", new RecommendationLibraryItemContent($"Nope {_tag}", null, null)));
 
         result.Succeeded.ShouldBeFalse();
         result.Message.ShouldContain("administrators");
@@ -73,7 +71,9 @@ public class RecommendationHandlerTests
     public async Task ShouldRefuseDelete_WithInactiveGuidance()
     {
         var created = await AdminHandler().Handle(new CreateRecommendationCommand(
-            $"P2-{Random.Shared.Next(100, 1000):000}", "P2", $"Gone {_tag}", null, null));
+            $"P2-{Random.Shared.Next(100, 1000):000}",
+            "P2",
+            new RecommendationLibraryItemContent($"Gone {_tag}", null, null)));
         var deleted = await AdminHandler().Handle(new DeleteRecommendationCommand(created.Id!.Value));
 
         deleted.Succeeded.ShouldBeFalse();

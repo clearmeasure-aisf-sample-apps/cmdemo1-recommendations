@@ -12,20 +12,18 @@ public static class RecommendationShapeRule
     public static string? ValidateForCreate(
         string libraryId,
         string pillar,
-        string title,
-        string? body,
-        string? defaultPriority) =>
+        RecommendationLibraryItemContent content) =>
         RecommendationLibraryIdRule.Validate(libraryId) ??
         Required(pillar, Recommendation.PillarMaxLength, "Pillar") ??
-        ValidateEditableFields(title, body, defaultPriority);
+        ValidateEditableFields(content);
 
-    public static string? ValidateForUpdate(string title, string? body, string? defaultPriority) =>
-        ValidateEditableFields(title, body, defaultPriority);
+    public static string? ValidateForUpdate(RecommendationLibraryItemContent content) =>
+        ValidateEditableFields(content);
 
-    private static string? ValidateEditableFields(string title, string? body, string? defaultPriority) =>
-        Required(title, Recommendation.TitleMaxLength, "Title") ??
-        TooLong(body, Recommendation.BodyMaxLength, "Body") ??
-        TooLong(defaultPriority, Recommendation.DefaultPriorityMaxLength, "DefaultPriority");
+    private static string? ValidateEditableFields(RecommendationLibraryItemContent content) =>
+        Required(content.Title, Recommendation.TitleMaxLength, "Title") ??
+        TooLong(content.Body, Recommendation.BodyMaxLength, "Body") ??
+        TooLong(content.DefaultPriority, Recommendation.DefaultPriorityMaxLength, "DefaultPriority");
 
     private static string? Required(string value, int maxLength, string fieldName) =>
         string.IsNullOrWhiteSpace(value) ? $"'{fieldName}' must not be empty." : TooLong(value, maxLength, fieldName);

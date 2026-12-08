@@ -37,7 +37,7 @@ public class RecommendationHandler(DataContext context, IUserSession userSession
         var owner = await userSession.GetCurrentUserAsync();
         if (owner is null)
         {
-            return RecommendationResult.Failure("Current user is required to create a library item.");
+            return RecommendationResult.Failure(RecommendationLibraryMessages.CurrentUserMissing);
         }
 
         var existingIds = await LoadLibraryIds(excludingId: null, cancellationToken);
@@ -106,30 +106,29 @@ public class RecommendationHandler(DataContext context, IUserSession userSession
         var shapeFailure = RecommendationShapeRule.ValidateForCreate(
             request.LibraryId,
             request.Pillar,
-            request.Title,
-            request.Body,
-            request.DefaultPriority);
+            request.Content);
         return shapeFailure ?? ViolationsOrNull(request.FindRuleViolations(existingLibraryIds));
     }
 
     private static string? ValidateForUpdate(UpdateRecommendationCommand request) =>
-        RecommendationShapeRule.ValidateForUpdate(request.Title, request.Body, request.DefaultPriority);
+        RecommendationShapeRule.ValidateForUpdate(request.Content);
 
     private static string? ViolationsOrNull(IReadOnlyList<string> violations) =>
         violations.Count > 0 ? string.Join(" ", violations) : null;
 
     private Recommendation CreateEntity(CreateRecommendationCommand request, Guid recordOwnerId)
     {
+        var content = request.Content;
         var recommendation = new Recommendation
         {
             LibraryId = request.LibraryId.Trim(),
             Pillar = request.Pillar.Trim(),
-            Title = request.Title.Trim(),
-            Body = request.Body,
-            DefaultPriority = string.IsNullOrWhiteSpace(request.DefaultPriority)
+            Title = content.Title.Trim(),
+            Body = content.Body,
+            DefaultPriority = string.IsNullOrWhiteSpace(content.DefaultPriority)
                 ? null
-                : request.DefaultPriority.Trim(),
-            Active = request.Active,
+                : content.DefaultPriority.Trim(),
+            Active = content.Active,
             RecordOwnerId = recordOwnerId,
         };
         context.Add(recommendation);
@@ -138,12 +137,13 @@ public class RecommendationHandler(DataContext context, IUserSession userSession
 
     private static void ApplyUpdate(Recommendation recommendation, UpdateRecommendationCommand request)
     {
-        recommendation.Title = request.Title.Trim();
-        recommendation.Body = request.Body;
-        recommendation.DefaultPriority = string.IsNullOrWhiteSpace(request.DefaultPriority)
+        var content = request.Content;
+        recommendation.Title = content.Title.Trim();
+        recommendation.Body = content.Body;
+        recommendation.DefaultPriority = string.IsNullOrWhiteSpace(content.DefaultPriority)
             ? null
-            : request.DefaultPriority.Trim();
-        recommendation.Active = request.Active;
+            : content.DefaultPriority.Trim();
+        recommendation.Active = content.Active;
     }
 
     private async Task<IReadOnlyList<string>> LoadLibraryIds(

@@ -217,7 +217,7 @@
       ]
     },
     {
-      "class": "ClearMeasure.Bootcamp.AcceptanceTests.RecommendationLibrary.RecommendationLibraryPageTests",
+      "class": "ClearMeasure.Bootcamp.AcceptanceTests.App.RecommendationLibraryPageTests",
       "pages": [
         "src/UI.Shared/Pages/RecommendationLibrary.razor",
         "src/UI.Shared/Pages/RecommendationLibraryEdit.razor",

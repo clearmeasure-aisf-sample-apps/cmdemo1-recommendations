@@ -1,4 +1,3 @@
-// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): EF Core materialization requires mutable setters
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 /// <summary>

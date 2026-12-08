@@ -44,19 +44,25 @@ public partial class RecommendationLibraryEdit : AppComponentBase
 
         var user = await UserSession.GetCurrentUserAsync();
         _canEdit = user is { Profile: UserProfile.Administrator };
+        await LoadReferenceOptionsAsync();
+        _model = IsNew ? CreateNewModel() : await LoadExistingModelAsync();
+    }
+
+    private async Task LoadReferenceOptionsAsync()
+    {
         _pillarOptions = (await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Pillar)))
             .Select(row => new Option(row.ItemKey, row.DisplayLabel)).ToList();
         _priorityOptions = (await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Priority)))
             .Select(row => new Option(row.ItemKey, row.DisplayLabel)).ToList();
+    }
 
-        if (IsNew)
-        {
-            _model = new EditModel { Pillar = _pillarOptions.FirstOrDefault()?.Key ?? "P1", Active = true };
-            return;
-        }
+    private EditModel CreateNewModel() =>
+        new() { Pillar = _pillarOptions.FirstOrDefault()?.Key ?? "P1", Active = true };
 
+    private async Task<EditModel?> LoadExistingModelAsync()
+    {
         var item = (await Bus.Send(new RecommendationsQuery())).FirstOrDefault(row => row.Id == ItemId);
-        _model = item is null
+        return item is null
             ? null
             : new EditModel
             {
@@ -76,20 +82,14 @@ public partial class RecommendationLibraryEdit : AppComponentBase
             return;
         }
 
+        var content = new RecommendationLibraryItemContent(
+            _model.Title,
+            _model.Body,
+            string.IsNullOrWhiteSpace(_model.DefaultPriority) ? null : _model.DefaultPriority,
+            _model.Active);
         RecommendationResult result = IsNew
-            ? await Bus.Send(new CreateRecommendationCommand(
-                _model.LibraryId,
-                _model.Pillar,
-                _model.Title,
-                _model.Body,
-                string.IsNullOrWhiteSpace(_model.DefaultPriority) ? null : _model.DefaultPriority,
-                _model.Active))
-            : await Bus.Send(new UpdateRecommendationCommand(
-                ItemId!.Value,
-                _model.Title,
-                _model.Body,
-                string.IsNullOrWhiteSpace(_model.DefaultPriority) ? null : _model.DefaultPriority,
-                _model.Active));
+            ? await Bus.Send(new CreateRecommendationCommand(_model.LibraryId, _model.Pillar, content))
+            : await Bus.Send(new UpdateRecommendationCommand(ItemId!.Value, content));
 
         _message = result.Message;
         if (result.Succeeded && IsNew && result.Id.HasValue)

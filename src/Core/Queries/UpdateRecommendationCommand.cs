@@ -1,17 +1,13 @@
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
+using ClearMeasure.Bootcamp.Core.Model;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.Core.Queries;
 
 /// <summary>
-/// Updates the pillar, title and body of an existing recommendation. Requires
+/// Updates editable fields of an existing library item. Requires
 /// <see cref="FeatureFlagNames.RecommendationLibrary"/>.
 /// </summary>
 [RequiresFeature(FeatureFlagNames.RecommendationLibrary)]
-public record UpdateRecommendationCommand(
-    Guid Id,
-    string Title,
-    string? Body,
-    string? DefaultPriority,
-    bool Active)
+public record UpdateRecommendationCommand(Guid Id, RecommendationLibraryItemContent Content)
     : IRequest<RecommendationResult>, IRemotableRequest;

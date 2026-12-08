@@ -663,7 +663,7 @@
       "longestArmSeconds": 19.0
     },
     {
-      "name": "ClearMeasure.Bootcamp.AcceptanceTests.RecommendationLibrary.RecommendationLibraryPageTests",
+      "name": "ClearMeasure.Bootcamp.AcceptanceTests.App.RecommendationLibraryPageTests",
       "shard": 2,
       "tests": 2,
       "x64Seconds": 40.0,

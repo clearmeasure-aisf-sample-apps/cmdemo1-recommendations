@@ -1,7 +1,7 @@
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 
-namespace ClearMeasure.Bootcamp.AcceptanceTests.RecommendationLibrary;
+namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 
 [TestFixture]
 public class RecommendationLibraryPageTests : AcceptanceTestBase

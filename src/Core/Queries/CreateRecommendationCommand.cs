@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
+using ClearMeasure.Bootcamp.Core.Model;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.Core.Queries;
@@ -11,10 +12,7 @@ namespace ClearMeasure.Bootcamp.Core.Queries;
 public record CreateRecommendationCommand(
     string LibraryId,
     string Pillar,
-    string Title,
-    string? Body,
-    string? DefaultPriority,
-    bool Active = true)
+    RecommendationLibraryItemContent Content)
     : IRequest<RecommendationResult>, IRemotableRequest
 {
     /// <summary>
