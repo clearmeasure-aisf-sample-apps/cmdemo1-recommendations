@@ -1,5 +1,4 @@
 using ClearMeasure.Bootcamp.Core.Model.RecommendationLibrary;
-using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
