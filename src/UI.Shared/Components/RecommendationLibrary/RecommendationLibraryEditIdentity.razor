@@ -2,11 +2,11 @@
 
 <div class="mb-3">
     <label>Library ID</label>
-    <InputText class="form-control" data-testid="@RecommendationLibraryEdit.Elements.LibraryId" @bind-Value="Model!.LibraryId" disabled="@(!IsNew)" />
+    <InputText class="form-control" data-testid="@RecommendationLibraryEdit.Elements.LibraryId" @bind-Value="Model.LibraryId" disabled="@(!IsNew)" />
 </div>
 <div class="mb-3">
     <label>Pillar</label>
-    <InputSelect class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Pillar" @bind-Value="Model!.Pillar" disabled="@(!IsNew)">
+    <InputSelect class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Pillar" @bind-Value="Model.Pillar" disabled="@(!IsNew)">
         @foreach (var pillar in PillarOptions)
         {
             <option value="@pillar.Key">@pillar.Label</option>

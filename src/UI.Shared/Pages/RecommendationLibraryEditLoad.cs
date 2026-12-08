@@ -3,7 +3,6 @@ using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
-using ClearMeasure.Bootcamp.Core.Services;
 using Microsoft.AspNetCore.Components;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Pages;

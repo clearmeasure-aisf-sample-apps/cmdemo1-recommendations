@@ -24,13 +24,13 @@ internal static class RecommendationLibraryWrites
         CancellationToken cancellationToken) =>
         UpdateCoreAsync(context, userSession, request, cancellationToken);
 
-    internal static async Task<IReadOnlyList<string>> LoadLibraryIds(
+    private static async Task<IReadOnlyList<string>> LoadLibraryIds(
         DataContext context, CancellationToken cancellationToken) =>
         await context.Set<Recommendation>().AsNoTracking()
             .Select(row => row.LibraryId)
             .ToListAsync(cancellationToken);
 
-    internal static string? ValidateCreate(CreateRecommendationCommand request, IReadOnlyList<string> existingIds)
+    private static string? ValidateCreate(CreateRecommendationCommand request, IReadOnlyList<string> existingIds)
     {
         var shapeFailure = RecommendationShapeRule.ValidateForCreate(
             request.LibraryId,
@@ -39,7 +39,7 @@ internal static class RecommendationLibraryWrites
         return shapeFailure ?? ViolationsOrNull(request.FindRuleViolations(existingIds));
     }
 
-    internal static Recommendation AddEntity(DataContext context, CreateRecommendationCommand request, Guid ownerId)
+    private static Recommendation AddEntity(DataContext context, CreateRecommendationCommand request, Guid ownerId)
     {
         var content = request.Content;
         var recommendation = new Recommendation
@@ -56,7 +56,7 @@ internal static class RecommendationLibraryWrites
         return recommendation;
     }
 
-    internal static void ApplyUpdate(Recommendation recommendation, UpdateRecommendationCommand request)
+    private static void ApplyUpdate(Recommendation recommendation, UpdateRecommendationCommand request)
     {
         var content = request.Content;
         recommendation.Title = content.Title.Trim();

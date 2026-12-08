@@ -2,15 +2,15 @@
 
 <div class="mb-3">
     <label>Name</label>
-    <InputText class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Title" @bind-Value="Model!.Title" />
+    <InputText class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Title" @bind-Value="Model.Title" />
 </div>
 <div class="mb-3">
     <label>Standard description</label>
-    <InputTextArea class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Body" @bind-Value="Model!.Body" />
+    <InputTextArea class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Body" @bind-Value="Model.Body" />
 </div>
 <div class="mb-3">
     <label>Default priority</label>
-    <InputSelect class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Priority" @bind-Value="Model!.DefaultPriority">
+    <InputSelect class="form-control" data-testid="@RecommendationLibraryEdit.Elements.Priority" @bind-Value="Model.DefaultPriority">
         <option value="">(none)</option>
         @foreach (var priority in PriorityOptions)
         {
@@ -19,7 +19,7 @@
     </InputSelect>
 </div>
 <div class="form-check mb-3">
-    <InputCheckbox class="form-check-input" data-testid="@RecommendationLibraryEdit.Elements.Active" @bind-Value="Model!.Active" />
+    <InputCheckbox class="form-check-input" data-testid="@RecommendationLibraryEdit.Elements.Active" @bind-Value="Model.Active" />
     <label class="form-check-label">Active</label>
 </div>
 @if (!string.IsNullOrEmpty(Message))
