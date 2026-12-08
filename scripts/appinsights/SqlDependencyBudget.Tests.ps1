@@ -180,6 +180,7 @@ Assert-True ($workflow.Contains('vars.AZURE_CLIENT_ID_ACR_PUSH')) 'The workflow 
 Assert-True ($workflow.Contains('vars.AZURE_TENANT_ID')) 'The workflow should use the existing tenant variable.'
 Assert-True ($workflow.Contains('vars.AZURE_SUBSCRIPTION_ID')) 'The workflow should use the existing subscription variable.'
 Assert-True ($workflow.Contains('skip=true')) 'The workflow should record a skip when Azure login settings are absent.'
+Assert-True ($workflow.Contains('continue-on-error: true')) 'The workflow should not fail hourly when Azure OIDC is not trusted yet.'
 Assert-True ($workflow.Contains('-UseDiscoveredTddTarget')) 'The workflow should pass the discovered tdd target into the script.'
 Assert-True ($workflow.Contains('-RequireAzure')) 'The workflow should fail closed once it has decided credentials are present.'
 Assert-True (-not $workflow.Contains('Register-SqlDependencyBudgetAlert.ps1')) 'The workflow must not deploy the alert.'

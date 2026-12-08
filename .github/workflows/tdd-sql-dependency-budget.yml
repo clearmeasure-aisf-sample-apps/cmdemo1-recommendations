@@ -90,15 +90,27 @@ jobs:
           fi
 
       - name: Azure login
+        id: azure-login
         if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
         uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID_APP_INSIGHTS != '' && vars.AZURE_CLIENT_ID_APP_INSIGHTS || vars.AZURE_CLIENT_ID_ACR_PUSH }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Skip when Azure OIDC is not trusted yet
+        if: steps.gate.outputs.skip != 'true' && steps.azure-login.outcome != 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          message="Skipping tdd SQL dependency budget query: Azure OIDC login failed (missing github-default-branch federated credential on id-cmdemo1-acr-push for this repository)."
+          echo "$message"
+          echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+
       - name: Check scheduled query rule configuration
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.gate.outputs.skip != 'true' && steps.azure-login.outcome == 'success'
         shell: pwsh
         env:
           AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
@@ -106,7 +118,7 @@ jobs:
           ./scripts/appinsights/Invoke-SqlDependencyBudget.ps1 -CheckAlertConfiguration -UseDiscoveredTddTarget -RequireAzure -SubscriptionId "$env:AZURE_SUBSCRIPTION_ID" -Budget 20 -Lookback 1h -EvaluationFrequency PT15M -ActionGroupName ag-cmdemo1-tdd-incident -AlertName sql-dependency-count-budget
 
       - name: Query SQL dependency budget
-        if: steps.gate.outputs.skip != 'true'
+        if: steps.gate.outputs.skip != 'true' && steps.azure-login.outcome == 'success'
         shell: pwsh
         env:
           AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
