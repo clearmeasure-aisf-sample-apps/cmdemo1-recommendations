@@ -8,7 +8,7 @@ public class HttpAllowListTypesTests
     [Test]
     public void MasterNames_WhenListed_HasExactlyFiftyTwoEntries()
     {
-        HttpAllowListTypes.MasterNames.Count.ShouldBe(57);
+        HttpAllowListTypes.MasterNames.Count.ShouldBe(59);
     }
 
     [Test]

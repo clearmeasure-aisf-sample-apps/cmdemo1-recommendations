@@ -59,6 +59,16 @@ public static class SqliteSchemaUpgrade
         CREATE INDEX IF NOT EXISTS "IX_Recommendation_Pillar" ON "Recommendation" ("Pillar");
         """;
 
+    public const string CreateReferenceListItemSql = """
+        CREATE TABLE IF NOT EXISTS "ReferenceListItem" (
+            "ListKey" TEXT NOT NULL,
+            "ItemKey" TEXT NOT NULL,
+            "DisplayLabel" TEXT NOT NULL,
+            "SortOrder" INTEGER NOT NULL,
+            "Semantics" INTEGER NOT NULL DEFAULT 0,
+            CONSTRAINT "PK_ReferenceListItem" PRIMARY KEY ("ListKey", "ItemKey")
+        );
+        """;
     /// <summary>EnsureCreated, then idempotently add tables that may be missing from a pre-existing SQLite file.</summary>
     public static void EnsureCreatedAndUpgraded(DbContext context)
     {
@@ -73,6 +83,8 @@ public static class SqliteSchemaUpgrade
         context.Database.ExecuteSqlRaw(CreateSavedSearchViewSql);
         context.Database.ExecuteSqlRaw(CreateTeamAndVendorSql);
         context.Database.ExecuteSqlRaw(CreateRecommendationSql);
+        context.Database.ExecuteSqlRaw(CreateReferenceListItemSql);
+        ReferenceListSeed.EnsureSeeded(context);
     }
 
     internal static void EnsureEmployeeProfileColumns(System.Data.Common.DbConnection connection)
