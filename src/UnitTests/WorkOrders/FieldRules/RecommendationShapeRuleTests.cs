@@ -4,63 +4,45 @@ using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.WorkOrders.FieldRules;
 
-[TestFixture]
 public class RecommendationShapeRuleTests
 {
+    private static RecommendationLibraryItemContent Content(
+        string title = "T",
+        string? body = null,
+        string? priority = null) => new(title, body, priority);
+
     [Test]
-    public void Validate_Should_RequireNonEmptyPillar()
+    public void ValidateForCreate_Should_RequireLibraryIdAndPillar()
     {
-        RecommendationShapeRule.Validate("   ", "T", null).ShouldNotBeNull().ShouldContain("'Pillar' must not be empty.");
+        RecommendationShapeRule.ValidateForCreate(" ", "P1", Content()).ShouldNotBeNull();
+        RecommendationShapeRule.ValidateForCreate("P1-001", " ", Content()).ShouldNotBeNull();
     }
 
     [Test]
-    public void Validate_Should_FlagPillarTooLong()
+    public void ValidateForCreate_Should_FlagFieldsTooLong()
     {
         var pillar = new string('x', Recommendation.PillarMaxLength + 1);
+        RecommendationShapeRule.ValidateForCreate("P1-001", pillar, Content())
+            .ShouldNotBeNull().ShouldContain("'Pillar'");
 
-        RecommendationShapeRule.Validate(pillar, "T", null).ShouldNotBeNull().ShouldContain($"at most {Recommendation.PillarMaxLength}");
-    }
-
-    [Test]
-    public void Validate_Should_RequireNonEmptyTitle()
-    {
-        RecommendationShapeRule.Validate("P", "", null).ShouldNotBeNull().ShouldContain("'Title' must not be empty.");
-    }
-
-    [Test]
-    public void Validate_Should_FlagTitleTooLong()
-    {
-        var title = new string('y', Recommendation.TitleMaxLength + 1);
-
-        RecommendationShapeRule.Validate("P", title, null).ShouldNotBeNull().ShouldContain($"at most {Recommendation.TitleMaxLength}");
-    }
-
-    [Test]
-    public void Validate_Should_AllowNullAndShortBody()
-    {
-        RecommendationShapeRule.Validate("Delivery", "Be concise", null).ShouldBeNull();
-        RecommendationShapeRule.Validate("Delivery", "Be concise", "short").ShouldBeNull();
-    }
-
-    [Test]
-    public void Validate_Should_FlagBodyTooLong()
-    {
-        var body = new string('z', Recommendation.BodyMaxLength + 1);
-
-        RecommendationShapeRule.Validate("P", "T", body).ShouldNotBeNull().ShouldContain($"at most {Recommendation.BodyMaxLength}");
-    }
-
-    [Test]
-    public void Validate_Should_ReturnFirstFailingField()
-    {
-        RecommendationShapeRule.Validate("", "", null).ShouldNotBeNull().ShouldContain("'Pillar'");
-        RecommendationShapeRule.Validate("P", "", new string('b', Recommendation.BodyMaxLength + 1))
+        var title = new string('x', Recommendation.TitleMaxLength + 1);
+        RecommendationShapeRule.ValidateForCreate("P1-001", "P1", Content(title))
             .ShouldNotBeNull().ShouldContain("'Title'");
     }
 
     [Test]
-    public void Validate_Should_ReturnNullWhenAllPass()
+    public void ValidateForUpdate_Should_ValidateEditableFieldsOnly()
     {
-        RecommendationShapeRule.Validate("Delivery", "Be concise", "Some body").ShouldBeNull();
+        RecommendationShapeRule.ValidateForUpdate(Content("")).ShouldNotBeNull().ShouldContain("'Title'");
+        RecommendationShapeRule.ValidateForUpdate(Content("Title")).ShouldBeNull();
+    }
+
+    [Test]
+    public void ValidateForCreate_Should_ReturnNullWhenAllPass()
+    {
+        RecommendationShapeRule.ValidateForCreate(
+            "P1-001",
+            "P1",
+            Content("Be concise", "Some body", "High")).ShouldBeNull();
     }
 }

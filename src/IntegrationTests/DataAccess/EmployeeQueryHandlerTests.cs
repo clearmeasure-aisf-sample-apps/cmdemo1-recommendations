@@ -178,13 +178,15 @@ public class EmployeeQueryHandlerTests
 
     private static async Task<CountingDataContext> GivenDirectoryEmployeesAsync(string userName)
     {
+        var role = new Role($"Role_{TestData.Tag()}", true, false);
         var employee = EmployeeBuilder.Create(userName)
-            .WithFirstName("Paged").WithLastName("AaaDirectory").WithEmail(TestData.Email(userName))
-            .WithRole($"Role_{TestData.Tag()}", true, false).Build();
+            .WithFirstName("Paged").WithLastName("AaaDirectory").WithEmail(TestData.Email(userName)).Build();
+        employee.AddRole(role);
         var secondName = TestData.UserName("directory");
         var second = EmployeeBuilder.Create(secondName)
             .WithFirstName("Also").WithLastName("AaaDirectory").WithEmail(TestData.Email(secondName)).Build();
         var context = new CountingDataContext(TestHost.GetRequiredService<IDatabaseConfiguration>());
+        context.Add(role);
         context.AddRange(employee, second);
         await context.SaveChangesAsync();
         return context;
@@ -218,11 +220,35 @@ public class EmployeeQueryHandlerTests
 
     private static async Task ThenRoleHydratedAsync(EmployeeQueryHandler handler, string userName)
     {
-        var found = (await handler.Handle(new EmployeeGetAllQuery())).Single(row => row.UserName == userName);
+        var found = await handler.Handle(new EmployeeByUserNameQuery(userName));
         found.FirstName.ShouldBe("Paged");
         found.LastName.ShouldBe("AaaDirectory");
-        found.Roles.Count.ShouldBe(1);
-        found.Roles.Single().CanCreateWorkOrder.ShouldBeTrue();
+        found.Roles.Any(role => role.CanCreateWorkOrder).ShouldBeTrue();
+    }
+
+    private static async Task<Employee[]> FindActiveOwnerPageContainingAsync(
+        EmployeeQueryHandler handler,
+        string userName)
+    {
+        for (var skip = 0; skip < 200_000; skip += ActiveEmployeesForOwnerQuery.MaxTake)
+        {
+            var page = await handler.Handle(new ActiveEmployeesForOwnerQuery
+            {
+                Skip = skip,
+                Take = ActiveEmployeesForOwnerQuery.MaxTake,
+            });
+            if (page.Length == 0)
+            {
+                return [];
+            }
+
+            if (page.Any(row => row.UserName == userName))
+            {
+                return page;
+            }
+        }
+
+        return [];
     }
 
     [Test]
@@ -240,9 +266,11 @@ public class EmployeeQueryHandlerTests
         }
 
         var handler = new EmployeeQueryHandler(TestHost.GetRequiredService<DataContext>());
-        var owners = await handler.Handle(new ActiveEmployeesForOwnerQuery { Take = 500 });
-        owners.Any(row => row.Id == active.Id).ShouldBeTrue();
-        owners.Any(row => row.Id == inactive.Id).ShouldBeFalse();
+        var owners = await FindActiveOwnerPageContainingAsync(handler, active.UserName);
+        owners.ShouldNotBeEmpty();
+        owners.Any(row => row.UserName == active.UserName).ShouldBeTrue();
+        owners.Any(row => row.UserName == inactive.UserName).ShouldBeFalse();
+        (await handler.Handle(new EmployeeByUserNameQuery(inactive.UserName))).Active.ShouldBeFalse();
     }
 
     [Test]

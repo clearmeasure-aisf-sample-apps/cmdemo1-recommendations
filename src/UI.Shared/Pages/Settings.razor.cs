@@ -24,6 +24,8 @@ public partial class Settings : AppComponentBase
         DarkModeStatus
     }
 
+    private const string DarkModeSwitchRole = "switch";
+
     protected override async Task OnInitializedAsync()
     {
         _darkModeEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.DarkMode);

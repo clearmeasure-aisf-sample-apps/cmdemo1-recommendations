@@ -1,50 +1,26 @@
+using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 
-[TestFixture]
 public class CreateRecommendationCommandTests
 {
+    private static RecommendationLibraryItemContent Content(string title = "Title") => new(title);
+
     [Test]
-    public void FindRuleViolations_Should_ReturnEmpty_WhenNoDuplicateInSamePillar()
+    public void FindRuleViolations_Should_ReturnEmpty_WhenLibraryIdIsUnique()
     {
-        var command = new CreateRecommendationCommand("Delivery", "Ship small", null);
+        var command = new CreateRecommendationCommand("P1-001", "P1", Content("Ship small"));
 
-        var violations = command.FindRuleViolations(
-            [("Architecture", "Ship small"), ("Delivery", "Something else")]);
-
-        violations.ShouldBeEmpty();
+        command.FindRuleViolations(["P2-002"]).ShouldBeEmpty();
     }
 
     [Test]
-    public void FindRuleViolations_Should_ReportDuplicate_WhenSamePillarAndTitleIgnoringCase()
+    public void FindRuleViolations_Should_ReportDuplicateLibraryIdIgnoringCase()
     {
-        var command = new CreateRecommendationCommand(" delivery ", "ship SMALL", null);
+        var command = new CreateRecommendationCommand(" p1-001 ", "P1", Content());
 
-        var violations = command.FindRuleViolations([("Delivery", "Ship small")]);
-
-        violations.ShouldHaveSingleItem();
-        violations[0].ShouldContain("already exists");
-    }
-
-    [Test]
-    public void FindRuleViolations_Should_ReportNone_WhenSameTitleInDifferentPillar()
-    {
-        var command = new CreateRecommendationCommand("Delivery", "Ship small", null);
-
-        var violations = command.FindRuleViolations([("Architecture", "Ship small")]);
-
-        violations.ShouldBeEmpty();
-    }
-
-    [Test]
-    public void FindRuleViolations_Should_ReportDuplicate_WhenUpdatingOntoAnotherRow()
-    {
-        var command = new UpdateRecommendationCommand(Guid.NewGuid(), "Delivery", "Ship small", null);
-
-        var violations = command.FindRuleViolations([("delivery", "SHIP SMALL")]);
-
-        violations.ShouldHaveSingleItem();
+        command.FindRuleViolations(["P1-001"]).Single().ShouldContain("already in use");
     }
 }

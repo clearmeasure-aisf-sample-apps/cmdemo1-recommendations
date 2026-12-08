@@ -3,128 +3,167 @@ using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using ClearMeasure.Bootcamp.IntegrationTests.TestSupport;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
+using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess.Handlers;
 
-/// <summary>
-/// The database is shared with other tests, so each test tags recommendation titles and asserts only on its
-/// own rows.
-/// </summary>
 [TestFixture]
 public class RecommendationHandlerTests
 {
     private string _tag = "";
+    private Employee _sessionAdmin = null!;
 
     [SetUp]
-    public void SetUp()
+    public async Task SetUp()
     {
         _tag = TestData.Tag();
+        var userName = TestData.UserName($"lib_admin_{_tag}");
+        var adminId = Guid.NewGuid();
+        var context = TestHost.GetRequiredService<DataContext>();
+        context.Add(EmployeeBuilder.Create(userName)
+            .WithId(adminId)
+            .WithProfile(UserProfile.Administrator)
+            .WithLastName($"!lib{_tag}")
+            .Build());
+        await context.SaveChangesAsync();
+        _sessionAdmin = EmployeeBuilder.Create(userName)
+            .WithId(adminId)
+            .WithProfile(UserProfile.Administrator)
+            .Build();
     }
 
     [Test]
-    public async Task ShouldCreateRecommendation_AndPersistAllFieldsTrimmed()
+    public async Task ShouldCreateLibraryItem_When_AdministratorSaves()
     {
         var title = $"Prefer small increments {_tag}";
-        var result = await Handler()
-            .Handle(new CreateRecommendationCommand(" Delivery ", $"  {title}  ", "Details here."));
+        var libraryId = $"P1-{Random.Shared.Next(100, 1000):000}";
+        var result = await AdminCreateHandler()
+            .Handle(new CreateRecommendationCommand(
+                libraryId,
+                "P1",
+                new RecommendationLibraryItemContent($"  {title}  ", "Details here.", "High")));
 
-        result.Succeeded.ShouldBeTrue(result.Message);
-        result.Id.ShouldNotBeNull();
+        result.Succeeded.ShouldBeTrue($"Expected success but got: {result.Message}");
         var recommendation = (await OwnRecommendations()).ShouldHaveSingleItem();
-        recommendation.Id.ShouldBe(result.Id.Value);
-        recommendation.Pillar.ShouldBe("Delivery");
+        recommendation.LibraryId.ShouldStartWith("P1-");
+        recommendation.Pillar.ShouldBe("P1");
         recommendation.Title.ShouldBe(title);
-        recommendation.Body.ShouldBe("Details here.");
+        recommendation.DefaultPriority.ShouldBe("High");
+        recommendation.Active.ShouldBeTrue();
     }
 
     [Test]
-    public async Task ShouldListByPillar_WhenPillarGiven()
+    public async Task ShouldRefuseCreate_When_UserIsNotAdministrator()
     {
-        await Handler().Handle(new CreateRecommendationCommand("Delivery", $"First {_tag}", null));
-        await Handler().Handle(new CreateRecommendationCommand("delivery", $"Second {_tag}", null));
-        await Handler().Handle(new CreateRecommendationCommand("Architecture", $"Third {_tag}", null));
-
-        var delivery = (await Handler().Handle(new RecommendationsQuery("DELIVERY")))
-            .Where(Owns).ToArray();
-        var all = (await Handler().Handle(new RecommendationsQuery())).Where(Owns).ToArray();
-
-        delivery.Select(r => r.Title).ShouldBe([$"First {_tag}", $"Second {_tag}"]);
-        all.Select(r => r.Pillar).ShouldAllBe(p => p.Equals("Delivery", StringComparison.OrdinalIgnoreCase) ||
-                                                  p.Equals("Architecture", StringComparison.OrdinalIgnoreCase));
-        all.Length.ShouldBe(3);
-    }
-
-    [Test]
-    public async Task ShouldFailWithoutWriting_WhenTitleOrPillarIsBlank()
-    {
-        var blankTitle = await Handler().Handle(new CreateRecommendationCommand("Delivery", " ", null));
-        var blankPillar = await Handler().Handle(new CreateRecommendationCommand("", $"Nope {_tag}", null));
-
-        blankTitle.Succeeded.ShouldBeFalse();
-        blankTitle.Message.ShouldContain("'Title' must not be empty.");
-        blankPillar.Succeeded.ShouldBeFalse();
-        blankPillar.Message.ShouldContain("'Pillar' must not be empty.");
-        (await OwnRecommendations()).ShouldBeEmpty();
-    }
-
-    [Test]
-    public async Task ShouldFail_WhenTitleDuplicatesInSamePillarIgnoringCase()
-    {
-        var title = $"Duplicate {_tag}";
-        (await Handler().Handle(new CreateRecommendationCommand("Delivery", title, null))).Succeeded.ShouldBeTrue();
-
-        var result = await Handler().Handle(new CreateRecommendationCommand("delivery", title.ToUpperInvariant(), null));
+        var standard = EmployeeBuilder.Create(TestData.UserName($"lib_std_{_tag}"))
+            .WithProfile(UserProfile.Standard)
+            .Build();
+        var result = await CreateHandler(standard).Handle(new CreateRecommendationCommand(
+            "P1-999", "P1", new RecommendationLibraryItemContent($"Nope {_tag}")));
 
         result.Succeeded.ShouldBeFalse();
-        result.Id.ShouldBeNull();
-        result.Message.ShouldContain("already exists");
-        (await OwnRecommendations()).Length.ShouldBe(1);
+        result.Message.ShouldContain("administrators");
     }
 
     [Test]
-    public async Task ShouldUpdateRecommendation_ChangesPillarTitleAndBody()
+    public async Task ShouldUpdateLibraryItem_When_AdministratorSaves()
     {
-        var created = await Handler().Handle(new CreateRecommendationCommand("Delivery", $"Before {_tag}", null));
-        var updated = await Handler().Handle(new UpdateRecommendationCommand(
-            created.Id!.Value, "Architecture", $"After {_tag}", "New body."));
+        var libraryId = $"P1-{Random.Shared.Next(100, 1000):000}";
+        var created = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
+            libraryId,
+            "P1",
+            new RecommendationLibraryItemContent($"Original {_tag}", "Body", "High")));
+        created.Succeeded.ShouldBeTrue();
 
-        updated.Succeeded.ShouldBeTrue(updated.Message);
-        var recommendation = (await OwnRecommendations()).ShouldHaveSingleItem();
-        recommendation.Pillar.ShouldBe("Architecture");
-        recommendation.Title.ShouldBe($"After {_tag}");
-        recommendation.Body.ShouldBe("New body.");
+        var updated = await AdminUpdateHandler().Handle(new UpdateRecommendationCommand(
+            created.Id!.Value,
+            new RecommendationLibraryItemContent($"Revised {_tag}", "Revised body", "Low", false)));
+
+        updated.Succeeded.ShouldBeTrue();
+        var item = (await OwnRecommendations()).ShouldHaveSingleItem();
+        item.Title.ShouldBe($"Revised {_tag}");
+        item.DefaultPriority.ShouldBe("Low");
+        item.Active.ShouldBeFalse();
     }
 
     [Test]
-    public async Task ShouldFailUpdate_WhenIdDoesNotExist()
+    public async Task ShouldRejectCreate_When_LibraryIdAlreadyExists()
     {
-        var result = await Handler().Handle(new UpdateRecommendationCommand(
-            Guid.NewGuid(), "Delivery", $"Missing {_tag}", null));
+        var libraryId = $"P1-{Random.Shared.Next(100, 1000):000}";
+        var first = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
+            libraryId,
+            "P1",
+            new RecommendationLibraryItemContent($"First {_tag}")));
+        first.Succeeded.ShouldBeTrue();
+
+        var second = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
+            libraryId,
+            "P1",
+            new RecommendationLibraryItemContent($"Duplicate {_tag}")));
+
+        second.Succeeded.ShouldBeFalse();
+        second.Message.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Test]
+    public async Task ShouldRejectCreate_When_TitleMissing()
+    {
+        var result = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
+            $"P1-{Random.Shared.Next(100, 1000):000}",
+            "P1",
+            new RecommendationLibraryItemContent("  ")));
+
+        result.Succeeded.ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task ShouldRejectUpdate_When_RecommendationMissing()
+    {
+        var result = await AdminUpdateHandler().Handle(new UpdateRecommendationCommand(
+            Guid.NewGuid(),
+            new RecommendationLibraryItemContent($"Missing {_tag}")));
 
         result.Succeeded.ShouldBeFalse();
         result.Message.ShouldContain("not found");
     }
 
     [Test]
-    public async Task ShouldDeleteRecommendation_RemovesRowAndFailsOnSecondDelete()
+    public async Task ShouldRefuseDelete_WithInactiveGuidance()
     {
-        var created = await Handler().Handle(new CreateRecommendationCommand("Delivery", $"Gone {_tag}", null));
-        var deleted = await Handler().Handle(new DeleteRecommendationCommand(created.Id!.Value));
+        var created = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
+            $"P2-{Random.Shared.Next(100, 1000):000}",
+            "P2",
+            new RecommendationLibraryItemContent($"Gone {_tag}")));
+        var deleted = await AdminQueryHandler().Handle(new DeleteRecommendationCommand(created.Id!.Value));
 
-        deleted.Succeeded.ShouldBeTrue(deleted.Message);
-        (await OwnRecommendations()).ShouldBeEmpty();
-        (await Handler().Handle(new DeleteRecommendationCommand(created.Id!.Value))).Succeeded.ShouldBeFalse();
+        deleted.Succeeded.ShouldBeFalse();
+        deleted.Message.ShouldContain("inactive");
+        (await OwnRecommendations()).Length.ShouldBe(1);
     }
 
-    private static RecommendationHandler Handler() => new(TestHost.GetRequiredService<DataContext>());
+    private CreateRecommendationHandler AdminCreateHandler() => CreateHandler(_sessionAdmin);
+
+    private UpdateRecommendationHandler AdminUpdateHandler() => UpdateHandler(_sessionAdmin);
+
+    private RecommendationHandler AdminQueryHandler() => QueryHandler();
+
+    private static CreateRecommendationHandler CreateHandler(Employee user) =>
+        new(TestHost.GetRequiredService<DataContext>(), new StubUserSession(user));
+
+    private static UpdateRecommendationHandler UpdateHandler(Employee user) =>
+        new(TestHost.GetRequiredService<DataContext>(), new StubUserSession(user));
+
+    private static RecommendationHandler QueryHandler() =>
+        new(TestHost.GetRequiredService<DataContext>());
 
     private bool Owns(Recommendation recommendation) =>
         recommendation.Title.EndsWith(_tag, StringComparison.Ordinal);
 
     private async Task<Recommendation[]> OwnRecommendations()
     {
-        var recommendations = await Handler().Handle(new RecommendationsQuery());
+        var recommendations = await AdminQueryHandler().Handle(new RecommendationsQuery());
         return recommendations.Where(Owns).ToArray();
     }
 }

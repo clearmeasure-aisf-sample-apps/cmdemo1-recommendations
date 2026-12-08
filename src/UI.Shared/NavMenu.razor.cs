@@ -33,6 +33,7 @@ public partial class NavMenu : AppComponentBase,
     private bool _slaHealthCardEnabled;
     private bool _teamsOrVendorsEnabled;
     private bool _aiAssistantEnabled;
+    private bool _recommendationLibraryEnabled;
 
     protected override async Task OnInitializedAsync()
     {
@@ -49,6 +50,7 @@ public partial class NavMenu : AppComponentBase,
         _slaHealthCardEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.SlaHealthCard);
         _teamsOrVendorsEnabled = await IsAnyEnabledAsync(FeatureFlagNames.TeamManagement, FeatureFlagNames.VendorManagement);
         _aiAssistantEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.AiAssistant);
+        _recommendationLibraryEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary);
     }
 
     private async Task<bool> IsAnyEnabledAsync(string first, string second)

@@ -1,0 +1,11 @@
+@page "/recommendations/library"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Recommendation Library</PageTitle>
+
+<RecommendationLibraryView
+    Unavailable="_unavailable"
+    CanEdit="_canEdit"
+    Groups="_groups"
+    ListStatus="ListStatus" />

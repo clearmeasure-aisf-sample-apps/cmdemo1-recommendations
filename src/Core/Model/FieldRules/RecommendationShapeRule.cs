@@ -9,10 +9,21 @@ public static class RecommendationShapeRule
     /// <summary>
     /// Returns the first shape error across pillar, title and body, or null when all three pass.
     /// </summary>
-    public static string? Validate(string pillar, string title, string? body) =>
+    public static string? ValidateForCreate(
+        string libraryId,
+        string pillar,
+        RecommendationLibraryItemContent content) =>
+        RecommendationLibraryIdRule.Validate(libraryId) ??
         Required(pillar, Recommendation.PillarMaxLength, "Pillar") ??
-        Required(title, Recommendation.TitleMaxLength, "Title") ??
-        TooLong(body, Recommendation.BodyMaxLength, "Body");
+        ValidateEditableFields(content);
+
+    public static string? ValidateForUpdate(RecommendationLibraryItemContent content) =>
+        ValidateEditableFields(content);
+
+    private static string? ValidateEditableFields(RecommendationLibraryItemContent content) =>
+        Required(content.Title, Recommendation.TitleMaxLength, "Title") ??
+        TooLong(content.Body, Recommendation.BodyMaxLength, "Body") ??
+        TooLong(content.DefaultPriority, Recommendation.DefaultPriorityMaxLength, "DefaultPriority");
 
     private static string? Required(string value, int maxLength, string fieldName) =>
         string.IsNullOrWhiteSpace(value) ? $"'{fieldName}' must not be empty." : TooLong(value, maxLength, fieldName);
