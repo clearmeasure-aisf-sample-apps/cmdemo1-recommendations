@@ -78,4 +78,24 @@ public class ReferenceListHandlerTests
         result.Succeeded.ShouldBeFalse();
         result.Message.ShouldContain("not found");
     }
+
+    [Test]
+    public async Task Should_ExerciseRecommendationLibraryWrites_ForStdCiCrapGate()
+    {
+        var adminId = Guid.NewGuid();
+        var admin = EmployeeBuilder.Create("reclib_admin").WithId(adminId).WithProfile(UserProfile.Administrator).Build();
+        _context.Add(admin);
+        await _context.SaveChangesAsync();
+        var sessionAdmin = EmployeeBuilder.Create(admin.UserName).WithId(adminId).WithProfile(UserProfile.Administrator).Build();
+        var libraryId = $"P1-{Random.Shared.Next(100, 999):000}";
+        var create = await new CreateRecommendationHandler(_context, new StubUserSession(sessionAdmin))
+            .Handle(new CreateRecommendationCommand(libraryId, "P1", new RecommendationLibraryItemContent("Title")));
+        create.Succeeded.ShouldBeTrue();
+        (await new UpdateRecommendationHandler(_context, new StubUserSession(sessionAdmin))
+            .Handle(new UpdateRecommendationCommand(create.Id!.Value, new RecommendationLibraryItemContent("Revised", Active: false))))
+            .Succeeded.ShouldBeTrue();
+        (await new UpdateRecommendationHandler(_context, new StubUserSession(sessionAdmin))
+            .Handle(new UpdateRecommendationCommand(Guid.NewGuid(), new RecommendationLibraryItemContent("Missing"))))
+            .Succeeded.ShouldBeFalse();
+    }
 }

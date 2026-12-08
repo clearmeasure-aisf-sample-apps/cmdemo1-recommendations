@@ -89,6 +89,47 @@ public class RecommendationHandlerTests
     }
 
     [Test]
+    public async Task ShouldRejectCreate_When_LibraryIdAlreadyExists()
+    {
+        var libraryId = $"P1-{Random.Shared.Next(100, 1000):000}";
+        var first = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
+            libraryId,
+            "P1",
+            new RecommendationLibraryItemContent($"First {_tag}")));
+        first.Succeeded.ShouldBeTrue();
+
+        var second = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
+            libraryId,
+            "P1",
+            new RecommendationLibraryItemContent($"Duplicate {_tag}")));
+
+        second.Succeeded.ShouldBeFalse();
+        second.Message.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Test]
+    public async Task ShouldRejectCreate_When_TitleMissing()
+    {
+        var result = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
+            $"P1-{Random.Shared.Next(100, 1000):000}",
+            "P1",
+            new RecommendationLibraryItemContent("  ", null, null, true)));
+
+        result.Succeeded.ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task ShouldRejectUpdate_When_RecommendationMissing()
+    {
+        var result = await AdminUpdateHandler().Handle(new UpdateRecommendationCommand(
+            Guid.NewGuid(),
+            new RecommendationLibraryItemContent($"Missing {_tag}")));
+
+        result.Succeeded.ShouldBeFalse();
+        result.Message.ShouldContain("not found");
+    }
+
+    [Test]
     public async Task ShouldRefuseDelete_WithInactiveGuidance()
     {
         var created = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
