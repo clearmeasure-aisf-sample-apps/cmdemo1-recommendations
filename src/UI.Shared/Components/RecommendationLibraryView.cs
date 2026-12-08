@@ -15,22 +15,25 @@ public sealed class RecommendationLibraryView : ComponentBase
     [Parameter] public RecommendationLibraryGroupStatus ListStatus { get; set; }
 
     protected override void BuildRenderTree(RenderTreeBuilder builder) =>
-        RecommendationLibraryListMarkup.Render(builder, Unavailable, CanEdit, Groups, ListStatus);
+        RecommendationLibraryListMarkup.Render(
+            builder,
+            new RecommendationLibraryListMarkup.Model(Unavailable, CanEdit, Groups, ListStatus));
 }
 
 /// <summary>Render-tree helpers for <see cref="RecommendationLibraryView"/>.</summary>
 internal static class RecommendationLibraryListMarkup
 {
-    internal static void Render(
-        RenderTreeBuilder builder,
-        bool unavailable,
-        bool canEdit,
-        List<PillarGroup>? groups,
-        RecommendationLibraryGroupStatus listStatus)
+    internal readonly record struct Model(
+        bool Unavailable,
+        bool CanEdit,
+        List<PillarGroup>? Groups,
+        RecommendationLibraryGroupStatus ListStatus);
+
+    internal static void Render(RenderTreeBuilder builder, Model model)
     {
         OpenPageShell(builder);
-        RenderHeader(builder, canEdit);
-        RenderBody(builder, unavailable, groups, listStatus);
+        RenderHeader(builder, model.CanEdit);
+        RenderBody(builder, model);
         ClosePageShell(builder);
     }
 
@@ -49,27 +52,20 @@ internal static class RecommendationLibraryListMarkup
         builder.CloseElement();
     }
 
-    private static void RenderBody(
-        RenderTreeBuilder builder,
-        bool unavailable,
-        List<PillarGroup>? groups,
-        RecommendationLibraryGroupStatus listStatus)
+    private static void RenderBody(RenderTreeBuilder builder, Model model)
     {
-        if (unavailable)
+        if (model.Unavailable)
         {
             RenderUnavailable(builder);
             return;
         }
 
-        RenderListBody(builder, groups, listStatus);
+        RenderListBody(builder, model);
     }
 
-    private static void RenderListBody(
-        RenderTreeBuilder builder,
-        List<PillarGroup>? groups,
-        RecommendationLibraryGroupStatus listStatus)
+    private static void RenderListBody(RenderTreeBuilder builder, Model model)
     {
-        switch (listStatus)
+        switch (model.ListStatus)
         {
             case RecommendationLibraryGroupStatus.Loading:
                 RenderLoading(builder);
@@ -78,7 +74,7 @@ internal static class RecommendationLibraryListMarkup
                 RenderEmpty(builder);
                 break;
             default:
-                RenderGroups(builder, groups!);
+                RenderGroups(builder, model.Groups!);
                 break;
         }
     }

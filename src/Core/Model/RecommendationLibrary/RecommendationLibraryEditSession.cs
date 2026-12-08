@@ -8,13 +8,11 @@ public static class RecommendationLibraryEditSession
 {
     /// <summary>Loads edit form state for a new or existing library item.</summary>
     public static async Task<RecommendationLibraryEditPageState?> LoadAsync(
-        bool featureEnabled,
         IUserSession userSession,
         IBus bus,
-        Guid? itemId,
-        bool isNew)
+        RecommendationLibraryEditLoadRequest request)
     {
-        if (!featureEnabled)
+        if (!request.FeatureEnabled)
         {
             return null;
         }
@@ -25,10 +23,10 @@ public static class RecommendationLibraryEditSession
         var priorityRows = await bus.Send(new ReferenceListQuery(ReferenceListKeys.Priority));
         var pillarOptions = pillarRows.Select(row => new RecommendationLibraryOption(row.ItemKey, row.DisplayLabel)).ToList();
         var priorityOptions = priorityRows.Select(row => new RecommendationLibraryOption(row.ItemKey, row.DisplayLabel)).ToList();
-        var model = isNew
+        var model = request.IsNew
             ? RecommendationLibraryEditMapper.CreateNew(pillarOptions)
             : RecommendationLibraryEditMapper.MapExisting(
-                (await bus.Send(new RecommendationsQuery())).FirstOrDefault(row => row.Id == itemId));
+                (await bus.Send(new RecommendationsQuery())).FirstOrDefault(row => row.Id == request.ItemId));
         return new RecommendationLibraryEditPageState(canEdit, pillarOptions, priorityOptions, model);
     }
 

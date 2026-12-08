@@ -580,6 +580,12 @@
       ]
     },
     {
+      "path": "src/UI.Shared/Components/RecommendationLibraryView.cs",
+      "pages": [
+        "src/UI.Shared/Pages/RecommendationLibrary.razor"
+      ]
+    },
+    {
       "path": "src/UI.Shared/Components/Search/AssigneeAvatar.razor",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderSearch.razor"

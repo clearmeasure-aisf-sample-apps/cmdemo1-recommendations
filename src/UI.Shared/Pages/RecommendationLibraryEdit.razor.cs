@@ -37,7 +37,10 @@ public partial class RecommendationLibraryEdit : AppComponentBase
     protected override async Task OnInitializedAsync()
     {
         var enabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary);
-        var state = await RecommendationLibraryEditSession.LoadAsync(enabled, UserSession, Bus, ItemId, IsNew);
+        var state = await RecommendationLibraryEditSession.LoadAsync(
+            UserSession,
+            Bus,
+            new RecommendationLibraryEditLoadRequest(enabled, ItemId, IsNew));
         if (state is null)
         {
             _featureDisabled = true;
