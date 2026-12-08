@@ -1,21 +1,19 @@
 @using ClearMeasure.Bootcamp.UI.Shared.Pages
 
-@if (Groups is null)
-{
-    <div class="teams-loading" role="status"><p>Loading...</p></div>
-}
-else if (Groups.Count == 0)
-{
-    <div class="teams-empty-state" role="status" data-testid="@RecommendationLibrary.Elements.EmptyState">No library items yet.</div>
-}
-else
-{
-    @foreach (var group in Groups)
+<RecommendationLibraryStatusPanel Status="_status">
+    @foreach (var group in Groups!)
     {
         <RecommendationLibraryPillarSection Group="group" />
     }
-}
+</RecommendationLibraryStatusPanel>
 
 @code {
     [Parameter] public IReadOnlyList<RecommendationLibrary.PillarGroup>? Groups { get; set; }
+
+    private RecommendationLibraryStatusPanel.LibraryLoadStatus _status =>
+        Groups is null
+            ? RecommendationLibraryStatusPanel.LibraryLoadStatus.Loading
+            : Groups.Count == 0
+                ? RecommendationLibraryStatusPanel.LibraryLoadStatus.Empty
+                : RecommendationLibraryStatusPanel.LibraryLoadStatus.Ready;
 }

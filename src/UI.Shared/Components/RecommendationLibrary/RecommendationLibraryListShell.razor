@@ -1,0 +1,25 @@
+@using ClearMeasure.Bootcamp.UI.Shared.Pages
+
+<header class="teams-header">
+    <h1>Recommendation Library</h1>
+    <p class="teams-subtitle">Standard recommendations grouped by pillar.</p>
+    @if (CanEdit)
+    {
+        <a class="btn btn-primary" data-testid="@RecommendationLibrary.Elements.NewLibraryItem" href="recommendations/library/new">New library item</a>
+    }
+</header>
+
+@if (Unavailable)
+{
+    <div class="teams-unavailable" role="status" data-testid="@RecommendationLibrary.Elements.Unavailable">Recommendation Library is unavailable.</div>
+}
+else
+{
+    <RecommendationLibraryGroups Groups="Groups" />
+}
+
+@code {
+    [Parameter] public bool Unavailable { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public IReadOnlyList<RecommendationLibrary.PillarGroup>? Groups { get; set; }
+}

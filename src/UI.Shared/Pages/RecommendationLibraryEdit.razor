@@ -8,29 +8,14 @@
 
 <div class="teams-page">
     <div class="teams-container">
-        <header class="teams-header">
-            <h1>@(IsNew ? "New library item" : "Edit library item")</h1>
-            <a href="recommendations/library">Back to library</a>
-        </header>
-
-        @if (!_canEdit)
-        {
-            <div class="teams-unavailable" role="status" data-testid="@Elements.ReadOnly">View only.</div>
-        }
-        else if (_model == null)
-        {
-            <div class="teams-loading" role="status"><p>Loading...</p></div>
-        }
-        else
-        {
-            <RecommendationLibraryEditForm
-                CanEdit="_canEdit"
-                IsNew="IsNew"
-                Model="_model"
-                PillarOptions="_pillarOptions"
-                PriorityOptions="_priorityOptions"
-                Message="@StatusMessage"
-                OnSave="SaveAsync" />
-        }
+        <RecommendationLibraryEditShell
+            Title="@(IsNew ? "New library item" : "Edit library item")"
+            CanEdit="_canEdit"
+            IsNew="IsNew"
+            Model="_model"
+            PillarOptions="_pillarOptions"
+            PriorityOptions="_priorityOptions"
+            Message="@StatusMessage"
+            OnSave="SaveAsync" />
     </div>
 </div>

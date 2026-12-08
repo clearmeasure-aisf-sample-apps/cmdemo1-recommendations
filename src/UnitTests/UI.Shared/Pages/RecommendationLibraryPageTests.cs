@@ -27,6 +27,18 @@ public class RecommendationLibraryPageTests
         .WithProfile(UserProfile.Administrator)
         .Build();
     [Test]
+    public async Task Library_OnInitialized_ShouldShowEmptyState_When_NoItems()
+    {
+        var bus = new StubBusRecommendationLibrary { Recommendations = [] };
+        await using var ctx = CreateContext(bus, LibraryAdmin);
+
+        var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<RecommendationLibrary>());
+
+        await component.WaitForAssertionAsync(() =>
+            component.Markup.ShouldContain("No library items yet"));
+    }
+
+    [Test]
     public async Task Library_OnInitialized_ShouldGroupItemsByPillar()
     {
         var bus = new StubBusRecommendationLibrary();

@@ -95,14 +95,8 @@ internal static class RecommendationLibraryWrites
             return denied;
         }
 
-        if (await userSession.GetCurrentUserAsync() is null)
-        {
-            return RecommendationResult.Failure(RecommendationLibraryMessages.CurrentUserMissing);
-        }
-
-        var existingIds = await LoadLibraryIds(context, cancellationToken);
-        var failure = ValidateCreate(request, existingIds);
-        return failure is null ? null : RecommendationResult.Failure(failure);
+        return await MissingUserResultAsync(userSession)
+            ?? await CreateValidationFailureAsync(context, request, cancellationToken);
     }
 
     private static async Task<RecommendationResult> UpdateCoreAsync(
@@ -117,6 +111,29 @@ internal static class RecommendationLibraryWrites
             return denied;
         }
 
+        return await ApplyUpdateAsync(context, request, cancellationToken);
+    }
+
+    private static async Task<RecommendationResult?> MissingUserResultAsync(IUserSession userSession) =>
+        await userSession.GetCurrentUserAsync() is null
+            ? RecommendationResult.Failure(RecommendationLibraryMessages.CurrentUserMissing)
+            : null;
+
+    private static async Task<RecommendationResult?> CreateValidationFailureAsync(
+        DataContext context,
+        CreateRecommendationCommand request,
+        CancellationToken cancellationToken)
+    {
+        var existingIds = await LoadLibraryIds(context, cancellationToken);
+        var failure = ValidateCreate(request, existingIds);
+        return failure is null ? null : RecommendationResult.Failure(failure);
+    }
+
+    private static async Task<RecommendationResult> ApplyUpdateAsync(
+        DataContext context,
+        UpdateRecommendationCommand request,
+        CancellationToken cancellationToken)
+    {
         var recommendation = await context.Set<Recommendation>()
             .SingleOrDefaultAsync(row => row.Id == request.Id, cancellationToken);
         if (recommendation is null)
@@ -124,9 +141,10 @@ internal static class RecommendationLibraryWrites
             return RecommendationResult.Failure("Recommendation not found.");
         }
 
-        if (RecommendationShapeRule.ValidateForUpdate(request.Content) is { } failure)
+        var shapeFailure = RecommendationShapeRule.ValidateForUpdate(request.Content);
+        if (shapeFailure is not null)
         {
-            return RecommendationResult.Failure(failure);
+            return RecommendationResult.Failure(shapeFailure);
         }
 
         ApplyUpdate(recommendation, request);

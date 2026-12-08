@@ -2,6 +2,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using MediatR;
+using Microsoft.AspNetCore.Components;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
@@ -39,6 +40,29 @@ public class RecommendationLibraryEditSaveTests
         bus.LastUpdate.Id.ShouldBe(id);
     }
 
+    [Test]
+    public void ShouldNavigateToCreatedItem_Should_BeTrue_When_CreateSucceeded()
+    {
+        var id = Guid.NewGuid();
+        var result = RecommendationResult.Success(id, "ok");
+
+        RecommendationLibraryEditSave.ShouldNavigateToCreatedItem(result, isNew: true).ShouldBeTrue();
+    }
+
+    [Test]
+    public void NavigateAfterSave_Should_Navigate_When_CreateSucceeded()
+    {
+        var navigation = new StubNavigation();
+        var id = Guid.NewGuid();
+
+        RecommendationLibraryEditSave.NavigateAfterSave(
+            navigation,
+            RecommendationResult.Success(id, "ok"),
+            isNew: true);
+
+        navigation.LastUri.ShouldBe($"recommendations/library/{id}");
+    }
+
     private sealed class RecordingBus : StubBus
     {
         public CreateRecommendationCommand? LastCreate { get; private set; }
@@ -60,5 +84,17 @@ public class RecommendationLibraryEditSaveTests
 
             return base.Send(request);
         }
+    }
+
+    private sealed class StubNavigation : NavigationManager
+    {
+        public string? LastUri { get; private set; }
+
+        public StubNavigation()
+        {
+            Initialize("https://example.com/", "https://example.com/");
+        }
+
+        protected override void NavigateToCore(string uri, bool forceLoad) => LastUri = uri;
     }
 }

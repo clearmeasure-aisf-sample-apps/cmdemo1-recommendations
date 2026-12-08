@@ -1,0 +1,26 @@
+@using ClearMeasure.Bootcamp.UI.Shared.Pages
+
+@if (Status == LibraryLoadStatus.Loading)
+{
+    <div class="teams-loading" role="status"><p>Loading...</p></div>
+}
+else if (Status == LibraryLoadStatus.Empty)
+{
+    <div class="teams-empty-state" role="status" data-testid="@RecommendationLibrary.Elements.EmptyState">No library items yet.</div>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter] public LibraryLoadStatus Status { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    public enum LibraryLoadStatus
+    {
+        Loading,
+        Empty,
+        Ready,
+    }
+}

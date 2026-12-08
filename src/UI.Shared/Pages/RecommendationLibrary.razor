@@ -7,22 +7,9 @@
 
 <div class="teams-page">
     <div class="teams-container">
-        <header class="teams-header">
-            <h1>Recommendation Library</h1>
-            <p class="teams-subtitle">Standard recommendations grouped by pillar.</p>
-            @if (_canEdit)
-            {
-                <a class="btn btn-primary" data-testid="@Elements.NewLibraryItem" href="recommendations/library/new">New library item</a>
-            }
-        </header>
-
-        @if (_unavailable)
-        {
-            <div class="teams-unavailable" role="status" data-testid="@Elements.Unavailable">Recommendation Library is unavailable.</div>
-        }
-        else
-        {
-            <RecommendationLibraryGroups Groups="_groups" />
-        }
+        <RecommendationLibraryListShell
+            Unavailable="_unavailable"
+            CanEdit="_canEdit"
+            Groups="_groups" />
     </div>
 </div>

@@ -21,11 +21,16 @@ internal static class RecommendationLibraryEditSave
 
     internal static void NavigateAfterSave(NavigationManager navigation, RecommendationResult result, bool isNew)
     {
-        if (result.Succeeded && isNew && result.Id.HasValue)
+        if (!ShouldNavigateToCreatedItem(result, isNew))
         {
-            navigation.NavigateTo($"recommendations/library/{result.Id}");
+            return;
         }
+
+        navigation.NavigateTo($"recommendations/library/{result.Id}");
     }
+
+    internal static bool ShouldNavigateToCreatedItem(RecommendationResult result, bool isNew) =>
+        isNew && result.Succeeded && result.Id.HasValue;
 
     private static RecommendationLibraryItemContent BuildContent(RecommendationLibraryEdit.EditModel model) =>
         new(
