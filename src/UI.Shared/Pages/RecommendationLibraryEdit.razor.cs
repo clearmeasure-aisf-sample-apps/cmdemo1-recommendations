@@ -72,9 +72,9 @@ public partial class RecommendationLibraryEdit : AppComponentBase
 
         var outcome = await RecommendationLibraryEditSession.SaveAsync(Bus, _model, IsNew, ItemId);
         _statusMessage = outcome.Message;
-        if (outcome.NavigateToCreatedItemId is Guid createdId)
+        if (outcome.NavigateToCreatedItemId is not null)
         {
-            Navigation.NavigateTo($"recommendations/library/{createdId}");
+            Navigation.NavigateTo($"recommendations/library/{outcome.NavigateToCreatedItemId}");
         }
     }
 }
