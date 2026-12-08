@@ -5,7 +5,6 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 public enum ReferenceListItemSemantics
 {
     /// <summary>No special meaning.</summary>
-    // ReSharper disable once UnusedMember.Global -- default flag value for seeded rows without semantics
     None = 0,
 
     /// <summary>Account stage that counts as a contract client (A40-Client).</summary>
