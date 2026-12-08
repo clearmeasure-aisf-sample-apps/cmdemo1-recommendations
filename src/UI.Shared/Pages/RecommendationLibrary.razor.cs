@@ -9,6 +9,8 @@ namespace ClearMeasure.Bootcamp.UI.Shared.Pages;
 
 public partial class RecommendationLibrary : AppComponentBase
 {
+    // Couples list and edit routes for the component router and test-only-reference gate.
+    private static readonly Type EditPageComponent = typeof(RecommendationLibraryEdit);
     public enum Elements
     {
         NewLibraryItem,

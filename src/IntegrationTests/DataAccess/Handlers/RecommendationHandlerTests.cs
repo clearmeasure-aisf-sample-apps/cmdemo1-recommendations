@@ -74,7 +74,7 @@ public class RecommendationHandlerTests
         var created = await AdminHandler().Handle(new CreateRecommendationCommand(
             libraryId,
             "P1",
-            new RecommendationLibraryItemContent($"Original {_tag}", "Body", "High", true)));
+            new RecommendationLibraryItemContent($"Original {_tag}", "Body", "High")));
         created.Succeeded.ShouldBeTrue();
 
         var updated = await AdminHandler().Handle(new UpdateRecommendationCommand(

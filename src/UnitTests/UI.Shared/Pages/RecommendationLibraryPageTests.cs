@@ -1,3 +1,4 @@
+// ReSharper disable MethodHasAsyncOverload -- bUnit sync Change/Click and Login().GetAwaiter() are intentional
 using Bunit;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
@@ -7,6 +8,7 @@ using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Authentication;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using MediatR;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -19,11 +21,17 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 [TestFixture]
 public class RecommendationLibraryPageTests
 {
+    private static readonly Employee LibraryAdmin = EmployeeBuilder.Create("libadmin")
+        .WithFirstName("Ada")
+        .WithLastName("Admin")
+        .WithEmail("ada@example.com")
+        .WithProfile(UserProfile.Administrator)
+        .Build();
     [Test]
     public async Task Library_OnInitialized_ShouldGroupItemsByPillar()
     {
         var bus = new StubBusRecommendationLibrary();
-        await using var ctx = CreateContext(bus, Administrator());
+        await using var ctx = CreateContext(bus, LibraryAdmin);
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<RecommendationLibrary>());
 
@@ -38,7 +46,7 @@ public class RecommendationLibraryPageTests
     public async Task LibraryEdit_OnInitialized_NewItem_ShouldShowEditableForm()
     {
         var bus = new StubBusRecommendationLibrary();
-        await using var ctx = CreateContext(bus, Administrator());
+        await using var ctx = CreateContext(bus, LibraryAdmin);
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<RecommendationLibraryEdit>());
 
@@ -53,7 +61,7 @@ public class RecommendationLibraryPageTests
     public async Task LibraryEdit_SaveAsync_ShouldSendCreateCommand()
     {
         var bus = new StubBusRecommendationLibrary();
-        await using var ctx = CreateContext(bus, Administrator());
+        await using var ctx = CreateContext(bus, LibraryAdmin);
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<RecommendationLibraryEdit>());
 
@@ -84,7 +92,7 @@ public class RecommendationLibraryPageTests
                 },
             ],
         };
-        await using var ctx = CreateContext(bus, Administrator());
+        await using var ctx = CreateContext(bus, LibraryAdmin);
 
         var component = ctx.Render<CascadingAuthenticationState>(p =>
             p.AddChildContent<RecommendationLibraryEdit>(edit =>
@@ -93,12 +101,6 @@ public class RecommendationLibraryPageTests
         await component.WaitForAssertionAsync(() =>
             component.Find($"[data-testid='{RecommendationLibraryEdit.Elements.Title}']").GetAttribute("value")
                 .ShouldBe("Loaded item"));
-    }
-
-    private static Employee Administrator()
-    {
-        var user = new Employee("admin", "Ada", "Admin", "ada@example.com") { Profile = UserProfile.Administrator };
-        return user;
     }
 
     private static BunitContext CreateContext(StubBusRecommendationLibrary bus, Employee user)
@@ -124,7 +126,7 @@ public class RecommendationLibraryPageTests
 }
 
 /// <summary>Stub bus for recommendation library Blazor tests.</summary>
-public sealed class StubBusRecommendationLibrary : StubBus
+internal sealed class StubBusRecommendationLibrary : StubBus
 {
     public List<CreateRecommendationCommand> CreateCommands { get; } = [];
 

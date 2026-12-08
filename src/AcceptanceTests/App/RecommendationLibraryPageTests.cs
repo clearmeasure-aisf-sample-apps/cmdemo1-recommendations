@@ -20,6 +20,15 @@ public class RecommendationLibraryPageTests : AppAcceptanceTestBase
     }
 
     [Test]
+    public async Task ShouldShowLibraryIdField_When_AdminOpensNewItem()
+    {
+        await LoginAsCurrentUser();
+        await Page.GotoAsync("/recommendations/library/new");
+
+        await Expect(Page.GetByTestId(nameof(RecommendationLibraryEdit.Elements.LibraryId))).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task ShouldHideNewLibraryItem_When_UserIsNotAdministrator()
     {
         await LoginAsCurrentUser();
