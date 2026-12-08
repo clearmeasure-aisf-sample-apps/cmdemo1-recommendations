@@ -8,6 +8,16 @@ namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
 public class ClientAccountsSessionsTests
 {
     [Test]
+    public async Task Should_MarkDetailUnavailable_When_FeatureIsDisabled()
+    {
+        var bus = new StubBusContractClients();
+        var state = await ClientAccountDetailSession.LoadAsync(false, bus, bus.ListItems[0].Id);
+
+        state.Unavailable.ShouldBeTrue();
+        state.Body.ShouldBeNull();
+    }
+
+    [Test]
     public async Task Should_MarkListUnavailable_When_FeatureIsDisabled()
     {
         var state = await ClientAccountsListSession.LoadAsync(false, new StubBusContractClients());
@@ -55,5 +65,16 @@ public class ClientAccountsSessionsTests
 
         state.Body.ShouldNotBeNull();
         state.Body!.Recommendations.ShouldBeNull();
+    }
+
+    [Test]
+    public async Task Should_LoadRecommendations_When_ContractClientStage()
+    {
+        var bus = new StubBusContractClients();
+        var state = await ClientAccountDetailSession.LoadAsync(true, bus, bus.ListItems[0].Id);
+
+        state.Body.ShouldNotBeNull();
+        state.Body!.Recommendations.ShouldNotBeNull();
+        state.Body.Recommendations!.Count.ShouldBe(0);
     }
 }

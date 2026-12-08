@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.ClientAccounts;
 using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
@@ -31,17 +32,7 @@ public sealed class StubBusContractClients : StubBus
             _ => base.Send(request),
         };
 
-    private static Employee[] SampleManagers() =>
-    [
-        new Employee
-        {
-            Id = Guid.NewGuid(),
-            UserName = "mgr",
-            FirstName = "Pat",
-            LastName = "Manager",
-            Active = true,
-        },
-    ];
+    private static Employee[] SampleManagers() => [EmployeeBuilder.Create("mgr").Build()];
 
     private static Task<TResponse> FromDetail<TResponse>(ClientAccountDetail? detail) =>
         Task.FromResult((TResponse)(object)detail!);

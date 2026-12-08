@@ -25,15 +25,28 @@ public static class ClientAccountDetailSession
         }
 
         var assessments = await bus.Send(new AssessmentsByClientQuery(clientAccountId));
-        IReadOnlyList<RecommendationsByClient>? recommendations = detail.Stage.ShowsRecommendationSection
-            ? await bus.Send(new RecommendationsByClientQuery(detail.Name))
-            : null;
+        var recommendations = await QueryRecommendationsAsync(bus, detail);
 
         return new ClientAccountDetailPageState(
             Unavailable: false,
             NotFound: false,
             Body: new ClientAccountDetailBody(detail, assessments, recommendations));
     }
+
+    private static Task<IReadOnlyList<RecommendationsByClient>?> QueryRecommendationsAsync(
+        IBus bus,
+        ClientAccountDetail detail)
+    {
+        if (!detail.Stage.ShowsRecommendationSection)
+        {
+            return Task.FromResult<IReadOnlyList<RecommendationsByClient>?>(null);
+        }
+
+        return LoadRecommendationsAsync(bus, detail.Name);
+    }
+
+    private static async Task<IReadOnlyList<RecommendationsByClient>?> LoadRecommendationsAsync(IBus bus, string clientName) =>
+        await bus.Send(new RecommendationsByClientQuery(clientName));
 
     /// <summary>Persists a client success manager change.</summary>
     public static Task<UpdateClientSuccessManagerResult> SaveClientSuccessManagerAsync(

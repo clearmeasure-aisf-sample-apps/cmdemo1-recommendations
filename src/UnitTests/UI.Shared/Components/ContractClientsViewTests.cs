@@ -47,16 +47,7 @@ public class ContractClientsViewTests
     }
 
     [Test]
-    public void Should_RenderClientDetailStates_ForStdCiCrapGate()
-    {
-        var body = SampleDetailBody();
-        using var ctx = new BunitContext();
-        ctx.Render<ContractClientDetailView>(p => p.Add(x => x.Unavailable, true));
-        ctx.Render<ContractClientDetailView>(p => p.Add(x => x.NotFound, true));
-        ctx.Render<ContractClientDetailView>(p => p.Add(x => x.Body, body).Add(x => x.ManagerOptions, [EmployeeBuilder.Create("mgr").Build()]));
-    }
-
-    private static ClientAccountDetailBody SampleDetailBody()
+    public void Should_RenderDetailView_When_BodyPresent()
     {
         var row = new StubBusContractClients().ListItems[0];
         var detail = new ClientAccountDetail(
@@ -64,6 +55,12 @@ public class ContractClientsViewTests
             row.Name,
             new ClientAccountStageInfo(ClientAccountContractStage.ContractClientItemKey, row.AccountStageLabel, true),
             new ClientAccountCsmInfo(null, row.ClientSuccessManagerDisplayName));
-        return new ClientAccountDetailBody(detail, [], []);
+        var body = new ClientAccountDetailBody(detail, [], []);
+        using var ctx = new BunitContext();
+        ctx.Render<ContractClientDetailView>(p => p.Add(x => x.Unavailable, true));
+        ctx.Render<ContractClientDetailView>(p => p.Add(x => x.NotFound, true));
+        ctx.Render<ContractClientDetailView>(p => p.Add(x => x.Unavailable, false).Add(x => x.NotFound, false));
+        ctx.Render<ContractClientDetailView>(p =>
+            p.Add(x => x.Body, body).Add(x => x.ManagerOptions, [EmployeeBuilder.Create("mgr").Build()]));
     }
 }
