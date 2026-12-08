@@ -1,4 +1,3 @@
-// ReSharper disable MethodHasAsyncOverload -- bUnit sync Change/Click and Login().GetAwaiter() are intentional
 using Bunit;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
