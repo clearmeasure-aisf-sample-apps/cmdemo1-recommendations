@@ -1,7 +1,5 @@
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
-using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.RecommendationLibrary;
-using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
@@ -30,29 +28,36 @@ public partial class RecommendationLibraryEdit : AppComponentBase
 
     private RecommendationLibraryItemEditModel? _model;
     private bool _canEdit;
-    private bool IsNew => !ItemId.HasValue;
+    private bool _featureDisabled;
+    internal bool IsNew => !ItemId.HasValue;
     private string? _statusMessage;
-    private List<RecommendationLibraryOption> _pillarOptions = [];
-    private List<RecommendationLibraryOption> _priorityOptions = [];
+    private string _pillarOptionsMarkup = "";
+    private string _priorityOptionsMarkup = "";
 
     protected override async Task OnInitializedAsync()
     {
-        if (!await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary))
+        var enabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary);
+        var state = await RecommendationLibraryEditSession.LoadAsync(enabled, UserSession, Bus, ItemId, IsNew);
+        if (state is null)
         {
-            Navigation.NavigateTo("recommendations/library");
+            _featureDisabled = true;
             return;
         }
 
-        var user = await UserSession.GetCurrentUserAsync();
-        _canEdit = user is { Profile: UserProfile.Administrator };
-        _pillarOptions = (await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Pillar)))
-            .Select(row => new RecommendationLibraryOption(row.ItemKey, row.DisplayLabel)).ToList();
-        _priorityOptions = (await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Priority)))
-            .Select(row => new RecommendationLibraryOption(row.ItemKey, row.DisplayLabel)).ToList();
-        _model = IsNew
-            ? RecommendationLibraryEditMapper.CreateNew(_pillarOptions)
-            : RecommendationLibraryEditMapper.MapExisting(
-                (await Bus.Send(new RecommendationsQuery())).FirstOrDefault(row => row.Id == ItemId));
+        _canEdit = state.CanEdit;
+        _model = state.Model;
+        _pillarOptionsMarkup = RecommendationLibrarySelectOptionsMarkup.Build(state.PillarOptions);
+        _priorityOptionsMarkup = RecommendationLibrarySelectOptionsMarkup.Build(
+            state.PriorityOptions,
+            includeEmptyOption: true);
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && _featureDisabled)
+        {
+            Navigation.NavigateTo("recommendations/library");
+        }
     }
 
     protected async Task SaveAsync()
@@ -62,15 +67,11 @@ public partial class RecommendationLibraryEdit : AppComponentBase
             return;
         }
 
-        var content = RecommendationLibraryItemContentFactory.FromEditModel(_model);
-        RecommendationResult result = IsNew
-            ? await Bus.Send(new CreateRecommendationCommand(_model.LibraryId, _model.Pillar, content))
-            : await Bus.Send(new UpdateRecommendationCommand(ItemId!.Value, content));
-
-        _statusMessage = result.Message;
-        if (RecommendationLibraryNavigationRules.ShouldNavigateToCreatedItem(result, IsNew))
+        var outcome = await RecommendationLibraryEditSession.SaveAsync(Bus, _model, IsNew, ItemId);
+        _statusMessage = outcome.Message;
+        if (outcome.NavigateToCreatedItemId is Guid createdId)
         {
-            Navigation.NavigateTo($"recommendations/library/{result.Id}");
+            Navigation.NavigateTo($"recommendations/library/{createdId}");
         }
     }
 }

@@ -1,7 +1,6 @@
 @page "/recommendations/library/new"
 @page "/recommendations/library/{ItemId:guid}"
 @attribute [Authorize]
-@using ClearMeasure.Bootcamp.Core.Model.RecommendationLibrary
 @using Microsoft.AspNetCore.Authorization
 
 <PageTitle>Edit library item</PageTitle>
@@ -17,7 +16,7 @@
         {
             <div class="teams-unavailable" role="status" data-testid="@Elements.ReadOnly">View only.</div>
         }
-        else if (_model == null)
+        else if (_model is null)
         {
             <div class="teams-loading" role="status"><p>Loading...</p></div>
         }
@@ -31,10 +30,7 @@
                 <div class="mb-3">
                     <label>Pillar</label>
                     <InputSelect class="form-control" data-testid="@Elements.Pillar" @bind-Value="_model.Pillar" disabled="@(!IsNew)">
-                        @foreach (var pillar in _pillarOptions)
-                        {
-                            <option value="@pillar.Key">@pillar.Label</option>
-                        }
+                        @((MarkupString)_pillarOptionsMarkup)
                     </InputSelect>
                 </div>
                 <div class="mb-3">
@@ -48,11 +44,7 @@
                 <div class="mb-3">
                     <label>Default priority</label>
                     <InputSelect class="form-control" data-testid="@Elements.Priority" @bind-Value="_model.DefaultPriority">
-                        <option value="">(none)</option>
-                        @foreach (var priority in _priorityOptions)
-                        {
-                            <option value="@priority.Key">@priority.Label</option>
-                        }
+                        @((MarkupString)_priorityOptionsMarkup)
                     </InputSelect>
                 </div>
                 <div class="form-check mb-3">

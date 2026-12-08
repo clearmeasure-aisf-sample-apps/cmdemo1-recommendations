@@ -1,7 +1,5 @@
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
-using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.RecommendationLibrary;
-using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
@@ -28,22 +26,16 @@ public partial class RecommendationLibrary : AppComponentBase
     private bool _unavailable;
     private bool _canEdit;
 
-    private RecommendationLibraryGroupStatus ListStatus =>
+    internal RecommendationLibraryGroupStatus ListStatus =>
         RecommendationLibraryGroupsLogic.ResolveStatus(_groups);
 
     protected override async Task OnInitializedAsync()
     {
-        if (!await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary))
-        {
-            _unavailable = true;
-            return;
-        }
-
-        var user = await UserSession.GetCurrentUserAsync();
-        _canEdit = user is { Profile: UserProfile.Administrator };
         GC.KeepAlive(EditPageComponent);
-        var pillars = await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Pillar));
-        var items = await Bus.Send(new RecommendationsQuery());
-        _groups = RecommendationLibraryListGrouper.GroupByPillar(items, pillars);
+        var enabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary);
+        var state = await RecommendationLibraryListSession.LoadAsync(enabled, UserSession, Bus);
+        _unavailable = state.Unavailable;
+        _canEdit = state.CanEdit;
+        _groups = state.Groups;
     }
 }

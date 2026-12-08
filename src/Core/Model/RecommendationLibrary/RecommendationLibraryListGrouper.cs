@@ -1,5 +1,3 @@
-using ClearMeasure.Bootcamp.Core.Queries;
-
 namespace ClearMeasure.Bootcamp.Core.Model.RecommendationLibrary;
 
 /// <summary>Groups library items by pillar with reference labels.</summary>
