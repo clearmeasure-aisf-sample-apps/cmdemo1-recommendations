@@ -5,6 +5,7 @@ using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Authentication;
+using ClearMeasure.Bootcamp.UI.Shared.Components.RecommendationLibrary;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using ClearMeasure.Bootcamp.UnitTests.TestSupport;
@@ -26,6 +27,25 @@ public class RecommendationLibraryPageTests
         .WithEmail("ada@example.com")
         .WithProfile(UserProfile.Administrator)
         .Build();
+    [Test]
+    public async Task LibraryComponents_Should_Render_When_GivenTypicalData()
+    {
+        var bus = new StubBusRecommendationLibrary();
+        await using var ctx = CreateContext(bus, LibraryAdmin);
+        var item = new Recommendation { Id = Guid.NewGuid(), LibraryId = "P1-099", Title = "Row test", Pillar = "P1", Active = true };
+        var group = new RecommendationLibrary.PillarGroup("P1", "Pillar 1", [item]);
+
+        ctx.Render<RecommendationLibraryItemRow>(p => p.Add(x => x.Item, item)).Markup.ShouldContain("P1-099");
+        ctx.Render<RecommendationLibraryGroups>(p => p.Add(x => x.Groups, new List<RecommendationLibrary.PillarGroup> { group }))
+            .Markup.ShouldContain("P1-099");
+        ctx.Render<RecommendationLibraryListShell>(p =>
+        {
+            p.Add(x => x.CanEdit, true);
+            p.Add(x => x.Unavailable, false);
+            p.Add(x => x.Groups, new List<RecommendationLibrary.PillarGroup> { group });
+        }).Markup.ShouldContain("Row test");
+    }
+
     [Test]
     public async Task Library_OnInitialized_ShouldShowEmptyState_When_NoItems()
     {

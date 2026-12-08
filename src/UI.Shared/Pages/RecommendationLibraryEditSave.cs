@@ -30,7 +30,10 @@ internal static class RecommendationLibraryEditSave
     }
 
     internal static bool ShouldNavigateToCreatedItem(RecommendationResult result, bool isNew) =>
-        isNew && result is { Succeeded: true, Id: not null };
+        isNew && HasCreatedItemId(result);
+
+    internal static bool HasCreatedItemId(RecommendationResult result) =>
+        result is { Succeeded: true, Id: not null };
 
     private static RecommendationLibraryItemContent BuildContent(RecommendationLibraryEdit.EditModel model) =>
         new(

@@ -11,9 +11,5 @@
     [Parameter] public IReadOnlyList<RecommendationLibrary.PillarGroup>? Groups { get; set; }
 
     private RecommendationLibraryStatusPanel.LibraryLoadStatus Status =>
-        Groups is null
-            ? RecommendationLibraryStatusPanel.LibraryLoadStatus.Loading
-            : Groups.Count == 0
-                ? RecommendationLibraryStatusPanel.LibraryLoadStatus.Empty
-                : RecommendationLibraryStatusPanel.LibraryLoadStatus.Ready;
+        RecommendationLibraryGroupsLogic.ResolveStatus(Groups);
 }

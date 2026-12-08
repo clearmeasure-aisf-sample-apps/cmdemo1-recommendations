@@ -50,6 +50,26 @@ public class RecommendationLibraryEditSaveTests
     }
 
     [Test]
+    public void ShouldNavigateToCreatedItem_Should_BeFalse_When_NotNew()
+    {
+        var result = RecommendationResult.Success(Guid.NewGuid(), "ok");
+
+        RecommendationLibraryEditSave.ShouldNavigateToCreatedItem(result, isNew: false).ShouldBeFalse();
+    }
+
+    [Test]
+    public void HasCreatedItemId_Should_BeFalse_When_CreateFailed()
+    {
+        RecommendationLibraryEditSave.HasCreatedItemId(RecommendationResult.Failure("nope")).ShouldBeFalse();
+    }
+
+    [Test]
+    public void HasCreatedItemId_Should_BeFalse_When_IdMissing()
+    {
+        RecommendationLibraryEditSave.HasCreatedItemId(new RecommendationResult(true, "ok", null)).ShouldBeFalse();
+    }
+
+    [Test]
     public void NavigateAfterSave_Should_Navigate_When_CreateSucceeded()
     {
         var navigation = new StubNavigation();
