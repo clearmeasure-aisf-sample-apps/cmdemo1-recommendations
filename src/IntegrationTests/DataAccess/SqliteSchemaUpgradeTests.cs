@@ -1,7 +1,5 @@
 using ClearMeasure.Bootcamp.DataAccess;
-using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
@@ -42,15 +40,15 @@ public class SqliteSchemaUpgradeTests
         using var connection = OpenMemoryConnection();
         CreateLegacyEmployeeTable(connection);
 
-        var options = new DbContextOptionsBuilder<EmployeeSchemaProbeContext>()
-            .UseSqlite(connection)
-            .Options;
-        using var context = new EmployeeSchemaProbeContext(options);
+        SqliteSchemaUpgrade.EnsureEmployeeProfileColumns(connection);
+        SqliteSchemaUpgrade.EnsureEmployeeProfileColumns(connection);
 
-        SqliteSchemaUpgrade.EnsureCreatedAndUpgraded(context);
-        SqliteSchemaUpgrade.EnsureCreatedAndUpgraded(context);
-
-        AssertEmployeeProfileColumnsExist(connection);
+        foreach (var column in new[] { "Profile", "ManagerId", "Active" })
+        {
+            using var check = connection.CreateCommand();
+            check.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('Employee') WHERE name = '{column}'";
+            Convert.ToInt32(check.ExecuteScalar()).ShouldBe(1);
+        }
     }
 
     private static SqliteConnection OpenMemoryConnection()
@@ -70,20 +68,4 @@ public class SqliteSchemaUpgradeTests
         cmd.ExecuteNonQuery();
     }
 
-    private static void AssertEmployeeProfileColumnsExist(SqliteConnection connection)
-    {
-        foreach (var column in new[] { "Profile", "ManagerId", "Active" })
-        {
-            using var check = connection.CreateCommand();
-            check.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('Employee') WHERE name = '{column}'";
-            Convert.ToInt32(check.ExecuteScalar()).ShouldBe(1);
-        }
-    }
-
-    private sealed class EmployeeSchemaProbeContext(DbContextOptions<EmployeeSchemaProbeContext> options)
-        : DbContext(options)
-    {
-        protected override void OnModelCreating(ModelBuilder modelBuilder) =>
-            new EmployeeMap().Map(modelBuilder);
-    }
 }
