@@ -233,6 +233,12 @@
       ]
     },
     {
+      "class": "ClearMeasure.Bootcamp.AcceptanceTests.App.OpportunityDetailPageTests",
+      "pages": [
+        "src/UI.Shared/Pages/OpportunityDetailPage.razor"
+      ]
+    },
+    {
       "class": "ClearMeasure.Bootcamp.AcceptanceTests.McpServer.McpCreateWorkOrderInstructionsAcceptanceTests",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderManage.razor",
@@ -603,6 +609,12 @@
       "path": "src/UI.Shared/Components/ContractClientDetailView.cs",
       "pages": [
         "src/UI.Shared/Pages/ContractClientDetail.razor"
+      ]
+    },
+    {
+      "path": "src/UI.Shared/Components/OpportunityPanelView.cs",
+      "pages": [
+        "src/UI.Shared/Pages/OpportunityDetailPage.razor"
       ]
     },
     {

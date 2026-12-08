@@ -74,6 +74,25 @@ public static class SqliteSchemaUpgrade
             CONSTRAINT "PK_ReferenceListItem" PRIMARY KEY ("ListKey", "ItemKey")
         );
         """;
+
+    private const string CreateOpportunitySql = """
+        CREATE TABLE IF NOT EXISTS "Opportunity" (
+            "Id" TEXT NOT NULL CONSTRAINT "PK_Opportunity" PRIMARY KEY,
+            "Name" TEXT NOT NULL,
+            "ClientAccountId" TEXT NOT NULL,
+            "StageItemKey" TEXT NOT NULL,
+            "ClosingDate" TEXT NOT NULL,
+            "Amount" TEXT NULL,
+            "OwnerId" TEXT NOT NULL,
+            "AssignedCmProjectOwnerId" TEXT NULL,
+            "Description" TEXT NULL,
+            "CreatedDate" TEXT NOT NULL,
+            CONSTRAINT "FK_Opportunity_ClientAccount_ClientAccountId" FOREIGN KEY ("ClientAccountId") REFERENCES "ClientAccount" ("Id") ON DELETE CASCADE,
+            CONSTRAINT "FK_Opportunity_Employee_OwnerId" FOREIGN KEY ("OwnerId") REFERENCES "Employee" ("Id") ON DELETE RESTRICT
+        );
+        CREATE INDEX IF NOT EXISTS "IX_Opportunity_ClientAccountId" ON "Opportunity" ("ClientAccountId");
+        """;
+
     /// <summary>EnsureCreated, then idempotently add tables that may be missing from a pre-existing SQLite file.</summary>
     public static void EnsureCreatedAndUpgraded(DbContext context)
     {
@@ -91,6 +110,7 @@ public static class SqliteSchemaUpgrade
         context.Database.ExecuteSqlRaw(CreateTeamAndVendorSql);
         context.Database.ExecuteSqlRaw(CreateRecommendationSql);
         context.Database.ExecuteSqlRaw(CreateReferenceListItemSql);
+        context.Database.ExecuteSqlRaw(CreateOpportunitySql);
         ReferenceListSeed.EnsureSeeded(context);
     }
 

@@ -46,6 +46,7 @@ internal static class HttpAllowListTypes
         "InProgressToCompleteCommand",
         "InProgressToWaitingOnVendorCommand",
         "NotificationsPanelQuery",
+        "OpportunityByIdQuery",
         "RecentWorkOrdersQuery",
         "RecommendationsByClientQuery",
         "RecommendationsQuery",

@@ -1,0 +1,7 @@
+@page "/recommendations/opportunities/{OpportunityId:guid}"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Opportunity</PageTitle>
+
+<OpportunityPanelView Unavailable="_unavailable" NotFound="_notFound" Detail="_detail" />
