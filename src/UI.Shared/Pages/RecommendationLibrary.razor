@@ -1,0 +1,61 @@
+@page "/recommendations/library"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Recommendation Library</PageTitle>
+
+<div class="teams-page">
+    <div class="teams-container">
+        <header class="teams-header">
+            <h1>Recommendation Library</h1>
+            <p class="teams-subtitle">Standard recommendations grouped by pillar.</p>
+            @if (_canEdit)
+            {
+                <a class="btn btn-primary" data-testid="@Elements.NewLibraryItem" href="recommendations/library/new">New library item</a>
+            }
+        </header>
+
+        @if (_unavailable)
+        {
+            <div class="teams-unavailable" role="status" data-testid="@Elements.Unavailable">Recommendation Library is unavailable.</div>
+        }
+        else if (_groups == null)
+        {
+            <div class="teams-loading" role="status"><p>Loading...</p></div>
+        }
+        else if (_groups.Count == 0)
+        {
+            <div class="teams-empty-state" role="status" data-testid="@Elements.EmptyState">No library items yet.</div>
+        }
+        else
+        {
+            @foreach (var group in _groups)
+            {
+                <section class="building-card" data-testid="@($"{Elements.PillarGroup}{group.PillarKey}")">
+                    <h2>@group.PillarLabel</h2>
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Library ID</th>
+                            <th>Name</th>
+                            <th>Priority</th>
+                            <th>Active</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in group.Items)
+                        {
+                            <tr data-testid="@($"{Elements.LibraryRow}{item.Id}")">
+                                <td><a href="@($"recommendations/library/{item.Id}")">@item.LibraryId</a></td>
+                                <td>@item.Title</td>
+                                <td>@(item.DefaultPriority ?? "—")</td>
+                                <td>@(item.Active ? "Yes" : "Inactive")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </section>
+            }
+        }
+    </div>
+</div>

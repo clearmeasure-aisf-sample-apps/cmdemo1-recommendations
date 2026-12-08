@@ -45,6 +45,15 @@ was added by Jeffrey on 2026-12-08. Octopus project slug: **`cmdemo1-recommend`*
 **Decision:** Do not work around missing trusts from this repository. Ship green builds and releases
 so deploy succeeds as soon as a subscription **Owner** runs the platform seed.
 
+## Spec feature 3 library scope (usage counts)
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+
+**Context:** Spec section 8 item 3 delivers the library model, admin writes, and S13 list/detail without rollup fields.
+
+**Decision:** Defer Open, Awaiting Decision, Accepted Current and Completed Current on library rows to spec item 22 (live rollups). Feature 3 UI lists Library ID, name, pillar, default priority and active only.
+
 ## Master branch protection (std-drift)
 
 - **Date:** 2026-12-08

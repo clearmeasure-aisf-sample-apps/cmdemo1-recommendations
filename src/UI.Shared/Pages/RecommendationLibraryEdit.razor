@@ -1,0 +1,69 @@
+@page "/recommendations/library/new"
+@page "/recommendations/library/{ItemId:guid}"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Edit library item</PageTitle>
+
+<div class="teams-page">
+    <div class="teams-container">
+        <header class="teams-header">
+            <h1>@(_isNew ? "New library item" : "Edit library item")</h1>
+            <a href="recommendations/library">Back to library</a>
+        </header>
+
+        @if (!_canEdit)
+        {
+            <div class="teams-unavailable" role="status" data-testid="@Elements.ReadOnly">View only.</div>
+        }
+        else if (_model == null)
+        {
+            <div class="teams-loading" role="status"><p>Loading...</p></div>
+        }
+        else
+        {
+            <EditForm Model="_model" OnValidSubmit="SaveAsync">
+                <div class="mb-3">
+                    <label>Library ID</label>
+                    <InputText class="form-control" data-testid="@Elements.LibraryId" @bind-Value="_model.LibraryId" disabled="@(!_isNew)" />
+                </div>
+                <div class="mb-3">
+                    <label>Pillar</label>
+                    <InputSelect class="form-control" data-testid="@Elements.Pillar" @bind-Value="_model.Pillar" disabled="@(!_isNew)">
+                        @foreach (var pillar in _pillarOptions)
+                        {
+                            <option value="@pillar.Key">@pillar.Label</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="mb-3">
+                    <label>Name</label>
+                    <InputText class="form-control" data-testid="@Elements.Title" @bind-Value="_model.Title" />
+                </div>
+                <div class="mb-3">
+                    <label>Standard description</label>
+                    <InputTextArea class="form-control" data-testid="@Elements.Body" @bind-Value="_model.Body" />
+                </div>
+                <div class="mb-3">
+                    <label>Default priority</label>
+                    <InputSelect class="form-control" data-testid="@Elements.Priority" @bind-Value="_model.DefaultPriority">
+                        <option value="">(none)</option>
+                        @foreach (var priority in _priorityOptions)
+                        {
+                            <option value="@priority.Key">@priority.Label</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="form-check mb-3">
+                    <InputCheckbox class="form-check-input" data-testid="@Elements.Active" @bind-Value="_model.Active" />
+                    <label class="form-check-label">Active</label>
+                </div>
+                @if (!string.IsNullOrEmpty(_message))
+                {
+                    <p role="status" data-testid="@Elements.Message">@_message</p>
+                }
+                <button class="btn btn-primary" type="submit" data-testid="@Elements.Save">Save</button>
+            </EditForm>
+        }
+    </div>
+</div>

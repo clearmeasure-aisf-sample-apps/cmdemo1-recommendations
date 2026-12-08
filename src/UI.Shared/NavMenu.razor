@@ -39,6 +39,14 @@
                 </li>
             </FeatureGate>
         }
+        <FeatureGate Enabled="@_recommendationLibraryEnabled">
+            <li class="nav-item">
+                <NavLink data-testid="@Elements.RecommendationLibrary" class="nav-link" href="recommendations/library" title="Recommendation Library">
+                    <i class="bi bi-journal-bookmark-fill nav-icon" aria-hidden="true"></i>
+                    <span class="nav-text">Library</span>
+                </NavLink>
+            </li>
+        </FeatureGate>
     </ul>
 
     @if (CurrentUser != null)
@@ -123,7 +131,8 @@
         NavBadge,
         Reports,
         TeamsAndVendors,
-        BuildingsAndRooms
+        BuildingsAndRooms,
+        RecommendationLibrary
     }
 
     private RenderFragment QueueLink(Elements testId, string href, string icon, string label, int? count, bool danger) =>

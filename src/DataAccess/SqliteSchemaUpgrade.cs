@@ -52,11 +52,16 @@ public static class SqliteSchemaUpgrade
     private const string CreateRecommendationSql = """
         CREATE TABLE IF NOT EXISTS "Recommendation" (
             "Id" TEXT NOT NULL CONSTRAINT "PK_Recommendation" PRIMARY KEY,
+            "LibraryId" TEXT NOT NULL,
             "Pillar" TEXT NOT NULL,
             "Title" TEXT NOT NULL,
-            "Body" TEXT NULL
+            "Body" TEXT NULL,
+            "DefaultPriority" TEXT NULL,
+            "Active" INTEGER NOT NULL DEFAULT 1,
+            "RecordOwnerId" TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS "IX_Recommendation_Pillar" ON "Recommendation" ("Pillar");
+        CREATE UNIQUE INDEX IF NOT EXISTS "UX_Recommendation_LibraryId" ON "Recommendation" ("LibraryId");
         """;
 
     private const string CreateReferenceListItemSql = """
@@ -80,6 +85,7 @@ public static class SqliteSchemaUpgrade
 
         var connection = OpenSqliteConnection(context);
         EnsureEmployeeProfileColumns(connection);
+        EnsureRecommendationLibraryColumns(connection);
         context.Database.ExecuteSqlRaw(CreateSavedSearchViewSql);
         context.Database.ExecuteSqlRaw(CreateTeamAndVendorSql);
         context.Database.ExecuteSqlRaw(CreateRecommendationSql);
@@ -97,6 +103,49 @@ public static class SqliteSchemaUpgrade
         TryAddEmployeeColumn(connection, "Profile", """ALTER TABLE "Employee" ADD COLUMN "Profile" INTEGER NOT NULL DEFAULT 1""");
         TryAddEmployeeColumn(connection, "ManagerId", """ALTER TABLE "Employee" ADD COLUMN "ManagerId" TEXT NULL""");
         TryAddEmployeeColumn(connection, "Active", """ALTER TABLE "Employee" ADD COLUMN "Active" INTEGER NOT NULL DEFAULT 1""");
+    }
+
+    internal static void EnsureRecommendationLibraryColumns(System.Data.Common.DbConnection connection)
+    {
+        if (!SqliteTableExists(connection, "Recommendation"))
+        {
+            return;
+        }
+
+        TryAddRecommendationColumn(connection, "LibraryId", """ALTER TABLE "Recommendation" ADD COLUMN "LibraryId" TEXT NULL""");
+        TryAddRecommendationColumn(connection, "DefaultPriority", """ALTER TABLE "Recommendation" ADD COLUMN "DefaultPriority" TEXT NULL""");
+        TryAddRecommendationColumn(connection, "Active", """ALTER TABLE "Recommendation" ADD COLUMN "Active" INTEGER NOT NULL DEFAULT 1""");
+        TryAddRecommendationColumn(connection, "RecordOwnerId", """ALTER TABLE "Recommendation" ADD COLUMN "RecordOwnerId" TEXT NULL""");
+        BackfillRecommendationLibraryIds(connection);
+    }
+
+    private static void BackfillRecommendationLibraryIds(System.Data.Common.DbConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            UPDATE "Recommendation"
+            SET "LibraryId" = 'LEG-' || substr(hex("Id"), 1, 8)
+            WHERE "LibraryId" IS NULL OR trim("LibraryId") = '';
+            UPDATE "Recommendation"
+            SET "RecordOwnerId" = (SELECT "Id" FROM "Employee" ORDER BY "UserName" LIMIT 1)
+            WHERE "RecordOwnerId" IS NULL OR trim("RecordOwnerId") = '';
+            """;
+        command.ExecuteNonQuery();
+    }
+
+    private static void TryAddRecommendationColumn(
+        System.Data.Common.DbConnection connection,
+        string column,
+        string addColumnSql)
+    {
+        if (SqliteColumnExists(connection, "Recommendation", column))
+        {
+            return;
+        }
+
+        using var addColumn = connection.CreateCommand();
+        addColumn.CommandText = addColumnSql;
+        addColumn.ExecuteNonQuery();
     }
 
     private static void TryAddEmployeeColumn(

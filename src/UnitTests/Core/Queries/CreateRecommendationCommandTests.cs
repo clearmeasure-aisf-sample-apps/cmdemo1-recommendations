@@ -7,44 +7,18 @@ namespace ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 public class CreateRecommendationCommandTests
 {
     [Test]
-    public void FindRuleViolations_Should_ReturnEmpty_WhenNoDuplicateInSamePillar()
+    public void FindRuleViolations_Should_ReturnEmpty_WhenLibraryIdIsUnique()
     {
-        var command = new CreateRecommendationCommand("Delivery", "Ship small", null);
+        var command = new CreateRecommendationCommand("P1-001", "P1", "Ship small", null, null);
 
-        var violations = command.FindRuleViolations(
-            [("Architecture", "Ship small"), ("Delivery", "Something else")]);
-
-        violations.ShouldBeEmpty();
+        command.FindRuleViolations(["P2-001"]).ShouldBeEmpty();
     }
 
     [Test]
-    public void FindRuleViolations_Should_ReportDuplicate_WhenSamePillarAndTitleIgnoringCase()
+    public void FindRuleViolations_Should_ReportDuplicateLibraryIdIgnoringCase()
     {
-        var command = new CreateRecommendationCommand(" delivery ", "ship SMALL", null);
+        var command = new CreateRecommendationCommand(" p1-001 ", "P1", "Title", null, null);
 
-        var violations = command.FindRuleViolations([("Delivery", "Ship small")]);
-
-        violations.ShouldHaveSingleItem();
-        violations[0].ShouldContain("already exists");
-    }
-
-    [Test]
-    public void FindRuleViolations_Should_ReportNone_WhenSameTitleInDifferentPillar()
-    {
-        var command = new CreateRecommendationCommand("Delivery", "Ship small", null);
-
-        var violations = command.FindRuleViolations([("Architecture", "Ship small")]);
-
-        violations.ShouldBeEmpty();
-    }
-
-    [Test]
-    public void FindRuleViolations_Should_ReportDuplicate_WhenUpdatingOntoAnotherRow()
-    {
-        var command = new UpdateRecommendationCommand(Guid.NewGuid(), "Delivery", "Ship small", null);
-
-        var violations = command.FindRuleViolations([("delivery", "SHIP SMALL")]);
-
-        violations.ShouldHaveSingleItem();
+        command.FindRuleViolations(["P1-001"]).ShouldHaveSingleItem().ShouldContain("already in use");
     }
 }

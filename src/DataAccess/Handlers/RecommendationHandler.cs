@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -8,21 +9,14 @@ using Microsoft.EntityFrameworkCore;
 namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 
 /// <summary>
-/// Creates, reads, updates and deletes reusable recommendations grouped by pillar (#2). Shape rules run here;
-/// stored-data rules live on the commands (<c>FindRuleViolations</c>). Handlers map violations to a failed
-/// <see cref="RecommendationResult"/> — never an exception.
+/// Recommendation library reads and administrator writes (spec feature 3).
 /// </summary>
-public class RecommendationHandler(DataContext context) :
+public class RecommendationHandler(DataContext context, IUserSession userSession) :
     IRequestHandler<RecommendationsQuery, Recommendation[]>,
     IRequestHandler<CreateRecommendationCommand, RecommendationResult>,
     IRequestHandler<UpdateRecommendationCommand, RecommendationResult>,
     IRequestHandler<DeleteRecommendationCommand, RecommendationResult>
 {
-    /// <summary>
-    /// Returns recommendations ordered by pillar then title (each ignoring case). When a pillar is given,
-    /// only that pillar's rows are returned, matching ignoring case. Sorting happens in memory so SQLite and
-    /// SQL Server give the same order.
-    /// </summary>
     public async Task<Recommendation[]> Handle(RecommendationsQuery request,
         CancellationToken cancellationToken = default)
     {
@@ -30,50 +24,43 @@ public class RecommendationHandler(DataContext context) :
         return FilterAndOrder(recommendations, request.Pillar);
     }
 
-    /// <summary>
-    /// Creates the recommendation when shape validation and
-    /// <see cref="CreateRecommendationCommand.FindRuleViolations"/> pass. Otherwise returns a failed
-    /// <see cref="RecommendationResult"/> and writes nothing.
-    /// </summary>
     public async Task<RecommendationResult> Handle(CreateRecommendationCommand request,
         CancellationToken cancellationToken = default)
     {
-        var existing = await LoadPairs(excludingId: null, cancellationToken);
-        if (ValidateForCreate(request, existing) is { } failure)
+        var denied = RecommendationLibraryWriteAuthorization.TryGetDeniedResult(
+            await userSession.GetCurrentUserAsync());
+        if (denied is not null)
+        {
+            return denied;
+        }
+
+        var owner = await userSession.GetCurrentUserAsync();
+        if (owner is null)
+        {
+            return RecommendationResult.Failure("Current user is required to create a library item.");
+        }
+
+        var existingIds = await LoadLibraryIds(excludingId: null, cancellationToken);
+        if (ValidateForCreate(request, existingIds) is { } failure)
         {
             return RecommendationResult.Failure(failure);
         }
 
-        var recommendation = ApplyCreate(request);
+        var recommendation = CreateEntity(request, owner.Id);
         await context.SaveChangesAsync(cancellationToken);
-        return RecommendationResult.Success(recommendation.Id, $"Recommendation '{recommendation.Title}' created.");
+        return RecommendationResult.Success(recommendation.Id, $"Library item '{recommendation.LibraryId}' created.");
     }
 
-    /// <summary>
-    /// Updates the recommendation when it exists, shape validation passes and no other recommendation shares
-    /// its (pillar, title) ignoring case. Otherwise returns a failed <see cref="RecommendationResult"/> and
-    /// writes nothing.
-    /// </summary>
     public async Task<RecommendationResult> Handle(UpdateRecommendationCommand request,
         CancellationToken cancellationToken = default)
     {
-        var recommendation = await context.Set<Recommendation>()
-            .SingleOrDefaultAsync(r => r.Id == request.Id, cancellationToken);
-        var others = await LoadPairs(excludingId: request.Id, cancellationToken);
-        if (PrepareUpdate(recommendation, request, others) is { } failure)
+        var denied = RecommendationLibraryWriteAuthorization.TryGetDeniedResult(
+            await userSession.GetCurrentUserAsync());
+        if (denied is not null)
         {
-            return RecommendationResult.Failure(failure);
+            return denied;
         }
 
-        ApplyUpdate(recommendation!, request);
-        await context.SaveChangesAsync(cancellationToken);
-        return RecommendationResult.Success(request.Id, $"Recommendation '{request.Title.Trim()}' updated.");
-    }
-
-    /// <summary>Deletes the recommendation by id; fails with a message when it does not exist.</summary>
-    public async Task<RecommendationResult> Handle(DeleteRecommendationCommand request,
-        CancellationToken cancellationToken = default)
-    {
         var recommendation = await context.Set<Recommendation>()
             .SingleOrDefaultAsync(r => r.Id == request.Id, cancellationToken);
         if (recommendation is null)
@@ -81,97 +68,91 @@ public class RecommendationHandler(DataContext context) :
             return RecommendationResult.Failure("Recommendation not found.");
         }
 
-        context.Remove(recommendation);
+        if (ValidateForUpdate(request) is { } failure)
+        {
+            return RecommendationResult.Failure(failure);
+        }
+
+        ApplyUpdate(recommendation, request);
         await context.SaveChangesAsync(cancellationToken);
-        return RecommendationResult.Success(request.Id, "Recommendation deleted.");
+        return RecommendationResult.Success(request.Id, $"Library item '{recommendation.LibraryId}' updated.");
     }
 
-    /// <summary>Filters rows by pillar (when given) and orders by pillar then title, ignoring case.</summary>
+    public Task<RecommendationResult> Handle(DeleteRecommendationCommand request,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(RecommendationResult.Failure(
+            "Library items cannot be deleted; set the item inactive instead."));
+
     private static Recommendation[] FilterAndOrder(
         List<Recommendation> recommendations, string? pillar)
     {
         if (!string.IsNullOrWhiteSpace(pillar))
         {
-            var trimmed = pillar.Trim().ToLowerInvariant();
+            var trimmed = pillar.Trim();
             recommendations = recommendations
-                .Where(r => r.Pillar.Trim().ToLowerInvariant() == trimmed)
+                .Where(r => r.Pillar.Equals(trimmed, StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
 
         return recommendations
             .OrderBy(r => r.Pillar, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(r => r.Title, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(r => r.LibraryId, StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
 
-    /// <summary>
-    /// Runs shape validation and stored-data rules for a create. Returns the failure message when either
-    /// fails; <c>null</c> when the command may proceed.
-    /// </summary>
     private static string? ValidateForCreate(
-        CreateRecommendationCommand request, IReadOnlyList<(string Pillar, string Title)> existing)
+        CreateRecommendationCommand request, IReadOnlyList<string> existingLibraryIds)
     {
-        var shapeFailure = RecommendationShapeRule.Validate(request.Pillar, request.Title, request.Body);
-        return shapeFailure ?? ViolationsOrNull(request.FindRuleViolations(existing));
+        var shapeFailure = RecommendationShapeRule.ValidateForCreate(
+            request.LibraryId,
+            request.Pillar,
+            request.Title,
+            request.Body,
+            request.DefaultPriority);
+        return shapeFailure ?? ViolationsOrNull(request.FindRuleViolations(existingLibraryIds));
     }
 
-    /// <summary>
-    /// Returns "Recommendation not found." when the recommendation is missing; otherwise runs shape
-    /// validation and stored-data rules via <see cref="ValidateForUpdate"/>.
-    /// </summary>
-    private static string? PrepareUpdate(
-        Recommendation? recommendation, UpdateRecommendationCommand request,
-        IReadOnlyList<(string Pillar, string Title)> others)
-    {
-        if (recommendation is null)
-            return "Recommendation not found.";
-        return ValidateForUpdate(request, others);
-    }
+    private static string? ValidateForUpdate(UpdateRecommendationCommand request) =>
+        RecommendationShapeRule.ValidateForUpdate(request.Title, request.Body, request.DefaultPriority);
 
-    /// <summary>
-    /// Runs shape validation and stored-data rules for an update. Returns the failure message when either
-    /// fails; <c>null</c> when the command may proceed.
-    /// </summary>
-    private static string? ValidateForUpdate(
-        UpdateRecommendationCommand request, IReadOnlyList<(string Pillar, string Title)> others)
-    {
-        var shapeFailure = RecommendationShapeRule.Validate(request.Pillar, request.Title, request.Body);
-        return shapeFailure ?? ViolationsOrNull(request.FindRuleViolations(others));
-    }
-
-    /// <summary>Joins rule violations into one message; <c>null</c> when there are none.</summary>
     private static string? ViolationsOrNull(IReadOnlyList<string> violations) =>
         violations.Count > 0 ? string.Join(" ", violations) : null;
 
-    /// <summary>Adds a new recommendation to the context with trimmed pillar and title; returns it.</summary>
-    private Recommendation ApplyCreate(CreateRecommendationCommand request)
+    private Recommendation CreateEntity(CreateRecommendationCommand request, Guid recordOwnerId)
     {
         var recommendation = new Recommendation
         {
+            LibraryId = request.LibraryId.Trim(),
             Pillar = request.Pillar.Trim(),
             Title = request.Title.Trim(),
-            Body = request.Body
+            Body = request.Body,
+            DefaultPriority = string.IsNullOrWhiteSpace(request.DefaultPriority)
+                ? null
+                : request.DefaultPriority.Trim(),
+            Active = request.Active,
+            RecordOwnerId = recordOwnerId,
         };
         context.Add(recommendation);
         return recommendation;
     }
 
-    /// <summary>Copies the command's trimmed pillar, title and body onto the tracked recommendation.</summary>
     private static void ApplyUpdate(Recommendation recommendation, UpdateRecommendationCommand request)
     {
-        recommendation.Pillar = request.Pillar.Trim();
         recommendation.Title = request.Title.Trim();
         recommendation.Body = request.Body;
+        recommendation.DefaultPriority = string.IsNullOrWhiteSpace(request.DefaultPriority)
+            ? null
+            : request.DefaultPriority.Trim();
+        recommendation.Active = request.Active;
     }
 
-    /// <summary>Loads all (pillar, title) pairs, optionally excluding one id, for stored-data rule checks.</summary>
-    private async Task<IReadOnlyList<(string Pillar, string Title)>> LoadPairs(
+    private async Task<IReadOnlyList<string>> LoadLibraryIds(
         Guid? excludingId, CancellationToken cancellationToken)
     {
         var rows = await context.Set<Recommendation>().AsNoTracking().ToListAsync(cancellationToken);
         return rows
             .Where(r => excludingId == null || r.Id != excludingId.Value)
-            .Select(r => (r.Pillar, r.Title))
+            .Select(r => r.LibraryId)
             .ToArray();
     }
 }

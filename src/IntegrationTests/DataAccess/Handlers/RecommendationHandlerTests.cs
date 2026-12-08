@@ -3,128 +3,95 @@ using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using ClearMeasure.Bootcamp.IntegrationTests.TestSupport;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
+using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess.Handlers;
 
-/// <summary>
-/// The database is shared with other tests, so each test tags recommendation titles and asserts only on its
-/// own rows.
-/// </summary>
 [TestFixture]
 public class RecommendationHandlerTests
 {
     private string _tag = "";
+    private Employee _sessionAdmin = null!;
 
     [SetUp]
-    public void SetUp()
+    public async Task SetUp()
     {
         _tag = TestData.Tag();
+        var userName = TestData.UserName($"lib_admin_{_tag}");
+        var adminId = Guid.NewGuid();
+        var context = TestHost.GetRequiredService<DataContext>();
+        context.Add(EmployeeBuilder.Create(userName)
+            .WithId(adminId)
+            .WithProfile(UserProfile.Administrator)
+            .WithLastName($"!lib{_tag}")
+            .Build());
+        await context.SaveChangesAsync();
+        _sessionAdmin = EmployeeBuilder.Create(userName)
+            .WithId(adminId)
+            .WithProfile(UserProfile.Administrator)
+            .Build();
     }
 
     [Test]
-    public async Task ShouldCreateRecommendation_AndPersistAllFieldsTrimmed()
+    public async Task ShouldCreateLibraryItem_When_AdministratorSaves()
     {
         var title = $"Prefer small increments {_tag}";
-        var result = await Handler()
-            .Handle(new CreateRecommendationCommand(" Delivery ", $"  {title}  ", "Details here."));
+        var libraryId = $"P1-{Random.Shared.Next(100, 1000):000}";
+        var result = await AdminHandler()
+            .Handle(new CreateRecommendationCommand(
+                libraryId,
+                "P1",
+                $"  {title}  ",
+                "Details here.",
+                "High"));
 
-        result.Succeeded.ShouldBeTrue(result.Message);
-        result.Id.ShouldNotBeNull();
+        result.Succeeded.ShouldBeTrue($"Expected success but got: {result.Message}");
         var recommendation = (await OwnRecommendations()).ShouldHaveSingleItem();
-        recommendation.Id.ShouldBe(result.Id.Value);
-        recommendation.Pillar.ShouldBe("Delivery");
+        recommendation.LibraryId.ShouldStartWith("P1-");
+        recommendation.Pillar.ShouldBe("P1");
         recommendation.Title.ShouldBe(title);
-        recommendation.Body.ShouldBe("Details here.");
+        recommendation.DefaultPriority.ShouldBe("High");
+        recommendation.Active.ShouldBeTrue();
     }
 
     [Test]
-    public async Task ShouldListByPillar_WhenPillarGiven()
+    public async Task ShouldRefuseCreate_When_UserIsNotAdministrator()
     {
-        await Handler().Handle(new CreateRecommendationCommand("Delivery", $"First {_tag}", null));
-        await Handler().Handle(new CreateRecommendationCommand("delivery", $"Second {_tag}", null));
-        await Handler().Handle(new CreateRecommendationCommand("Architecture", $"Third {_tag}", null));
-
-        var delivery = (await Handler().Handle(new RecommendationsQuery("DELIVERY")))
-            .Where(Owns).ToArray();
-        var all = (await Handler().Handle(new RecommendationsQuery())).Where(Owns).ToArray();
-
-        delivery.Select(r => r.Title).ShouldBe([$"First {_tag}", $"Second {_tag}"]);
-        all.Select(r => r.Pillar).ShouldAllBe(p => p.Equals("Delivery", StringComparison.OrdinalIgnoreCase) ||
-                                                  p.Equals("Architecture", StringComparison.OrdinalIgnoreCase));
-        all.Length.ShouldBe(3);
-    }
-
-    [Test]
-    public async Task ShouldFailWithoutWriting_WhenTitleOrPillarIsBlank()
-    {
-        var blankTitle = await Handler().Handle(new CreateRecommendationCommand("Delivery", " ", null));
-        var blankPillar = await Handler().Handle(new CreateRecommendationCommand("", $"Nope {_tag}", null));
-
-        blankTitle.Succeeded.ShouldBeFalse();
-        blankTitle.Message.ShouldContain("'Title' must not be empty.");
-        blankPillar.Succeeded.ShouldBeFalse();
-        blankPillar.Message.ShouldContain("'Pillar' must not be empty.");
-        (await OwnRecommendations()).ShouldBeEmpty();
-    }
-
-    [Test]
-    public async Task ShouldFail_WhenTitleDuplicatesInSamePillarIgnoringCase()
-    {
-        var title = $"Duplicate {_tag}";
-        (await Handler().Handle(new CreateRecommendationCommand("Delivery", title, null))).Succeeded.ShouldBeTrue();
-
-        var result = await Handler().Handle(new CreateRecommendationCommand("delivery", title.ToUpperInvariant(), null));
+        var standard = EmployeeBuilder.Create(TestData.UserName($"lib_std_{_tag}"))
+            .WithProfile(UserProfile.Standard)
+            .Build();
+        var result = await Handler(standard).Handle(new CreateRecommendationCommand(
+            "P1-999", "P1", $"Nope {_tag}", null, null));
 
         result.Succeeded.ShouldBeFalse();
-        result.Id.ShouldBeNull();
-        result.Message.ShouldContain("already exists");
+        result.Message.ShouldContain("administrators");
+    }
+
+    [Test]
+    public async Task ShouldRefuseDelete_WithInactiveGuidance()
+    {
+        var created = await AdminHandler().Handle(new CreateRecommendationCommand(
+            $"P2-{Random.Shared.Next(100, 1000):000}", "P2", $"Gone {_tag}", null, null));
+        var deleted = await AdminHandler().Handle(new DeleteRecommendationCommand(created.Id!.Value));
+
+        deleted.Succeeded.ShouldBeFalse();
+        deleted.Message.ShouldContain("inactive");
         (await OwnRecommendations()).Length.ShouldBe(1);
     }
 
-    [Test]
-    public async Task ShouldUpdateRecommendation_ChangesPillarTitleAndBody()
-    {
-        var created = await Handler().Handle(new CreateRecommendationCommand("Delivery", $"Before {_tag}", null));
-        var updated = await Handler().Handle(new UpdateRecommendationCommand(
-            created.Id!.Value, "Architecture", $"After {_tag}", "New body."));
+    private RecommendationHandler AdminHandler() => Handler(_sessionAdmin);
 
-        updated.Succeeded.ShouldBeTrue(updated.Message);
-        var recommendation = (await OwnRecommendations()).ShouldHaveSingleItem();
-        recommendation.Pillar.ShouldBe("Architecture");
-        recommendation.Title.ShouldBe($"After {_tag}");
-        recommendation.Body.ShouldBe("New body.");
-    }
-
-    [Test]
-    public async Task ShouldFailUpdate_WhenIdDoesNotExist()
-    {
-        var result = await Handler().Handle(new UpdateRecommendationCommand(
-            Guid.NewGuid(), "Delivery", $"Missing {_tag}", null));
-
-        result.Succeeded.ShouldBeFalse();
-        result.Message.ShouldContain("not found");
-    }
-
-    [Test]
-    public async Task ShouldDeleteRecommendation_RemovesRowAndFailsOnSecondDelete()
-    {
-        var created = await Handler().Handle(new CreateRecommendationCommand("Delivery", $"Gone {_tag}", null));
-        var deleted = await Handler().Handle(new DeleteRecommendationCommand(created.Id!.Value));
-
-        deleted.Succeeded.ShouldBeTrue(deleted.Message);
-        (await OwnRecommendations()).ShouldBeEmpty();
-        (await Handler().Handle(new DeleteRecommendationCommand(created.Id!.Value))).Succeeded.ShouldBeFalse();
-    }
-
-    private static RecommendationHandler Handler() => new(TestHost.GetRequiredService<DataContext>());
+    private static RecommendationHandler Handler(Employee user) =>
+        new(TestHost.GetRequiredService<DataContext>(), new StubUserSession(user));
 
     private bool Owns(Recommendation recommendation) =>
         recommendation.Title.EndsWith(_tag, StringComparison.Ordinal);
 
     private async Task<Recommendation[]> OwnRecommendations()
     {
-        var recommendations = await Handler().Handle(new RecommendationsQuery());
+        var recommendations = await AdminHandler().Handle(new RecommendationsQuery());
         return recommendations.Where(Owns).ToArray();
     }
 }

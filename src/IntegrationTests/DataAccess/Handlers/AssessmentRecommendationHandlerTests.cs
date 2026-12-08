@@ -2,6 +2,7 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.DataAccess;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using ClearMeasure.Bootcamp.UnitTests.TestSupport;
@@ -27,7 +28,7 @@ public class AssessmentRecommendationHandlerTests
     {
         _dbPath = Path.Combine(Path.GetTempPath(), $"assessrec_{Guid.NewGuid():N}.db");
         _context = new DataContext(new FileDbConfig($"Data Source={_dbPath}"));
-        _context.Database.EnsureCreated();
+        SqliteSchemaUpgrade.EnsureCreatedAndUpgraded(_context);
         _handler = new AssessmentRecommendationHandler(_context, TimeProvider.System);
     }
 
@@ -249,11 +250,17 @@ public class AssessmentRecommendationHandlerTests
 
     private async Task<Recommendation> SeedLibraryItem()
     {
+        var owner = EmployeeBuilder.Create("lib_owner").WithLastName("!libowner").Build();
+        _context.Add(owner);
+        await _context.SaveChangesAsync();
+
         var library = new Recommendation
         {
-            Pillar = "Delivery",
+            LibraryId = $"P1-{Random.Shared.Next(100, 1000):000}",
+            Pillar = "P1",
             Title = "Library item",
-            Body = "Details."
+            Body = "Details.",
+            RecordOwnerId = owner.Id,
         };
         _context.Add(library);
         await _context.SaveChangesAsync();
