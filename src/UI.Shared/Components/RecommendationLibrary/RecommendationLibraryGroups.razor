@@ -1,6 +1,6 @@
 @using ClearMeasure.Bootcamp.UI.Shared.Pages
 
-<RecommendationLibraryStatusPanel Status="_status">
+<RecommendationLibraryStatusPanel Status="Status">
     @foreach (var group in Groups!)
     {
         <RecommendationLibraryPillarSection Group="group" />
@@ -10,7 +10,7 @@
 @code {
     [Parameter] public IReadOnlyList<RecommendationLibrary.PillarGroup>? Groups { get; set; }
 
-    private RecommendationLibraryStatusPanel.LibraryLoadStatus _status =>
+    private RecommendationLibraryStatusPanel.LibraryLoadStatus Status =>
         Groups is null
             ? RecommendationLibraryStatusPanel.LibraryLoadStatus.Loading
             : Groups.Count == 0

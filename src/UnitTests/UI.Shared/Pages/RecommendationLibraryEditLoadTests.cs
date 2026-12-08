@@ -51,9 +51,9 @@ public class RecommendationLibraryEditLoadTests
 
         var model = await RecommendationLibraryEditLoad.LoadExistingModelAsync(bus, itemId);
 
-        model.ShouldNotBeNull();
-        model!.Title.ShouldBe("Title");
-        model.DefaultPriority.ShouldBe("High");
+        var loaded = model.ShouldNotBeNull();
+        loaded.Title.ShouldBe("Title");
+        loaded.DefaultPriority.ShouldBe("High");
     }
 
     [Test]
