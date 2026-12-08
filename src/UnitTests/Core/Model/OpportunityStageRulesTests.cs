@@ -27,3 +27,4 @@ public class OpportunityStageRulesTests
         OpportunityStageRules.IsClosedWonStage(ReferenceListItemSemantics.None).ShouldBeFalse();
     }
 }
+

@@ -92,3 +92,4 @@ public class OpportunityHandlerTests : SqliteDataContextFixture
         return deal.Id;
     }
 }
+

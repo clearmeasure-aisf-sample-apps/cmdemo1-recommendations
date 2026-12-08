@@ -23,3 +23,4 @@ public class OpportunitiesStdCiCoverageTests
         await OpportunityUiCoverage.RunDetailPageAsync();
     }
 }
+

@@ -35,3 +35,4 @@ public static class OpportunityUiCoverage
             cut.Find($"[data-testid={OpportunityDetailPage.Elements.StageLabel}]").ShouldNotBeNull());
     }
 }
+
