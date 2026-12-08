@@ -76,7 +76,21 @@ public static class SqliteSchemaUpgrade
         }
 
         var connection = OpenSqliteConnection(context);
-        UpgradeEmployeeProfileColumns(connection);
+        if (SqliteTableExists(connection, "Employee"))
+        {
+            foreach (var (column, addColumnSql) in EmployeeProfileColumnAdds)
+            {
+                if (SqliteColumnExists(connection, "Employee", column))
+                {
+                    continue;
+                }
+
+                using var addColumn = connection.CreateCommand();
+                addColumn.CommandText = addColumnSql;
+                addColumn.ExecuteNonQuery();
+            }
+        }
+
         context.Database.ExecuteSqlRaw(CreateSavedSearchViewSql);
         context.Database.ExecuteSqlRaw(CreateTeamAndVendorSql);
         context.Database.ExecuteSqlRaw(CreateRecommendationSql);
@@ -91,34 +105,6 @@ public static class SqliteSchemaUpgrade
         }
 
         return connection;
-    }
-
-    private static void UpgradeEmployeeProfileColumns(System.Data.Common.DbConnection connection)
-    {
-        if (!SqliteTableExists(connection, "Employee"))
-        {
-            return;
-        }
-
-        foreach (var (column, addColumnSql) in EmployeeProfileColumnAdds)
-        {
-            AddColumnIfMissing(connection, column, addColumnSql);
-        }
-    }
-
-    private static void AddColumnIfMissing(
-        System.Data.Common.DbConnection connection,
-        string column,
-        string addColumnSql)
-    {
-        if (SqliteColumnExists(connection, "Employee", column))
-        {
-            return;
-        }
-
-        using var addColumn = connection.CreateCommand();
-        addColumn.CommandText = addColumnSql;
-        addColumn.ExecuteNonQuery();
     }
 
     private static bool SqliteTableExists(System.Data.Common.DbConnection connection, string table)
