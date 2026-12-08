@@ -102,15 +102,23 @@ public static class SqliteSchemaUpgrade
 
         foreach (var (column, addColumnSql) in EmployeeProfileColumnAdds)
         {
-            if (SqliteColumnExists(connection, "Employee", column))
-            {
-                continue;
-            }
-
-            using var addColumn = connection.CreateCommand();
-            addColumn.CommandText = addColumnSql;
-            addColumn.ExecuteNonQuery();
+            AddColumnIfMissing(connection, column, addColumnSql);
         }
+    }
+
+    private static void AddColumnIfMissing(
+        System.Data.Common.DbConnection connection,
+        string column,
+        string addColumnSql)
+    {
+        if (SqliteColumnExists(connection, "Employee", column))
+        {
+            return;
+        }
+
+        using var addColumn = connection.CreateCommand();
+        addColumn.CommandText = addColumnSql;
+        addColumn.ExecuteNonQuery();
     }
 
     private static bool SqliteTableExists(System.Data.Common.DbConnection connection, string table)
