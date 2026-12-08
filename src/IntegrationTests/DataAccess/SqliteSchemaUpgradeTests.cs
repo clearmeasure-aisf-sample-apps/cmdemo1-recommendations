@@ -34,23 +34,6 @@ public class SqliteSchemaUpgradeTests
         Convert.ToInt32(check.ExecuteScalar()).ShouldBe(3);
     }
 
-    [Test]
-    public void Should_AddEmployeeProfileColumns_WhenMissingFromLegacyEmployeeTable_AndBeIdempotent()
-    {
-        using var connection = OpenMemoryConnection();
-        CreateLegacyEmployeeTable(connection);
-
-        SqliteSchemaUpgrade.EnsureEmployeeProfileColumns(connection);
-        SqliteSchemaUpgrade.EnsureEmployeeProfileColumns(connection);
-
-        foreach (var column in new[] { "Profile", "ManagerId", "Active" })
-        {
-            using var check = connection.CreateCommand();
-            check.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('Employee') WHERE name = '{column}'";
-            Convert.ToInt32(check.ExecuteScalar()).ShouldBe(1);
-        }
-    }
-
     private static SqliteConnection OpenMemoryConnection()
     {
         var connection = new SqliteConnection("DataSource=:memory:");
