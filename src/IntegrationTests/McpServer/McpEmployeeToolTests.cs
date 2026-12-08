@@ -29,8 +29,8 @@ public class McpEmployeeToolTests
     [Test]
     public async Task ShouldListAllEmployees()
     {
-        var emp1 = new Employee(TestData.UserName("jdoe"), "John", "Doe", "john@test.com");
-        var emp2 = new Employee(TestData.UserName("jsmith"), "Jane", "Smith", "jane@test.com");
+        var emp1 = new Employee(TestData.UserName("jdoe"), "John", "!mcp1", "john@test.com");
+        var emp2 = new Employee(TestData.UserName("jsmith"), "Jane", "!mcp2", "jane@test.com");
         _createdEmployees.Add(emp1);
         _createdEmployees.Add(emp2);
 

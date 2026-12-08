@@ -1,5 +1,5 @@
-BEGIN TRY
-	BEGIN TRANSACTION
+IF OBJECT_ID(N'dbo.Recommendation', N'U') IS NULL
+BEGIN
 	PRINT N'Creating [dbo].[Recommendation]'
 	CREATE TABLE [dbo].[Recommendation]
 	(
@@ -10,12 +10,5 @@ BEGIN TRY
 		CONSTRAINT [PK_Recommendation] PRIMARY KEY CLUSTERED ([Id])
 	)
 	CREATE NONCLUSTERED INDEX [IX_Recommendation_Pillar] ON [dbo].[Recommendation] ([Pillar])
-	PRINT 'The database update succeeded'
-	COMMIT TRANSACTION
-END TRY
-BEGIN CATCH
-	IF @@TRANCOUNT > 0
-		ROLLBACK TRANSACTION
-	THROW
-END CATCH
+END
 GO

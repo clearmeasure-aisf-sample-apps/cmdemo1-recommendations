@@ -151,6 +151,7 @@ public static class ObjectMother
                 .WithSkip<WorkOrder>(wo => wo.ImplementationOwnerKind)
                 .WithSkip<WorkOrder>(wo => wo.ImplementationOwnerDealReference)
                 .WithSkip<Employee>(wo => wo.Roles)
+                .WithSkip<Employee>(e => e.ManagerId)
                 .WithSkip<Assessment>(a => a.Client)
                 .WithSkip<ClientAccount>(c => c.Assessments)
                 .WithOverride(new BogusOverrides());

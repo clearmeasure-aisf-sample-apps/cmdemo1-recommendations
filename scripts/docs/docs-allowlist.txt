@@ -20,6 +20,7 @@ crap4dotnet-measurement-2026-09-15.md
 cursor
 dashboard-overview.md
 database-migrations.md
+decisions.md
 domain
 due-dates.md
 employees.md

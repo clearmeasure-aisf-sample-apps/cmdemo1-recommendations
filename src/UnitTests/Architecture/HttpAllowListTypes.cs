@@ -13,6 +13,7 @@ internal static class HttpAllowListTypes
 {
     internal static readonly IReadOnlyList<string> MasterNames =
     [
+        "ActiveEmployeesForOwnerQuery",
         "AddLibraryRecommendationToAssessmentCommand",
         "ApplicationChatQuery",
         "AssessmentByIdQuery",
@@ -33,6 +34,7 @@ internal static class HttpAllowListTypes
         "DraftToAssignedCommand",
         "EmployeeByUserNameQuery",
         "EmployeeGetAllQuery",
+        "EmployeeManagerChainQuery",
         "EmployeeWorkLoadQuery",
         "EmployeeWorkLoadSummaryQuery",
         "FeatureFlagsQuery",

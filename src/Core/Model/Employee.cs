@@ -2,16 +2,20 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 
 public class Employee : EntityBase<Employee>, IComparable<Employee>
 {
+    // ReSharper disable once ConvertToPrimaryConstructor -- epic guardrail: no mass primary-constructor conversion
     public Employee()
     {
         UserName = null!;
         EmailAddress = null!;
         FirstName = null!;
         LastName = null!;
+        Profile = UserProfile.Standard;
+        Active = true;
     }
 
     // ReSharper disable once ConvertToPrimaryConstructor -- epic guardrail: no mass primary-constructor conversion
     public Employee(string userName, string firstName, string lastName, string emailAddress)
+        : this()
     {
         UserName = userName;
         FirstName = firstName;
@@ -35,6 +39,15 @@ public class Employee : EntityBase<Employee>, IComparable<Employee>
     public string EmailAddress { get; set; }
 
     public string PreferredLanguage { get; set; } = "en-US";
+
+    /// <summary>Recommendation app profile (spec section 2.1).</summary>
+    public UserProfile Profile { get; init; }
+
+    /// <summary>Manager in the role hierarchy, or null when none is assigned.</summary>
+    public Guid? ManagerId { get; set; }
+
+    /// <summary>When false, the user cannot be selected as a recommendation owner.</summary>
+    public bool Active { get; init; }
 
     public ISet<Role> Roles { get; init; } = new HashSet<Role>();
 
