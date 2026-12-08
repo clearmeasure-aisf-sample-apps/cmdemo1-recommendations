@@ -39,7 +39,7 @@ internal static class ContractClientCsmEditorMarkup
         builder.AddAttribute(
             sequence++,
             "onchange",
-            EventCallback.Factory.CreateBinder<Guid?>(
+            EventCallback.Factory.CreateBinder(
                 model.Bindings.Owner,
                 value => model.Bindings.SelectedManagerIdChanged.InvokeAsync(value),
                 model.Bindings.SelectedManagerId));

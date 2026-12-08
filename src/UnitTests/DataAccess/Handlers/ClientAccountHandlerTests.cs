@@ -57,7 +57,7 @@ public class ClientAccountHandlerTests
         var detail = await handler.Handle(new ClientAccountByIdQuery(id));
 
         detail.ShouldNotBeNull();
-        detail!.Stage.ShowsRecommendationSection.ShouldBeFalse();
+        detail.Stage.ShowsRecommendationSection.ShouldBeFalse();
     }
 
     [Test]
