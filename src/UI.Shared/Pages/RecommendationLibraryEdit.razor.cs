@@ -98,7 +98,7 @@ public partial class RecommendationLibraryEdit : AppComponentBase
         }
     }
 
-    private sealed class EditModel
+    public sealed class EditModel
     {
         public string LibraryId { get; set; } = "";
         public string Pillar { get; set; } = "";
@@ -108,5 +108,5 @@ public partial class RecommendationLibraryEdit : AppComponentBase
         public bool Active { get; set; } = true;
     }
 
-    private sealed record Option(string Key, string Label);
+    public sealed record Option(string Key, string Label);
 }

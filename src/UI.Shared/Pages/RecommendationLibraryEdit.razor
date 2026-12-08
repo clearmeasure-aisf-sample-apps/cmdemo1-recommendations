@@ -1,6 +1,7 @@
 @page "/recommendations/library/new"
 @page "/recommendations/library/{ItemId:guid}"
 @attribute [Authorize]
+@using ClearMeasure.Bootcamp.UI.Shared.Components.RecommendationLibrary
 @using Microsoft.AspNetCore.Authorization
 
 <PageTitle>Edit library item</PageTitle>
@@ -22,48 +23,14 @@
         }
         else
         {
-            <EditForm Model="_model" OnValidSubmit="SaveAsync">
-                <div class="mb-3">
-                    <label>Library ID</label>
-                    <InputText class="form-control" data-testid="@Elements.LibraryId" @bind-Value="_model.LibraryId" disabled="@(!IsNew)" />
-                </div>
-                <div class="mb-3">
-                    <label>Pillar</label>
-                    <InputSelect class="form-control" data-testid="@Elements.Pillar" @bind-Value="_model.Pillar" disabled="@(!IsNew)">
-                        @foreach (var pillar in _pillarOptions)
-                        {
-                            <option value="@pillar.Key">@pillar.Label</option>
-                        }
-                    </InputSelect>
-                </div>
-                <div class="mb-3">
-                    <label>Name</label>
-                    <InputText class="form-control" data-testid="@Elements.Title" @bind-Value="_model.Title" />
-                </div>
-                <div class="mb-3">
-                    <label>Standard description</label>
-                    <InputTextArea class="form-control" data-testid="@Elements.Body" @bind-Value="_model.Body" />
-                </div>
-                <div class="mb-3">
-                    <label>Default priority</label>
-                    <InputSelect class="form-control" data-testid="@Elements.Priority" @bind-Value="_model.DefaultPriority">
-                        <option value="">(none)</option>
-                        @foreach (var priority in _priorityOptions)
-                        {
-                            <option value="@priority.Key">@priority.Label</option>
-                        }
-                    </InputSelect>
-                </div>
-                <div class="form-check mb-3">
-                    <InputCheckbox class="form-check-input" data-testid="@Elements.Active" @bind-Value="_model.Active" />
-                    <label class="form-check-label">Active</label>
-                </div>
-                @if (!string.IsNullOrEmpty(_message))
-                {
-                    <p role="status" data-testid="@Elements.Message">@_message</p>
-                }
-                <button class="btn btn-primary" type="submit" data-testid="@Elements.Save">Save</button>
-            </EditForm>
+            <RecommendationLibraryEditForm
+                CanEdit="_canEdit"
+                IsNew="IsNew"
+                Model="_model"
+                PillarOptions="_pillarOptions"
+                PriorityOptions="_priorityOptions"
+                Message="_message"
+                OnSave="SaveAsync" />
         }
     </div>
 </div>

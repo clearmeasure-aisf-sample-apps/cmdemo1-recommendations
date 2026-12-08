@@ -39,7 +39,7 @@ public class RecommendationHandlerTests
     {
         var title = $"Prefer small increments {_tag}";
         var libraryId = $"P1-{Random.Shared.Next(100, 1000):000}";
-        var result = await AdminHandler()
+        var result = await AdminCreateHandler()
             .Handle(new CreateRecommendationCommand(
                 libraryId,
                 "P1",
@@ -60,8 +60,8 @@ public class RecommendationHandlerTests
         var standard = EmployeeBuilder.Create(TestData.UserName($"lib_std_{_tag}"))
             .WithProfile(UserProfile.Standard)
             .Build();
-        var result = await Handler(standard).Handle(new CreateRecommendationCommand(
-            "P1-999", "P1", new RecommendationLibraryItemContent($"Nope {_tag}", null, null)));
+        var result = await CreateHandler(standard).Handle(new CreateRecommendationCommand(
+            "P1-999", "P1", new RecommendationLibraryItemContent($"Nope {_tag}")));
 
         result.Succeeded.ShouldBeFalse();
         result.Message.ShouldContain("administrators");
@@ -71,13 +71,13 @@ public class RecommendationHandlerTests
     public async Task ShouldUpdateLibraryItem_When_AdministratorSaves()
     {
         var libraryId = $"P1-{Random.Shared.Next(100, 1000):000}";
-        var created = await AdminHandler().Handle(new CreateRecommendationCommand(
+        var created = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
             libraryId,
             "P1",
             new RecommendationLibraryItemContent($"Original {_tag}", "Body", "High")));
         created.Succeeded.ShouldBeTrue();
 
-        var updated = await AdminHandler().Handle(new UpdateRecommendationCommand(
+        var updated = await AdminUpdateHandler().Handle(new UpdateRecommendationCommand(
             created.Id!.Value,
             new RecommendationLibraryItemContent($"Revised {_tag}", "Revised body", "Low", false)));
 
@@ -91,28 +91,38 @@ public class RecommendationHandlerTests
     [Test]
     public async Task ShouldRefuseDelete_WithInactiveGuidance()
     {
-        var created = await AdminHandler().Handle(new CreateRecommendationCommand(
+        var created = await AdminCreateHandler().Handle(new CreateRecommendationCommand(
             $"P2-{Random.Shared.Next(100, 1000):000}",
             "P2",
-            new RecommendationLibraryItemContent($"Gone {_tag}", null, null)));
-        var deleted = await AdminHandler().Handle(new DeleteRecommendationCommand(created.Id!.Value));
+            new RecommendationLibraryItemContent($"Gone {_tag}")));
+        var deleted = await AdminQueryHandler().Handle(new DeleteRecommendationCommand(created.Id!.Value));
 
         deleted.Succeeded.ShouldBeFalse();
         deleted.Message.ShouldContain("inactive");
         (await OwnRecommendations()).Length.ShouldBe(1);
     }
 
-    private RecommendationHandler AdminHandler() => Handler(_sessionAdmin);
+    private CreateRecommendationHandler AdminCreateHandler() => CreateHandler(_sessionAdmin);
 
-    private static RecommendationHandler Handler(Employee user) =>
+    private UpdateRecommendationHandler AdminUpdateHandler() => UpdateHandler(_sessionAdmin);
+
+    private RecommendationHandler AdminQueryHandler() => QueryHandler();
+
+    private static CreateRecommendationHandler CreateHandler(Employee user) =>
         new(TestHost.GetRequiredService<DataContext>(), new StubUserSession(user));
+
+    private static UpdateRecommendationHandler UpdateHandler(Employee user) =>
+        new(TestHost.GetRequiredService<DataContext>(), new StubUserSession(user));
+
+    private static RecommendationHandler QueryHandler() =>
+        new(TestHost.GetRequiredService<DataContext>());
 
     private bool Owns(Recommendation recommendation) =>
         recommendation.Title.EndsWith(_tag, StringComparison.Ordinal);
 
     private async Task<Recommendation[]> OwnRecommendations()
     {
-        var recommendations = await AdminHandler().Handle(new RecommendationsQuery());
+        var recommendations = await AdminQueryHandler().Handle(new RecommendationsQuery());
         return recommendations.Where(Owns).ToArray();
     }
 }

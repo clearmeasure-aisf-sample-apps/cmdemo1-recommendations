@@ -6,7 +6,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 
 public class CreateRecommendationCommandTests
 {
-    private static RecommendationLibraryItemContent Content(string title = "Title") => new(title, null, null);
+    private static RecommendationLibraryItemContent Content(string title = "Title") => new(title);
 
     [Test]
     public void FindRuleViolations_Should_ReturnEmpty_WhenLibraryIdIsUnique()

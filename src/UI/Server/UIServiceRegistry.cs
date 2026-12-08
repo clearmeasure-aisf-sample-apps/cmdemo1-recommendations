@@ -40,6 +40,8 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddHostedService<AutoReformatAgentService>();
         // Recommendation Library (#2) + Assessments (#3) + Assessment Recommendations (#4): explicit DI so concrete handlers are production-referenced
         this.AddScoped<RecommendationHandler>();
+        this.AddScoped<CreateRecommendationHandler>();
+        this.AddScoped<UpdateRecommendationHandler>();
         this.AddScoped<AssessmentQueryHandler>();
         this.AddScoped<AssessmentRecommendationHandler>();
         this.AddScoped<ReferenceListHandler>();

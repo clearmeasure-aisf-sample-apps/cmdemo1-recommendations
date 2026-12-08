@@ -51,5 +51,5 @@ public partial class RecommendationLibrary : AppComponentBase
             .ToList();
     }
 
-    private sealed record PillarGroup(string PillarKey, string PillarLabel, Recommendation[] Items);
+    public sealed record PillarGroup(string PillarKey, string PillarLabel, Recommendation[] Items);
 }
