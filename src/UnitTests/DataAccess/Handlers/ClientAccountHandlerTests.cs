@@ -78,6 +78,18 @@ public class ClientAccountHandlerTests
     }
 
     [Test]
+    public async Task Should_RefuseUnknownManager_When_ClientSuccessManagerMissing()
+    {
+        var handler = new ClientAccountHandler(_context);
+        var id = await SeedClientAsync("Unknown CSM Co", ClientAccountContractStage.ContractClientItemKey);
+
+        var result = await handler.Handle(new UpdateClientSuccessManagerCommand(id, Guid.NewGuid()));
+
+        result.Success.ShouldBeFalse();
+        result.Message.ShouldContain("not found");
+    }
+
+    [Test]
     public async Task Should_RefuseInactiveManager_When_ClientSuccessManagerIsInactive()
     {
         var handler = new ClientAccountHandler(_context);

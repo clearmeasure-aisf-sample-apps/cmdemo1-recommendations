@@ -24,4 +24,22 @@ public class ContractClientsViewTests
 
         cut.Find($"[data-testid={ContractClients.Elements.ClientRow}]").TextContent.ShouldContain("Beta Corp");
     }
+
+    [Test]
+    public void Should_RenderUnavailable_When_FeatureOff()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<ContractClientsView>(parameters => parameters.Add(p => p.Unavailable, true));
+        cut.Markup.ShouldContain("unavailable");
+    }
+
+    [Test]
+    public void Should_RenderLoading_When_ItemsMissing()
+    {
+        using var ctx = new BunitContext();
+        var cut = ctx.Render<ContractClientsView>(parameters => parameters
+            .Add(p => p.Unavailable, false)
+            .Add(p => p.Items, null));
+        cut.Markup.ShouldContain("Loading");
+    }
 }
