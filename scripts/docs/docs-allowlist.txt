@@ -36,6 +36,7 @@ prompt-locations.md
 qodana-gating-scope.md
 qodana-remediation-work-plan.md
 ready-to-move.md
+recommendations-feature-spec.md
 refactoring-oversized-code.md
 release-cadence.md
 request-flow.md
