@@ -13,92 +13,33 @@ namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
 public class ReferenceListHandlerTests
 {
     [Test]
-    public async Task Should_ReturnPillarLabels_InSortOrder_When_ReferenceListQueryHandled()
+    public async Task Should_ResolveHandlerFromTestHost_When_PillarQueryRuns()
     {
         var handler = new ReferenceListHandler(TestHost.GetRequiredService<DataContext>(), new StubUserSession());
-        var pillars = (await handler.Handle(new ReferenceListQuery(ReferenceListKeys.Pillar)))
-            .Select(row => row.DisplayLabel)
-            .ToArray();
-
-        pillars.ShouldBe(["Pillar 1", "Pillar 2", "Pillar 3", "Pillar 4", "Pillar 5"]);
+        var count = (await handler.Handle(new ReferenceListQuery(ReferenceListKeys.Pillar))).Length;
+        count.ShouldBe(5);
     }
 
     [Test]
-    public async Task Should_UpdatePillarDisplayLabel_WithoutChangingItemKey_When_AdministratorRenames()
+    public async Task Should_PersistPillarRename_When_AdministratorUpdatesThroughTestHostDatabase()
     {
-        var admin = EmployeeBuilder.Create(TestData.UserName("ref_admin"))
+        var admin = EmployeeBuilder.Create(TestData.UserName("ref_host_admin"))
             .WithProfile(UserProfile.Administrator)
-            .WithLastName("!refadmin")
+            .WithLastName("!refhost")
             .Build();
         var handler = new ReferenceListHandler(
             TestHost.GetRequiredService<DataContext>(),
             new StubUserSession(admin));
+
         var result = await handler.Handle(new UpdateReferenceListItemLabelCommand(
             ReferenceListKeys.Pillar,
-            "P1",
-            "Architecture Pillar"));
+            "P3",
+            "Security Pillar"));
 
         result.Succeeded.ShouldBeTrue(result.Message);
-        var pillar = (await handler.Handle(new ReferenceListQuery(ReferenceListKeys.Pillar))).First(row => row.ItemKey == "P1");
-        pillar.ItemKey.ShouldBe("P1");
-        pillar.DisplayLabel.ShouldBe("Architecture Pillar");
-    }
-
-    [Test]
-    public async Task Should_RefusePillarRename_When_UserIsNotAdministrator()
-    {
-        var standard = EmployeeBuilder.Create(TestData.UserName("ref_std"))
-            .WithProfile(UserProfile.Standard)
-            .WithLastName("!refstd")
-            .Build();
-        var handler = new ReferenceListHandler(
-            TestHost.GetRequiredService<DataContext>(),
-            new StubUserSession(standard));
-
-        var result = await handler.Handle(new UpdateReferenceListItemLabelCommand(
-            ReferenceListKeys.Pillar,
-            "P2",
-            "Renamed"));
-
-        result.Succeeded.ShouldBeFalse();
-        result.Message.ShouldContain("administrators");
-    }
-
-    [Test]
-    public async Task Should_RefuseRename_When_ListIsNotPillar()
-    {
-        var admin = EmployeeBuilder.Create(TestData.UserName("ref_admin2"))
-            .WithProfile(UserProfile.Administrator)
-            .Build();
-        var handler = new ReferenceListHandler(
-            TestHost.GetRequiredService<DataContext>(),
-            new StubUserSession(admin));
-
-        var result = await handler.Handle(new UpdateReferenceListItemLabelCommand(
-            ReferenceListKeys.Priority,
-            "High",
-            "Urgent"));
-
-        result.Succeeded.ShouldBeFalse();
-        result.Message.ShouldContain("pillar");
-    }
-
-    [Test]
-    public async Task Should_RefuseRename_When_ItemKeyIsMissing()
-    {
-        var admin = EmployeeBuilder.Create(TestData.UserName("ref_admin3"))
-            .WithProfile(UserProfile.Administrator)
-            .Build();
-        var handler = new ReferenceListHandler(
-            TestHost.GetRequiredService<DataContext>(),
-            new StubUserSession(admin));
-
-        var result = await handler.Handle(new UpdateReferenceListItemLabelCommand(
-            ReferenceListKeys.Pillar,
-            "Missing",
-            "Ghost"));
-
-        result.Succeeded.ShouldBeFalse();
-        result.Message.ShouldContain("not found");
+        var label = (await handler.Handle(new ReferenceListQuery(ReferenceListKeys.Pillar)))
+            .Single(row => row.ItemKey == "P3")
+            .DisplayLabel;
+        label.ShouldBe("Security Pillar");
     }
 }

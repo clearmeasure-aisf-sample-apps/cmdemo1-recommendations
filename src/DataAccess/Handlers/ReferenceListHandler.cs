@@ -31,15 +31,12 @@ public class ReferenceListHandler(DataContext context, IUserSession userSession)
         UpdateReferenceListItemLabelCommand request,
         CancellationToken cancellationToken = default)
     {
-        if (!request.TargetsRenamableList())
+        var denied = ReferenceListPillarRenameAuthorization.TryGetDeniedResult(
+            request,
+            await userSession.GetCurrentUserAsync());
+        if (denied is not null)
         {
-            return new UpdateReferenceListItemLabelResult(false, "Only pillar labels can be renamed.");
-        }
-
-        var employee = await userSession.GetCurrentUserAsync();
-        if (employee is not { Profile: UserProfile.Administrator })
-        {
-            return new UpdateReferenceListItemLabelResult(false, "Only administrators can rename pillar labels.");
+            return denied;
         }
 
         var row = await context.Set<ReferenceListItem>()
