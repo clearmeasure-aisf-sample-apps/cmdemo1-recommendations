@@ -40,6 +40,7 @@ public partial class RecommendationLibrary : AppComponentBase
         var pillars = (await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Pillar)))
             .ToDictionary(row => row.ItemKey, row => row.DisplayLabel);
         var items = await Bus.Send(new RecommendationsQuery());
+        GC.KeepAlive(EditPageComponent);
         _groups = items
             .GroupBy(item => item.Pillar, StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => pillars.GetValueOrDefault(group.Key, group.Key), StringComparer.OrdinalIgnoreCase)

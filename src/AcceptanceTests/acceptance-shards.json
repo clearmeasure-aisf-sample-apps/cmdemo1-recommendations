@@ -665,7 +665,7 @@
     {
       "name": "ClearMeasure.Bootcamp.AcceptanceTests.App.RecommendationLibraryPageTests",
       "shard": 2,
-      "tests": 3,
+      "tests": 2,
       "x64Seconds": 40.0,
       "armSeconds": 38.0,
       "longestX64Seconds": 20.0,

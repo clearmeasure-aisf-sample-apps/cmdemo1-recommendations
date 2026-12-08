@@ -21,7 +21,9 @@ public class UpdateRecommendationCommandTests
     [Test]
     public void Command_Should_BeRequestForRecommendationResult()
     {
-        var command = new UpdateRecommendationCommand(Guid.NewGuid(), new RecommendationLibraryItemContent("T", null, null));
+        var command = new UpdateRecommendationCommand(
+            Guid.NewGuid(),
+            new RecommendationLibraryItemContent(Title: "T"));
         command.ShouldBeAssignableTo<IRequest<RecommendationResult>>();
     }
 }
