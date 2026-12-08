@@ -18,12 +18,12 @@ public partial class RecommendationLibrary : AppComponentBase
         LibraryRow,
     }
 
-    [Inject] public IUserSession UserSession { get; set; } = null!;
-    [Inject] public IFeatureFlags FeatureFlags { get; set; } = null!;
+    [Inject] private IUserSession UserSession { get; set; } = null!;
+    [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
 
-    protected List<PillarGroup>? _groups;
-    protected bool _unavailable;
-    protected bool _canEdit;
+    private List<PillarGroup>? _groups;
+    private bool _unavailable;
+    private bool _canEdit;
 
     protected override async Task OnInitializedAsync()
     {
@@ -48,5 +48,5 @@ public partial class RecommendationLibrary : AppComponentBase
             .ToList();
     }
 
-    protected sealed record PillarGroup(string PillarKey, string PillarLabel, Recommendation[] Items);
+    private sealed record PillarGroup(string PillarKey, string PillarLabel, Recommendation[] Items);
 }

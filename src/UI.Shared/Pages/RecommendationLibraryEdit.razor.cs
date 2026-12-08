@@ -23,16 +23,16 @@ public partial class RecommendationLibraryEdit : AppComponentBase
     }
 
     [Parameter] public Guid? ItemId { get; set; }
-    [Inject] public IUserSession UserSession { get; set; } = null!;
-    [Inject] public NavigationManager Navigation { get; set; } = null!;
-    [Inject] public IFeatureFlags FeatureFlags { get; set; } = null!;
+    [Inject] private IUserSession UserSession { get; set; } = null!;
+    [Inject] private NavigationManager Navigation { get; set; } = null!;
+    [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
 
-    protected EditModel? _model;
-    protected bool _canEdit;
-    protected bool _isNew => !ItemId.HasValue;
-    protected string? _message;
-    protected List<Option> _pillarOptions = [];
-    protected List<Option> _priorityOptions = [];
+    private EditModel? _model;
+    private bool _canEdit;
+    private bool IsNew => !ItemId.HasValue;
+    private string? _message;
+    private List<Option> _pillarOptions = [];
+    private List<Option> _priorityOptions = [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -49,7 +49,7 @@ public partial class RecommendationLibraryEdit : AppComponentBase
         _priorityOptions = (await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Priority)))
             .Select(row => new Option(row.ItemKey, row.DisplayLabel)).ToList();
 
-        if (_isNew)
+        if (IsNew)
         {
             _model = new EditModel { Pillar = _pillarOptions.FirstOrDefault()?.Key ?? "P1", Active = true };
             return;
@@ -76,7 +76,7 @@ public partial class RecommendationLibraryEdit : AppComponentBase
             return;
         }
 
-        RecommendationResult result = _isNew
+        RecommendationResult result = IsNew
             ? await Bus.Send(new CreateRecommendationCommand(
                 _model.LibraryId,
                 _model.Pillar,
@@ -92,13 +92,13 @@ public partial class RecommendationLibraryEdit : AppComponentBase
                 _model.Active));
 
         _message = result.Message;
-        if (result.Succeeded && _isNew && result.Id.HasValue)
+        if (result.Succeeded && IsNew && result.Id.HasValue)
         {
             Navigation.NavigateTo($"recommendations/library/{result.Id}");
         }
     }
 
-    protected sealed class EditModel
+    private sealed class EditModel
     {
         public string LibraryId { get; set; } = "";
         public string Pillar { get; set; } = "";
@@ -108,5 +108,5 @@ public partial class RecommendationLibraryEdit : AppComponentBase
         public bool Active { get; set; } = true;
     }
 
-    protected sealed record Option(string Key, string Label);
+    private sealed record Option(string Key, string Label);
 }

@@ -8,7 +8,7 @@
 <div class="teams-page">
     <div class="teams-container">
         <header class="teams-header">
-            <h1>@(_isNew ? "New library item" : "Edit library item")</h1>
+            <h1>@(IsNew ? "New library item" : "Edit library item")</h1>
             <a href="recommendations/library">Back to library</a>
         </header>
 
@@ -25,11 +25,11 @@
             <EditForm Model="_model" OnValidSubmit="SaveAsync">
                 <div class="mb-3">
                     <label>Library ID</label>
-                    <InputText class="form-control" data-testid="@Elements.LibraryId" @bind-Value="_model.LibraryId" disabled="@(!_isNew)" />
+                    <InputText class="form-control" data-testid="@Elements.LibraryId" @bind-Value="_model.LibraryId" disabled="@(!IsNew)" />
                 </div>
                 <div class="mb-3">
                     <label>Pillar</label>
-                    <InputSelect class="form-control" data-testid="@Elements.Pillar" @bind-Value="_model.Pillar" disabled="@(!_isNew)">
+                    <InputSelect class="form-control" data-testid="@Elements.Pillar" @bind-Value="_model.Pillar" disabled="@(!IsNew)">
                         @foreach (var pillar in _pillarOptions)
                         {
                             <option value="@pillar.Key">@pillar.Label</option>
