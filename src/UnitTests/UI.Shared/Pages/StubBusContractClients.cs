@@ -42,9 +42,7 @@ public sealed class StubBusContractClients : StubBus
     ];
 
     private static Task<TResponse> FromDetail<TResponse>(ClientAccountDetail? detail) =>
-        detail is null
-            ? Task.FromResult<TResponse>(default!)
-            : Task.FromResult<TResponse>((TResponse)(object)detail);
+        Task.FromResult<TResponse>((TResponse)(object)detail!);
 
     private ClientAccountDetail? ResolveDetail(Guid id) =>
         ListItems.FirstOrDefault(item => item.Id == id) is { } row

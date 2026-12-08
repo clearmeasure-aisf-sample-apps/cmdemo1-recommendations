@@ -34,7 +34,7 @@ public partial class ContractClientDetail : AppComponentBase
     private ClientAccountDetailBody? _body;
     private Employee[]? _managerOptions;
     private Guid? _selectedManagerId;
-    private string? SaveMessage { get; set; }
+    private string? _saveMessage;
 
     protected override async Task OnInitializedAsync()
     {
@@ -49,6 +49,8 @@ public partial class ContractClientDetail : AppComponentBase
             : null;
     }
 
+    private string? GetSaveMessage() => _saveMessage;
+
     private async Task SaveCsmAsync()
     {
         if (_body is null)
@@ -60,14 +62,14 @@ public partial class ContractClientDetail : AppComponentBase
             Bus,
             _body.Detail.Id,
             _selectedManagerId);
-        SaveMessage = result.Message;
+        _saveMessage = result.Message;
         if (result.Success)
         {
             _body = _body with
             {
                 Detail = _body.Detail with
                 {
-                    Csm = new ClientAccountCsmInfo(_selectedManagerId, _body.Detail.Csm.ClientSuccessManagerDisplayName),
+                    Csm = _body.Detail.Csm with { ClientSuccessManagerId = _selectedManagerId },
                 },
             };
         }

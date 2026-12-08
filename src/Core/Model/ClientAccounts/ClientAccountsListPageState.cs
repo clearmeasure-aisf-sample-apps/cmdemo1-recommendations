@@ -1,4 +1,4 @@
 namespace ClearMeasure.Bootcamp.Core.Model.ClientAccounts;
 
-/// <summary>State for <see cref="ClearMeasure.Bootcamp.UI.Shared.Pages.ContractClients"/>.</summary>
+/// <summary>State for the contract clients list page (S2).</summary>
 public sealed record ClientAccountsListPageState(bool Unavailable, ContractClientAccountListItem[]? Items);

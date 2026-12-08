@@ -8,5 +8,6 @@ public static class ClientAccountContractStage
 
     /// <summary>Returns whether the stage item key is flagged as a contract client in reference data.</summary>
     public static bool IsContractClient(string itemKey, ReferenceListItemSemantics semantics) =>
-        (semantics & ReferenceListItemSemantics.ContractClientAccountStage) != 0;
+        !string.IsNullOrEmpty(itemKey)
+        && (semantics & ReferenceListItemSemantics.ContractClientAccountStage) != 0;
 }

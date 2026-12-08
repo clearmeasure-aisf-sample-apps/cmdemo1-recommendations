@@ -2,12 +2,10 @@ using Bunit;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.ClientAccounts;
-using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Shouldly;
@@ -115,7 +113,7 @@ public class ClientAccountsStdCiCoverageTests
             .Add(x => x.Unavailable, unavailable)
             .Add(x => x.NotFound, notFound)
             .Add(x => x.Body, body)
-            .Add(x => x.ManagerOptions, body is null ? null : new[] { EmployeeBuilder.Create("csm-mgr").Build() })
+            .Add(x => x.ManagerOptions, body is null ? null : [EmployeeBuilder.Create("csm-mgr").Build()])
             .Add(x => x.SelectedManagerId, body?.Detail.Csm.ClientSuccessManagerId));
     }
 }
