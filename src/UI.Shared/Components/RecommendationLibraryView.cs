@@ -127,15 +127,9 @@ internal static class RecommendationLibraryListMarkup
 
     private static void OpenPageShell(RenderTreeBuilder builder)
     {
-        builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", "teams-page");
-        builder.OpenElement(2, "div");
-        builder.AddAttribute(3, "class", "teams-container");
+        var sequence = 0;
+        TeamsPageShellMarkup.Open(builder, ref sequence);
     }
 
-    private static void ClosePageShell(RenderTreeBuilder builder)
-    {
-        builder.CloseElement();
-        builder.CloseElement();
-    }
+    private static void ClosePageShell(RenderTreeBuilder builder) => TeamsPageShellMarkup.Close(builder);
 }

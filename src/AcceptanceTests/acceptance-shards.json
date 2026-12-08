@@ -672,6 +672,15 @@
       "longestArmSeconds": 19.0
     },
     {
+      "name": "ClearMeasure.Bootcamp.AcceptanceTests.App.ContractClientsPageTests",
+      "shard": 2,
+      "tests": 2,
+      "x64Seconds": 40.0,
+      "armSeconds": 38.0,
+      "longestX64Seconds": 20.0,
+      "longestArmSeconds": 19.0
+    },
+    {
       "name": "ClearMeasure.Bootcamp.AcceptanceTests.Buildings.BuildingsCountLinkTests",
       "shard": 2,
       "tests": 3,

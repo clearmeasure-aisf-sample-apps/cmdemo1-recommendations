@@ -225,6 +225,14 @@
       ]
     },
     {
+      "class": "ClearMeasure.Bootcamp.AcceptanceTests.App.ContractClientsPageTests",
+      "pages": [
+        "src/UI.Shared/Pages/ContractClients.razor",
+        "src/UI.Shared/Pages/ContractClientDetail.razor",
+        "src/UI.Shared/NavMenu.razor"
+      ]
+    },
+    {
       "class": "ClearMeasure.Bootcamp.AcceptanceTests.McpServer.McpCreateWorkOrderInstructionsAcceptanceTests",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderManage.razor",
@@ -583,6 +591,18 @@
       "path": "src/UI.Shared/Components/RecommendationLibraryView.cs",
       "pages": [
         "src/UI.Shared/Pages/RecommendationLibrary.razor"
+      ]
+    },
+    {
+      "path": "src/UI.Shared/Components/ContractClientsView.cs",
+      "pages": [
+        "src/UI.Shared/Pages/ContractClients.razor"
+      ]
+    },
+    {
+      "path": "src/UI.Shared/Components/ContractClientDetailView.cs",
+      "pages": [
+        "src/UI.Shared/Pages/ContractClientDetail.razor"
       ]
     },
     {

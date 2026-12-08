@@ -1,0 +1,7 @@
+@page "/recommendations/clients"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Clients</PageTitle>
+
+<ContractClientsView Unavailable="_unavailable" Items="_items" />

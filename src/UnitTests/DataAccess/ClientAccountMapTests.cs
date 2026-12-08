@@ -25,5 +25,7 @@ public class ClientAccountMapTests
         entityType.FindProperty(nameof(ClientAccount.Name))!.GetMaxLength().ShouldBe(ClientAccount.NameMaxLength);
         entityType.FindProperty(nameof(ClientAccount.EmailAddress))!.GetMaxLength()
             .ShouldBe(ClientAccount.EmailAddressMaxLength);
+        entityType.FindProperty(nameof(ClientAccount.AccountStageItemKey))!.GetMaxLength()
+            .ShouldBe(ReferenceListItem.KeyMaxLength);
     }
 }

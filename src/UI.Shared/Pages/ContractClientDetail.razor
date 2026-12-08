@@ -1,0 +1,14 @@
+@page "/recommendations/clients/{ClientAccountId:guid}"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Client</PageTitle>
+
+<ContractClientDetailView
+    Unavailable="_unavailable"
+    NotFound="_notFound"
+    Body="_body"
+    ManagerOptions="_managerOptions"
+    @bind-SelectedManagerId="_selectedManagerId"
+    SaveMessage="@GetSaveMessage()"
+    SaveClientSuccessManager="SaveCsmAsync" />

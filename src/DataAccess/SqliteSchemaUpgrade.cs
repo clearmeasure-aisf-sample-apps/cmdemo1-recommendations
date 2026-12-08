@@ -86,6 +86,7 @@ public static class SqliteSchemaUpgrade
         var connection = OpenSqliteConnection(context);
         EnsureEmployeeProfileColumns(connection);
         EnsureRecommendationLibraryColumns(connection);
+        EnsureClientAccountColumns(connection);
         context.Database.ExecuteSqlRaw(CreateSavedSearchViewSql);
         context.Database.ExecuteSqlRaw(CreateTeamAndVendorSql);
         context.Database.ExecuteSqlRaw(CreateRecommendationSql);
@@ -103,6 +104,38 @@ public static class SqliteSchemaUpgrade
         TryAddEmployeeColumn(connection, "Profile", """ALTER TABLE "Employee" ADD COLUMN "Profile" INTEGER NOT NULL DEFAULT 1""");
         TryAddEmployeeColumn(connection, "ManagerId", """ALTER TABLE "Employee" ADD COLUMN "ManagerId" TEXT NULL""");
         TryAddEmployeeColumn(connection, "Active", """ALTER TABLE "Employee" ADD COLUMN "Active" INTEGER NOT NULL DEFAULT 1""");
+    }
+
+    private static void EnsureClientAccountColumns(System.Data.Common.DbConnection connection)
+    {
+        if (!SqliteTableExists(connection, "ClientAccount"))
+        {
+            return;
+        }
+
+        TryAddClientAccountColumn(
+            connection,
+            "AccountStageItemKey",
+            """ALTER TABLE "ClientAccount" ADD COLUMN "AccountStageItemKey" TEXT NOT NULL DEFAULT 'A40'""");
+        TryAddClientAccountColumn(
+            connection,
+            "ClientSuccessManagerId",
+            """ALTER TABLE "ClientAccount" ADD COLUMN "ClientSuccessManagerId" TEXT NULL""");
+    }
+
+    private static void TryAddClientAccountColumn(
+        System.Data.Common.DbConnection connection,
+        string column,
+        string addColumnSql)
+    {
+        if (SqliteColumnExists(connection, "ClientAccount", column))
+        {
+            return;
+        }
+
+        using var addColumn = connection.CreateCommand();
+        addColumn.CommandText = addColumnSql;
+        addColumn.ExecuteNonQuery();
     }
 
     private static void EnsureRecommendationLibraryColumns(System.Data.Common.DbConnection connection)

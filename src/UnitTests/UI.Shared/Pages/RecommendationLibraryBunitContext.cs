@@ -15,13 +15,15 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 /// <summary>Shared bUnit DI for recommendation library page tests.</summary>
 public static class RecommendationLibraryBunitContext
 {
-    public static BunitContext Create(StubBusRecommendationLibrary bus, Employee user)
+    public static BunitContext Create(StubBusRecommendationLibrary bus, Employee user) =>
+        Create(bus, user, new StubFeatureFlags().With(FeatureFlagNames.RecommendationLibrary, true));
+
+    public static BunitContext Create(StubBus bus, Employee user, StubFeatureFlags featureFlags)
     {
         var ctx = new BunitContext();
         ctx.Services.AddSingleton<IBus>(bus);
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags()
-            .With(FeatureFlagNames.RecommendationLibrary, true));
+        ctx.Services.AddSingleton<IFeatureFlags>(featureFlags);
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(user));
         ctx.Services.AddSingleton(TimeProvider.System);
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
