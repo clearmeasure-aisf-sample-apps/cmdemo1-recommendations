@@ -78,7 +78,8 @@ public static class ReferenceListDefaults
     [
         Row(ReferenceListKeys.AccountStage, "A20", "A20-Sales Pre-Qualified", 1),
         Row(ReferenceListKeys.AccountStage, "A30", "A30-Sales Qualified", 2),
-        Row(ReferenceListKeys.AccountStage, "A40", "A40-Client", 3,
+        WithSemantics(
+            Row(ReferenceListKeys.AccountStage, "A40", "A40-Client", 3),
             ReferenceListItemSemantics.ContractClientAccountStage),
         Row(ReferenceListKeys.AccountStage, "A50", "A50-Former Client", 4),
         Row(ReferenceListKeys.AccountStage, "A80", "A80-Partners", 5),
@@ -86,28 +87,33 @@ public static class ReferenceListDefaults
 
     private static IEnumerable<ReferenceListItem> OpportunityStageItems() =>
     [
-        Row(ReferenceListKeys.OpportunityStage, "ProposalPriceQuote", "Proposal/Price Quote", 1,
+        WithSemantics(
+            Row(ReferenceListKeys.OpportunityStage, "ProposalPriceQuote", "Proposal/Price Quote", 1),
             ReferenceListItemSemantics.ImplementationOpportunityStage),
         Row(ReferenceListKeys.OpportunityStage, "NegotiationReview", "Negotiation/Review", 2),
-        Row(ReferenceListKeys.OpportunityStage, "ClosedWon", "Closed Won", 3,
+        WithSemantics(
+            Row(ReferenceListKeys.OpportunityStage, "ClosedWon", "Closed Won", 3),
             ReferenceListItemSemantics.ClosedWonOpportunityStage),
-        Row(ReferenceListKeys.OpportunityStage, "ClosedWonGreen", "Closed Won (Green)", 4,
+        WithSemantics(
+            Row(ReferenceListKeys.OpportunityStage, "ClosedWonGreen", "Closed Won (Green)", 4),
             ReferenceListItemSemantics.ClosedWonOpportunityStage
             | ReferenceListItemSemantics.ClosedWonGreenOpportunityStage),
     ];
 
-    private static ReferenceListItem Row(
-        string listKey,
-        string itemKey,
-        string displayLabel,
-        int sortOrder,
-        ReferenceListItemSemantics semantics = ReferenceListItemSemantics.None) =>
+    private static ReferenceListItem Row(string listKey, string itemKey, string displayLabel, int sortOrder) =>
         new()
         {
             ListKey = listKey,
             ItemKey = itemKey,
             DisplayLabel = displayLabel,
             SortOrder = sortOrder,
-            Semantics = semantics,
         };
+
+    private static ReferenceListItem WithSemantics(
+        ReferenceListItem item,
+        ReferenceListItemSemantics semantics)
+    {
+        item.Semantics = semantics;
+        return item;
+    }
 }
