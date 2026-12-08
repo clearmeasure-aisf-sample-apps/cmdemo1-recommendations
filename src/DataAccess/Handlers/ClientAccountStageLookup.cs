@@ -9,10 +9,10 @@ internal static class ClientAccountStageLookup
 {
     internal static async Task<StageLookup> LoadAsync(DataContext context, CancellationToken cancellationToken)
     {
-        var rows = await context.Set<ReferenceListItem>()
-            .AsNoTracking()
-            .Where(item => item.ListKey == ReferenceListKeys.AccountStage)
-            .ToListAsync(cancellationToken);
+        var rows = await ReferenceListItemsQuery.LoadAsync(
+            context,
+            ReferenceListKeys.AccountStage,
+            cancellationToken);
 
         var contractKeys = rows
             .Where(item => ClientAccountContractStage.IsContractClient(item.ItemKey, item.Semantics))

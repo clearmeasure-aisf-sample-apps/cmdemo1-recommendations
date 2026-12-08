@@ -25,39 +25,31 @@ public sealed class OpportunityPanelView : ComponentBase
     {
         if (Unavailable)
         {
-            RenderMessage(builder, ref sequence, OpportunityDetailPage.Elements.Unavailable, "Opportunities is unavailable.");
+            ContractClientStatusMarkup.Render(
+                builder,
+                ref sequence,
+                OpportunityDetailPage.Elements.Unavailable,
+                "Opportunities is unavailable.");
             return;
         }
 
         if (NotFound)
         {
-            RenderMessage(builder, ref sequence, OpportunityDetailPage.Elements.NotFound, "Opportunity was not found.");
+            ContractClientStatusMarkup.Render(
+                builder,
+                ref sequence,
+                OpportunityDetailPage.Elements.NotFound,
+                "Opportunity was not found.");
             return;
         }
 
         if (Detail is null)
         {
-            RenderMessage(builder, ref sequence, null, "Loading...");
+            ContractClientStatusMarkup.Render(builder, ref sequence, null, "Loading...");
             return;
         }
 
         RenderDetail(builder, ref sequence, Detail);
-    }
-
-    private static void RenderMessage(RenderTreeBuilder builder, ref int sequence, Enum? testId, string message)
-    {
-        builder.OpenElement(sequence++, "div");
-        builder.AddAttribute(sequence++, "class", "teams-unavailable");
-        builder.AddAttribute(sequence++, "role", "status");
-        if (testId is not null)
-        {
-            builder.AddAttribute(sequence++, "data-testid", testId);
-        }
-
-        builder.OpenElement(sequence++, "p");
-        builder.AddContent(sequence++, message);
-        builder.CloseElement();
-        builder.CloseElement();
     }
 
     private static void RenderDetail(RenderTreeBuilder builder, ref int sequence, OpportunityModel detail)

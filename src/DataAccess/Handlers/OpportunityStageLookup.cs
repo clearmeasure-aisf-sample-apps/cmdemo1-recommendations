@@ -11,10 +11,10 @@ internal static class OpportunityStageLookup
         DataContext context,
         CancellationToken cancellationToken)
     {
-        var rows = await context.Set<ReferenceListItem>()
-            .AsNoTracking()
-            .Where(item => item.ListKey == ReferenceListKeys.OpportunityStage)
-            .ToListAsync(cancellationToken);
+        var rows = await ReferenceListItemsQuery.LoadAsync(
+            context,
+            ReferenceListKeys.OpportunityStage,
+            cancellationToken);
 
         return rows.ToDictionary(
             item => item.ItemKey,

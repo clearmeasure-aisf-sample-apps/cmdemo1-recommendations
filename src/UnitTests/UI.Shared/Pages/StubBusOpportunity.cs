@@ -20,7 +20,7 @@ public sealed class StubBusOpportunity : StubBus
     public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request) =>
         request switch
         {
-            OpportunityByIdQuery query when query.OpportunityId == Detail.Id =>
+            OpportunityByIdQuery query when query.OpportunityId == Detail.Identity.Id =>
                 Task.FromResult<TResponse>((TResponse)(object)Detail),
             OpportunityByIdQuery => Task.FromResult<TResponse>(default!),
             _ => base.Send(request),

@@ -1,44 +1,19 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
-using ClearMeasure.Bootcamp.DataAccess;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
-using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
-using Microsoft.Data.Sqlite;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.DataAccess.Handlers;
 
 [TestFixture]
-public class ReferenceListHandlerTests
+public class ReferenceListHandlerTests : SqliteDataContextFixture
 {
-    private string _dbPath = null!;
-    private DataContext _context = null!;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _dbPath = Path.Combine(Path.GetTempPath(), $"reflist_{Guid.NewGuid():N}.db");
-        _context = new DataContext(new FileDbConfig($"Data Source={_dbPath}"));
-        SqliteSchemaUpgrade.EnsureCreatedAndUpgraded(_context);
-    }
-
-    [TearDown]
-    public async Task TearDown()
-    {
-        await _context.DisposeAsync();
-        SqliteConnection.ClearAllPools();
-        if (File.Exists(_dbPath))
-        {
-            File.Delete(_dbPath);
-        }
-    }
-
     [Test]
     public async Task Should_ReturnPillarRowsInSortOrder_When_ReferenceListQueryRequestsPillars()
     {
-        var handler = new ReferenceListHandler(_context, new StubUserSession());
+        var handler = new ReferenceListHandler(Context, new StubUserSession());
 
         var pillars = (await handler.Handle(new ReferenceListQuery(ReferenceListKeys.Pillar)))
             .Select(row => row.DisplayLabel)
@@ -51,7 +26,7 @@ public class ReferenceListHandlerTests
     public async Task Should_UpdatePillarDisplayLabel_When_AdministratorRenames()
     {
         var admin = EmployeeBuilder.Create("ref_admin").WithProfile(UserProfile.Administrator).Build();
-        var handler = new ReferenceListHandler(_context, new StubUserSession(admin));
+        var handler = new ReferenceListHandler(Context, new StubUserSession(admin));
 
         var result = await handler.Handle(new UpdateReferenceListItemLabelCommand(
             ReferenceListKeys.Pillar,
@@ -68,7 +43,7 @@ public class ReferenceListHandlerTests
     public async Task Should_RefuseRename_When_ItemKeyIsMissing()
     {
         var admin = EmployeeBuilder.Create("ref_admin2").WithProfile(UserProfile.Administrator).Build();
-        var handler = new ReferenceListHandler(_context, new StubUserSession(admin));
+        var handler = new ReferenceListHandler(Context, new StubUserSession(admin));
 
         var result = await handler.Handle(new UpdateReferenceListItemLabelCommand(
             ReferenceListKeys.Pillar,
@@ -84,17 +59,17 @@ public class ReferenceListHandlerTests
     {
         var adminId = Guid.NewGuid();
         var admin = EmployeeBuilder.Create("reclib_admin").WithId(adminId).WithProfile(UserProfile.Administrator).Build();
-        _context.Add(admin);
-        await _context.SaveChangesAsync();
+        Context.Add(admin);
+        await Context.SaveChangesAsync();
         var sessionAdmin = EmployeeBuilder.Create(admin.UserName).WithId(adminId).WithProfile(UserProfile.Administrator).Build();
         var libraryId = $"P1-{Random.Shared.Next(100, 999):000}";
-        var create = await new CreateRecommendationHandler(_context, new StubUserSession(sessionAdmin))
+        var create = await new CreateRecommendationHandler(Context, new StubUserSession(sessionAdmin))
             .Handle(new CreateRecommendationCommand(libraryId, "P1", new RecommendationLibraryItemContent("Title")));
         create.Succeeded.ShouldBeTrue();
-        (await new UpdateRecommendationHandler(_context, new StubUserSession(sessionAdmin))
+        (await new UpdateRecommendationHandler(Context, new StubUserSession(sessionAdmin))
             .Handle(new UpdateRecommendationCommand(create.Id!.Value, new RecommendationLibraryItemContent("Revised", Active: false))))
             .Succeeded.ShouldBeTrue();
-        (await new UpdateRecommendationHandler(_context, new StubUserSession(sessionAdmin))
+        (await new UpdateRecommendationHandler(Context, new StubUserSession(sessionAdmin))
             .Handle(new UpdateRecommendationCommand(Guid.NewGuid(), new RecommendationLibraryItemContent("Missing"))))
             .Succeeded.ShouldBeFalse();
     }
