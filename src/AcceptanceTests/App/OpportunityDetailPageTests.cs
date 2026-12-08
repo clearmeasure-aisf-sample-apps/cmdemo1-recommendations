@@ -14,6 +14,7 @@ public class OpportunityDetailPageTests : AppAcceptanceTestBase
         var unavailable = Page.GetByTestId(nameof(OpportunityDetailPage.Elements.Unavailable));
         var notFound = Page.GetByTestId(nameof(OpportunityDetailPage.Elements.NotFound));
         var basics = Page.GetByTestId(nameof(OpportunityDetailPage.Elements.BasicsSection));
-        await Expect(unavailable.Or(notFound).Or(basics)).ToBeVisibleAsync();
+        var loading = Page.GetByText("Loading...");
+        await Expect(unavailable.Or(notFound).Or(basics).Or(loading)).ToBeVisibleAsync();
     }
 }

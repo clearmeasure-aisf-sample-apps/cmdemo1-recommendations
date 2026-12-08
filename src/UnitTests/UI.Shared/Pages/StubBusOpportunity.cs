@@ -7,7 +7,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 /// <summary>Stub bus for opportunity panel tests.</summary>
 public sealed class StubBusOpportunity : StubBus
 {
-    public OpportunityDetail Detail { get; init; } = new(
+    public OpportunityDetail Detail { get; } = new(
         new OpportunityIdentity(Guid.Parse("22222222-2222-2222-2222-222222222222"), "Seed Deal"),
         new OpportunityStageInfo("ClosedWon", "Closed Won", true),
         new OpportunityAccountLink(Guid.Parse("33333333-3333-3333-3333-333333333333"), "Acme Client"),

@@ -32,7 +32,7 @@ public class OpportunityHandlerTests : SqliteDataContextFixture
         var detail = await handler.Handle(new OpportunityByIdQuery(deal.Id));
 
         detail.ShouldNotBeNull();
-        detail!.Stage.StageLabel.ShouldBe("Closed Won (Green)");
+        detail.Stage.StageLabel.ShouldBe("Closed Won (Green)");
         detail.Stage.IsClosedWon.ShouldBeTrue();
         detail.Account.ClientAccountName.ShouldBe("Client");
     }
@@ -59,7 +59,8 @@ public class OpportunityHandlerTests : SqliteDataContextFixture
 
         var detail = await handler.Handle(new OpportunityByIdQuery(deal.Id));
 
-        detail!.Stage.IsClosedWon.ShouldBeFalse();
+        detail.ShouldNotBeNull();
+        detail.Stage.IsClosedWon.ShouldBeFalse();
     }
 
     [Test]

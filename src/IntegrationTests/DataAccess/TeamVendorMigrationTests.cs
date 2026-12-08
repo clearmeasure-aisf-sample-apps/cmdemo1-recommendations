@@ -116,7 +116,7 @@ public class TeamVendorMigrationTests
 
     private string[] SnapshotExistingSchema()
     {
-        const string excluded = "('SchemaVersions', 'Team', 'Vendor', 'TeamMember', 'WorkOrderStatusChange', 'Recommendation', 'ClientAccount', 'Assessment', 'AssessmentRecommendation', 'ReferenceListItem')";
+        const string excluded = "('SchemaVersions', 'Team', 'Vendor', 'TeamMember', 'WorkOrderStatusChange', 'Recommendation', 'ClientAccount', 'Assessment', 'AssessmentRecommendation', 'ReferenceListItem', 'Opportunity')";
         var columns = Query(
             "SELECT 'C', TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION, DATA_TYPE, " +
             "CHARACTER_MAXIMUM_LENGTH, IS_NULLABLE, COLUMN_DEFAULT " +

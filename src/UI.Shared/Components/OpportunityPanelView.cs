@@ -71,6 +71,7 @@ public sealed class OpportunityPanelView : ComponentBase
         builder.AddAttribute(sequence++, "class", "teams-subtitle");
         builder.OpenElement(sequence++, "span");
         builder.AddAttribute(sequence++, "data-testid", OpportunityDetailPage.Elements.StageLabel);
+        builder.AddAttribute(sequence++, "data-stage-key", detail.Stage.StageItemKey);
         builder.AddContent(sequence++, detail.Stage.StageLabel);
         builder.CloseElement();
         builder.CloseElement();
@@ -85,42 +86,8 @@ public sealed class OpportunityPanelView : ComponentBase
         builder.OpenElement(sequence++, "div");
         builder.AddAttribute(sequence++, "class", "card-body");
         builder.AddMarkupContent(sequence++, "<h2 class=\"h5\">Deal</h2>");
-        builder.OpenElement(sequence++, "dl");
-        builder.AddAttribute(sequence++, "class", "row");
-        RenderDefinition(builder, ref sequence, "Account", AccountLinkMarkup(detail));
-        RenderDefinition(builder, ref sequence, "Closing date", detail.Facts.ClosingDate.ToString("yyyy-MM-dd"));
-        RenderDefinition(builder, ref sequence, "Amount", FormatAmount(detail.Facts.Amount));
-        RenderDefinition(builder, ref sequence, "Owner", detail.Facts.Ownership.OwnerDisplayName);
-        RenderDefinition(
-            builder,
-            ref sequence,
-            "Assigned CM project owner",
-            detail.Facts.Ownership.AssignedCmProjectOwnerDisplayName ?? "—");
-        RenderDefinition(builder, ref sequence, "Closed won", detail.Stage.IsClosedWon ? "Yes" : "No");
-        if (!string.IsNullOrWhiteSpace(detail.Facts.Description))
-        {
-            RenderDefinition(builder, ref sequence, "Description", detail.Facts.Description);
-        }
-
+        OpportunityDealBasicsMarkup.Render(builder, ref sequence, detail);
         builder.CloseElement();
-        builder.CloseElement();
-        builder.CloseElement();
-    }
-
-    private static string AccountLinkMarkup(OpportunityModel detail) =>
-        $"<a href=\"recommendations/clients/{detail.Account.ClientAccountId:D}\" data-testid=\"{OpportunityDetailPage.Elements.AccountLink}\">{detail.Account.ClientAccountName}</a>";
-
-    private static string FormatAmount(decimal? amount) => amount.HasValue ? amount.Value.ToString("C") : "—";
-
-    private static void RenderDefinition(RenderTreeBuilder builder, ref int sequence, string term, string valueHtml)
-    {
-        builder.OpenElement(sequence++, "dt");
-        builder.AddAttribute(sequence++, "class", "col-sm-4");
-        builder.AddContent(sequence++, term);
-        builder.CloseElement();
-        builder.OpenElement(sequence++, "dd");
-        builder.AddAttribute(sequence++, "class", "col-sm-8");
-        builder.AddMarkupContent(sequence++, valueHtml);
         builder.CloseElement();
     }
 

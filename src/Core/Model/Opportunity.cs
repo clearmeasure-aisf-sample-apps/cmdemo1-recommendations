@@ -28,7 +28,7 @@ public class Opportunity : EntityBase<Opportunity>
     public Guid OwnerId { get; init; }
 
     /// <summary>Optional assigned CM project owner.</summary>
-    public Guid? AssignedCmProjectOwnerId { get; set; }
+    public Guid? AssignedCmProjectOwnerId { get; init; }
 
     /// <summary>Optional long description.</summary>
     public string? Description { get; init; }

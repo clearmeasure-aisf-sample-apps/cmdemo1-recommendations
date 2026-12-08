@@ -35,6 +35,6 @@ public class OpportunityHandlerIntegrationTests
         var detail = await handler.Handle(new OpportunityByIdQuery(dealId));
 
         detail.ShouldNotBeNull();
-        detail!.Stage.IsClosedWon.ShouldBeTrue();
+        detail.Stage.IsClosedWon.ShouldBeTrue();
     }
 }
