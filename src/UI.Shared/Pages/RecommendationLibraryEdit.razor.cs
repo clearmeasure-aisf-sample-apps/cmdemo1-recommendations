@@ -28,7 +28,6 @@ public partial class RecommendationLibraryEdit : AppComponentBase
 
     private RecommendationLibraryItemEditModel? _model;
     private bool _canEdit;
-    private bool _featureDisabled;
     internal bool IsNew => !ItemId.HasValue;
     private string? _statusMessage;
     private string _pillarOptionsMarkup = "";
@@ -36,17 +35,16 @@ public partial class RecommendationLibraryEdit : AppComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-        var enabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary);
-        var state = await RecommendationLibraryEditSession.LoadAsync(
-            UserSession,
-            Bus,
-            new RecommendationLibraryEditLoadRequest(enabled, ItemId, IsNew));
-        if (state is null)
+        if (!await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary))
         {
-            _featureDisabled = true;
+            Navigation.NavigateTo("recommendations/library");
             return;
         }
 
+        var state = await RecommendationLibraryEditSession.LoadAsync(
+            UserSession,
+            Bus,
+            new RecommendationLibraryEditLoadRequest(ItemId, IsNew));
         _canEdit = state.CanEdit;
         _model = state.Model;
         _pillarOptionsMarkup = RecommendationLibrarySelectOptionsMarkup.Build(state.PillarOptions);
@@ -55,26 +53,10 @@ public partial class RecommendationLibraryEdit : AppComponentBase
             includeEmptyOption: true);
     }
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender && _featureDisabled)
-        {
-            Navigation.NavigateTo("recommendations/library");
-        }
-    }
-
-    protected async Task SaveAsync()
-    {
-        if (_model is null || !_canEdit)
-        {
-            return;
-        }
-
-        var outcome = await RecommendationLibraryEditSession.SaveAsync(Bus, _model, IsNew, ItemId);
-        _statusMessage = outcome.Message;
-        if (outcome.NavigateToCreatedItemId is not null)
-        {
-            Navigation.NavigateTo($"recommendations/library/{outcome.NavigateToCreatedItemId}");
-        }
-    }
+    protected Task SaveAsync() =>
+        RecommendationLibraryEditSaveUi.RunAsync(
+            Bus,
+            Navigation,
+            new RecommendationLibraryEditSaveRequest(_model, _canEdit, IsNew, ItemId),
+            message => _statusMessage = message);
 }

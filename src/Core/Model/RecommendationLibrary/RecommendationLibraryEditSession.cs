@@ -7,16 +7,11 @@ namespace ClearMeasure.Bootcamp.Core.Model.RecommendationLibrary;
 public static class RecommendationLibraryEditSession
 {
     /// <summary>Loads edit form state for a new or existing library item.</summary>
-    public static async Task<RecommendationLibraryEditPageState?> LoadAsync(
+    public static async Task<RecommendationLibraryEditPageState> LoadAsync(
         IUserSession userSession,
         IBus bus,
         RecommendationLibraryEditLoadRequest request)
     {
-        if (!request.FeatureEnabled)
-        {
-            return null;
-        }
-
         var user = await userSession.GetCurrentUserAsync();
         var canEdit = user is { Profile: UserProfile.Administrator };
         var pillarRows = await bus.Send(new ReferenceListQuery(ReferenceListKeys.Pillar));
@@ -28,6 +23,19 @@ public static class RecommendationLibraryEditSession
             : RecommendationLibraryEditMapper.MapExisting(
                 (await bus.Send(new RecommendationsQuery())).FirstOrDefault(row => row.Id == request.ItemId));
         return new RecommendationLibraryEditPageState(canEdit, pillarOptions, priorityOptions, model);
+    }
+
+    /// <summary>Persists when the form model exists and the user can edit; otherwise null.</summary>
+    public static async Task<RecommendationLibraryEditSaveState?> SaveWhenAllowedAsync(
+        IBus bus,
+        RecommendationLibraryEditSaveRequest request)
+    {
+        if (request.Model is null || !request.CanEdit)
+        {
+            return null;
+        }
+
+        return await SaveAsync(bus, request.Model, request.IsNew, request.ItemId);
     }
 
     /// <summary>Persists a library item create or update.</summary>

@@ -9,13 +9,12 @@ namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
 public class RecommendationLibraryEditSessionTests
 {
     [Test]
-    public async Task LoadAsync_Should_ReturnNull_When_FeatureDisabled()
+    public async Task SaveWhenAllowed_Should_ReturnNull_When_CannotEdit()
     {
         var bus = new StubBusRecommendationLibrary();
-        var outcome = await RecommendationLibraryEditSession.LoadAsync(
-            new StubUserSession(EmployeeBuilder.Create("u").Build()),
+        var outcome = await RecommendationLibraryEditSession.SaveWhenAllowedAsync(
             bus,
-            new RecommendationLibraryEditLoadRequest(FeatureEnabled: false, null, IsNew: true));
+            new RecommendationLibraryEditSaveRequest(new RecommendationLibraryItemEditModel(), CanEdit: false, IsNew: true, null));
 
         outcome.ShouldBeNull();
     }
@@ -27,6 +26,6 @@ public class RecommendationLibraryEditSessionTests
         var model = new RecommendationLibraryItemEditModel { LibraryId = "P1-011", Pillar = "P1", Title = "T" };
         var outcome = await RecommendationLibraryEditSession.SaveAsync(bus, model, isNew: true, itemId: null);
 
-        outcome.NavigateToCreatedItemId.ShouldNotBeNull();
+        outcome!.NavigateToCreatedItemId.ShouldNotBeNull();
     }
 }

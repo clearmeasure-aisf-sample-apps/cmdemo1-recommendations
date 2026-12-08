@@ -11,6 +11,17 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Components;
 public class RecommendationLibraryViewTests
 {
     [Test]
+    public void Render_Should_ShowUnavailable_When_FlagOff()
+    {
+        using var ctx = new BunitContext();
+        var component = ctx.Render<RecommendationLibraryView>(p => p
+            .Add(x => x.Unavailable, true)
+            .Add(x => x.ListStatus, RecommendationLibraryGroupStatus.Loading));
+
+        component.Markup.ShouldContain("unavailable");
+    }
+
+    [Test]
     public void Render_Should_ShowEmptyState_When_NoGroups()
     {
         using var ctx = new BunitContext();
