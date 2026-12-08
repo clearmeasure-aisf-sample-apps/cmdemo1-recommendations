@@ -37,20 +37,7 @@ public class EmployeeQueryHandler(DataContext context)
             .Select(row => new { row.Id, row.ManagerId })
             .ToListAsync(cancellationToken);
         var managerIdByEmployee = managerLinks.ToDictionary(row => row.Id, row => row.ManagerId);
-        var chainIds = new List<Guid>();
-        var visited = new HashSet<Guid> { employee.Id };
-        var nextId = employee.ManagerId;
-        while (nextId is Guid managerId)
-        {
-            if (!visited.Add(managerId))
-            {
-                break;
-            }
-
-            chainIds.Add(managerId);
-            nextId = managerIdByEmployee.GetValueOrDefault(managerId);
-        }
-
+        var chainIds = EmployeeHierarchy.WalkManagerIds(employee.Id, employee.ManagerId, managerIdByEmployee);
         if (chainIds.Count == 0)
         {
             return [];
@@ -72,7 +59,21 @@ public class EmployeeQueryHandler(DataContext context)
     {
         var pageTake = Math.Clamp(take, 1, EmployeeGetAllQuery.MaxTake);
         var pageSkip = Math.Max(skip, 0);
+        var ids = await QueryEmployeePageIds(pageSkip, pageTake, activeOnly, cancellationToken);
+        if (ids.Count == 0)
+        {
+            return [];
+        }
 
+        return await LoadEmployeesByIds(ids, cancellationToken);
+    }
+
+    private async Task<List<Guid>> QueryEmployeePageIds(
+        int skip,
+        int take,
+        bool activeOnly,
+        CancellationToken cancellationToken)
+    {
         // Page the keys first. Including Roles in the same statement would make Skip/Take
         // apply to the join rows instead of employees.
         var baseQuery = context.Set<Employee>().AsNoTracking();
@@ -81,20 +82,18 @@ public class EmployeeQueryHandler(DataContext context)
             baseQuery = baseQuery.Where(employee => employee.Active);
         }
 
-        var ids = await baseQuery
+        return await baseQuery
             .OrderBy(employee => employee.LastName)
             .ThenBy(employee => employee.FirstName)
             .ThenBy(employee => employee.UserName)
-            .Skip(pageSkip)
-            .Take(pageTake)
+            .Skip(skip)
+            .Take(take)
             .Select(employee => employee.Id)
             .ToListAsync(cancellationToken);
+    }
 
-        if (ids.Count == 0)
-        {
-            return [];
-        }
-
+    private async Task<Employee[]> LoadEmployeesByIds(List<Guid> ids, CancellationToken cancellationToken)
+    {
         var employees = await context.Set<Employee>()
             .AsNoTracking()
             .Include(employee => employee.Roles)

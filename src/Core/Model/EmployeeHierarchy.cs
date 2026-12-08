@@ -6,18 +6,18 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 public static class EmployeeHierarchy
 {
     /// <summary>
-    /// Walks from the employee's manager upward until there is no manager or a cycle is detected.
+    /// Walks manager ids from the employee's manager upward until there is no manager or a cycle is detected.
     /// </summary>
-    public static IReadOnlyList<Employee> WalkManagers(
-        Employee employee,
-        Func<Guid, Employee?> resolveById)
+    public static IReadOnlyList<Guid> WalkManagerIds(
+        Guid employeeId,
+        Guid? firstManagerId,
+        IReadOnlyDictionary<Guid, Guid?> managerIdByEmployee)
     {
-        ArgumentNullException.ThrowIfNull(employee);
-        ArgumentNullException.ThrowIfNull(resolveById);
+        ArgumentNullException.ThrowIfNull(managerIdByEmployee);
 
-        var chain = new List<Employee>();
-        var visited = new HashSet<Guid> { employee.Id };
-        var nextId = employee.ManagerId;
+        var chain = new List<Guid>();
+        var visited = new HashSet<Guid> { employeeId };
+        var nextId = firstManagerId;
         while (nextId is Guid managerId)
         {
             if (!visited.Add(managerId))
@@ -25,14 +25,8 @@ public static class EmployeeHierarchy
                 break;
             }
 
-            var manager = resolveById(managerId);
-            if (manager is null)
-            {
-                break;
-            }
-
-            chain.Add(manager);
-            nextId = manager.ManagerId;
+            chain.Add(managerId);
+            managerIdByEmployee.TryGetValue(managerId, out nextId);
         }
 
         return chain;

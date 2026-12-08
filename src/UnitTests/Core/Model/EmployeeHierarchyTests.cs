@@ -1,5 +1,4 @@
 using ClearMeasure.Bootcamp.Core.Model;
-using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
@@ -8,39 +7,35 @@ namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
 public class EmployeeHierarchyTests
 {
     [Test]
-    public void WalkManagers_WhenChainExists_ReturnsManagersBottomUp()
+    public void WalkManagerIds_WhenChainExists_ReturnsManagersNearestFirst()
     {
-        var top = EmployeeBuilder.Create("top").WithLastName("A").WithId(Guid.Parse("11111111-1111-1111-1111-111111111101")).Build();
-        var mid = EmployeeBuilder.Create("mid").WithLastName("B").WithId(Guid.Parse("11111111-1111-1111-1111-111111111102")).Build();
-        var leaf = EmployeeBuilder.Create("leaf").WithLastName("C").WithId(Guid.Parse("11111111-1111-1111-1111-111111111103")).Build();
-        mid.ManagerId = top.Id;
-        leaf.ManagerId = mid.Id;
-        var employees = new Dictionary<Guid, Employee>
+        var top = Guid.Parse("11111111-1111-1111-1111-111111111101");
+        var mid = Guid.Parse("11111111-1111-1111-1111-111111111102");
+        var leaf = Guid.Parse("11111111-1111-1111-1111-111111111103");
+        var links = new Dictionary<Guid, Guid?>
         {
-            [top.Id] = top,
-            [mid.Id] = mid,
-            [leaf.Id] = leaf,
+            [top] = null,
+            [mid] = top,
+            [leaf] = mid,
         };
 
-        var chain = EmployeeHierarchy.WalkManagers(leaf, id => employees.GetValueOrDefault(id));
+        var chain = EmployeeHierarchy.WalkManagerIds(leaf, mid, links);
 
         chain.Count.ShouldBe(2);
-        chain[0].Id.ShouldBe(mid.Id);
-        chain[1].Id.ShouldBe(top.Id);
+        chain[0].ShouldBe(mid);
+        chain[1].ShouldBe(top);
     }
 
     [Test]
-    public void WalkManagers_WhenCycle_StopsWithoutLooping()
+    public void WalkManagerIds_WhenCycle_StopsWithoutLooping()
     {
-        var a = EmployeeBuilder.Create("a").WithId(Guid.Parse("22222222-2222-2222-2222-222222222201")).Build();
-        var b = EmployeeBuilder.Create("b").WithId(Guid.Parse("22222222-2222-2222-2222-222222222202")).Build();
-        a.ManagerId = b.Id;
-        b.ManagerId = a.Id;
-        var employees = new Dictionary<Guid, Employee> { [a.Id] = a, [b.Id] = b };
+        var a = Guid.Parse("22222222-2222-2222-2222-222222222201");
+        var b = Guid.Parse("22222222-2222-2222-2222-222222222202");
+        var links = new Dictionary<Guid, Guid?> { [a] = b, [b] = a };
 
-        var chain = EmployeeHierarchy.WalkManagers(a, id => employees.GetValueOrDefault(id));
+        var chain = EmployeeHierarchy.WalkManagerIds(a, b, links);
 
         chain.Count.ShouldBe(1);
-        chain[0].Id.ShouldBe(b.Id);
+        chain[0].ShouldBe(b);
     }
 }
