@@ -105,7 +105,7 @@ public static class SqliteSchemaUpgrade
         TryAddEmployeeColumn(connection, "Active", """ALTER TABLE "Employee" ADD COLUMN "Active" INTEGER NOT NULL DEFAULT 1""");
     }
 
-    internal static void EnsureRecommendationLibraryColumns(System.Data.Common.DbConnection connection)
+    private static void EnsureRecommendationLibraryColumns(System.Data.Common.DbConnection connection)
     {
         if (!SqliteTableExists(connection, "Recommendation"))
         {

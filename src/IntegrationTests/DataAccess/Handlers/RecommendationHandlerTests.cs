@@ -68,6 +68,27 @@ public class RecommendationHandlerTests
     }
 
     [Test]
+    public async Task ShouldUpdateLibraryItem_When_AdministratorSaves()
+    {
+        var libraryId = $"P1-{Random.Shared.Next(100, 1000):000}";
+        var created = await AdminHandler().Handle(new CreateRecommendationCommand(
+            libraryId,
+            "P1",
+            new RecommendationLibraryItemContent($"Original {_tag}", "Body", "High", true)));
+        created.Succeeded.ShouldBeTrue();
+
+        var updated = await AdminHandler().Handle(new UpdateRecommendationCommand(
+            created.Id!.Value,
+            new RecommendationLibraryItemContent($"Revised {_tag}", "Revised body", "Low", false)));
+
+        updated.Succeeded.ShouldBeTrue();
+        var item = (await OwnRecommendations()).ShouldHaveSingleItem();
+        item.Title.ShouldBe($"Revised {_tag}");
+        item.DefaultPriority.ShouldBe("Low");
+        item.Active.ShouldBeFalse();
+    }
+
+    [Test]
     public async Task ShouldRefuseDelete_WithInactiveGuidance()
     {
         var created = await AdminHandler().Handle(new CreateRecommendationCommand(

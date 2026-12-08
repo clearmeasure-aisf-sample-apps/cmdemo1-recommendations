@@ -44,7 +44,7 @@ public class Recommendation : EntityBase<Recommendation>
     public string LibraryId { get; init; } = "";
 
     /// <summary>Pillar reference-list item key (P1–P5).</summary>
-    public string Pillar { get; set; }
+    public string Pillar { get; init; }
 
     /// <summary>Library item name (standard title).</summary>
     public string Title { get; set; }
@@ -59,7 +59,7 @@ public class Recommendation : EntityBase<Recommendation>
     public bool Active { get; set; } = true;
 
     /// <summary>Record owner (library administrator accountability).</summary>
-    public Guid RecordOwnerId { get; set; }
+    public Guid RecordOwnerId { get; init; }
 
     /// <summary>Navigation to <see cref="RecordOwnerId"/>.</summary>
     public Employee? RecordOwner { get; init; }

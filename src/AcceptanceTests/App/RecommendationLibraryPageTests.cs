@@ -26,7 +26,7 @@ public class RecommendationLibraryPageTests : AppAcceptanceTestBase
         await Page.GotoAsync("/recommendations/library");
 
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Recommendation Library" })).ToBeVisibleAsync();
-        await Expect(Page.GetByTestId(nameof(UI.Shared.Pages.RecommendationLibrary.Elements.NewLibraryItem)))
+        await Expect(Page.GetByTestId(nameof(RecommendationLibrary.Elements.NewLibraryItem)))
             .ToHaveCountAsync(0);
     }
 }
