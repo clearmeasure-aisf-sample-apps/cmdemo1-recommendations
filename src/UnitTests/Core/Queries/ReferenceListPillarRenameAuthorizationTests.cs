@@ -14,7 +14,12 @@ public class ReferenceListPillarRenameAuthorizationTests
         var command = new UpdateReferenceListItemLabelCommand(ReferenceListKeys.Priority, "High", "Urgent");
         var admin = EmployeeBuilder.Create("admin").WithProfile(UserProfile.Administrator).Build();
 
-        var denied = ReferenceListPillarRenameAuthorization.TryGetDeniedResult(command, admin);
+        var denied = ReferenceListPillarRenameAuthorization.TryGetListDeniedResult(command);
+        denied.ShouldNotBeNull();
+        denied.Succeeded.ShouldBeFalse();
+        denied.Message.ShouldContain("pillar");
+
+        denied = ReferenceListPillarRenameAuthorization.TryGetDeniedResult(command, admin);
 
         denied.ShouldNotBeNull();
         denied.Succeeded.ShouldBeFalse();
@@ -27,7 +32,11 @@ public class ReferenceListPillarRenameAuthorizationTests
         var command = new UpdateReferenceListItemLabelCommand(ReferenceListKeys.Pillar, "P1", "Renamed");
         var standard = EmployeeBuilder.Create("std").WithProfile(UserProfile.Standard).Build();
 
-        var denied = ReferenceListPillarRenameAuthorization.TryGetDeniedResult(command, standard);
+        var denied = ReferenceListPillarRenameAuthorization.TryGetUserDeniedResult(standard);
+        denied.ShouldNotBeNull();
+        denied.Message.ShouldContain("administrators");
+
+        denied = ReferenceListPillarRenameAuthorization.TryGetDeniedResult(command, standard);
 
         denied.ShouldNotBeNull();
         denied.Message.ShouldContain("administrators");
@@ -39,6 +48,14 @@ public class ReferenceListPillarRenameAuthorizationTests
         var command = new UpdateReferenceListItemLabelCommand(ReferenceListKeys.Pillar, "P1", "Renamed");
         var admin = EmployeeBuilder.Create("admin").WithProfile(UserProfile.Administrator).Build();
 
+        ReferenceListPillarRenameAuthorization.TryGetListDeniedResult(command).ShouldBeNull();
+        ReferenceListPillarRenameAuthorization.TryGetUserDeniedResult(admin).ShouldBeNull();
         ReferenceListPillarRenameAuthorization.TryGetDeniedResult(command, admin).ShouldBeNull();
+    }
+
+    [Test]
+    public void Should_DenyRename_When_CurrentUserIsMissing()
+    {
+        ReferenceListPillarRenameAuthorization.TryGetUserDeniedResult(null).ShouldNotBeNull();
     }
 }
