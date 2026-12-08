@@ -46,6 +46,7 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddScoped<AssessmentRecommendationHandler>();
         this.AddScoped<ReferenceListHandler>();
         this.AddScoped<ClientAccountHandler>();
+        this.AddScoped<OpportunityHandler>();
         ScanForHandlersAndHealthChecks();
         this.AddScoped<DatabaseMigrationVersionReader>();
         AddHealthReporting();

@@ -368,5 +368,10 @@ build-facts.json
 # Written by Build in the integration build (build.ps1); kept as the artifact "private-build".
 private-build.json
 
+# SQLite integration test database (created by dotnet test / PrivateBuild)
+**/Recommendations.db
+**/Recommendations.db-shm
+**/Recommendations.db-wal
+
 # cmdemo1 pipeline standard: std-ci checks the standard out here
 .std/
