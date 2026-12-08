@@ -37,7 +37,7 @@ public class ReferenceListHandler(DataContext context, IUserSession userSession)
         }
 
         var employee = await userSession.GetCurrentUserAsync();
-        if (employee is null || employee.Profile != UserProfile.Administrator)
+        if (employee is not { Profile: UserProfile.Administrator })
         {
             return new UpdateReferenceListItemLabelResult(false, "Only administrators can rename pillar labels.");
         }

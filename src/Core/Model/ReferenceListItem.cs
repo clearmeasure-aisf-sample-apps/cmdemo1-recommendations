@@ -13,16 +13,16 @@ public class ReferenceListItem
     public const int DisplayLabelMaxLength = 200;
 
     /// <summary>Which list this row belongs to (<see cref="ReferenceListKeys"/>).</summary>
-    public string ListKey { get; set; } = null!;
+    public string ListKey { get; init; } = null!;
 
     /// <summary>Stable code stored on domain records (for example pillar <c>P1</c>).</summary>
-    public string ItemKey { get; set; } = null!;
+    public string ItemKey { get; init; } = null!;
 
     /// <summary>User-visible label (Administrator may edit pillar labels).</summary>
     public string DisplayLabel { get; set; } = null!;
 
     /// <summary>Sort position within the list (lowest first).</summary>
-    public int SortOrder { get; set; }
+    public int SortOrder { get; init; }
 
     /// <summary>Optional semantics for account and opportunity stages.</summary>
     public ReferenceListItemSemantics Semantics { get; set; }

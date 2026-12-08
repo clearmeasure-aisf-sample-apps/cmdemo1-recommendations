@@ -1,6 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ClearMeasure.Bootcamp.DataAccess.Mappings;
 

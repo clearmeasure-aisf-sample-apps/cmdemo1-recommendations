@@ -59,7 +59,7 @@ public static class SqliteSchemaUpgrade
         CREATE INDEX IF NOT EXISTS "IX_Recommendation_Pillar" ON "Recommendation" ("Pillar");
         """;
 
-    public const string CreateReferenceListItemSql = """
+    private const string CreateReferenceListItemSql = """
         CREATE TABLE IF NOT EXISTS "ReferenceListItem" (
             "ListKey" TEXT NOT NULL,
             "ItemKey" TEXT NOT NULL,

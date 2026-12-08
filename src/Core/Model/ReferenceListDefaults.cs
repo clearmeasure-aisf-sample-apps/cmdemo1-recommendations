@@ -4,20 +4,18 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 public static class ReferenceListDefaults
 {
     /// <summary>All default list rows in deterministic order.</summary>
-    public static IReadOnlyList<ReferenceListItem> CreateSeedItems()
-    {
-        var items = new List<ReferenceListItem>();
-        items.AddRange(PillarItems());
-        items.AddRange(PriorityItems());
-        items.AddRange(RecommendationStageItems());
-        items.AddRange(AssessmentStatusItems());
-        items.AddRange(AssessmentTypeItems());
-        items.AddRange(ImplementationOwnerItems());
-        items.AddRange(RecommendationHealthItems());
-        items.AddRange(AccountStageItems());
-        items.AddRange(OpportunityStageItems());
-        return items;
-    }
+    public static IReadOnlyList<ReferenceListItem> CreateSeedItems() =>
+    [
+        .. PillarItems(),
+        .. PriorityItems(),
+        .. RecommendationStageItems(),
+        .. AssessmentStatusItems(),
+        .. AssessmentTypeItems(),
+        .. ImplementationOwnerItems(),
+        .. RecommendationHealthItems(),
+        .. AccountStageItems(),
+        .. OpportunityStageItems(),
+    ];
 
     private static IEnumerable<ReferenceListItem> PillarItems() =>
     [

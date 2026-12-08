@@ -63,4 +63,42 @@ public class ReferenceListHandlerTests
         result.Succeeded.ShouldBeFalse();
         result.Message.ShouldContain("administrators");
     }
+
+    [Test]
+    public async Task Should_RefuseRename_When_ListIsNotPillar()
+    {
+        var admin = EmployeeBuilder.Create(TestData.UserName("ref_admin2"))
+            .WithProfile(UserProfile.Administrator)
+            .Build();
+        var handler = new ReferenceListHandler(
+            TestHost.GetRequiredService<DataContext>(),
+            new StubUserSession(admin));
+
+        var result = await handler.Handle(new UpdateReferenceListItemLabelCommand(
+            ReferenceListKeys.Priority,
+            "High",
+            "Urgent"));
+
+        result.Succeeded.ShouldBeFalse();
+        result.Message.ShouldContain("pillar");
+    }
+
+    [Test]
+    public async Task Should_RefuseRename_When_ItemKeyIsMissing()
+    {
+        var admin = EmployeeBuilder.Create(TestData.UserName("ref_admin3"))
+            .WithProfile(UserProfile.Administrator)
+            .Build();
+        var handler = new ReferenceListHandler(
+            TestHost.GetRequiredService<DataContext>(),
+            new StubUserSession(admin));
+
+        var result = await handler.Handle(new UpdateReferenceListItemLabelCommand(
+            ReferenceListKeys.Pillar,
+            "Missing",
+            "Ghost"));
+
+        result.Succeeded.ShouldBeFalse();
+        result.Message.ShouldContain("not found");
+    }
 }

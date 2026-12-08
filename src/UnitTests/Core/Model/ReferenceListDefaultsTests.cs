@@ -23,7 +23,7 @@ public class ReferenceListDefaultsTests
     public void Should_FlagA40Client_AsContractClient()
     {
         var a40 = ReferenceListDefaults.CreateSeedItems()
-            .Single(row => row.ListKey == ReferenceListKeys.AccountStage && row.ItemKey == "A40");
+            .Single(row => row is { ListKey: ReferenceListKeys.AccountStage, ItemKey: "A40" });
 
         a40.Semantics.HasFlag(ReferenceListItemSemantics.ContractClientAccountStage).ShouldBeTrue();
     }
@@ -33,5 +33,14 @@ public class ReferenceListDefaultsTests
     {
         var items = ReferenceListDefaults.CreateSeedItems();
         items.Select(row => (row.ListKey, row.ItemKey)).Distinct().Count().ShouldBe(items.Count);
+    }
+
+    [Test]
+    public void Should_LeavePillarSemanticsUnset_When_DefaultSeedRows()
+    {
+        var pillar = ReferenceListDefaults.CreateSeedItems()
+            .First(row => row is { ListKey: ReferenceListKeys.Pillar, ItemKey: "P1" });
+
+        pillar.Semantics.ShouldBe(ReferenceListItemSemantics.None);
     }
 }

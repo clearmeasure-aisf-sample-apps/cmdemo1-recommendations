@@ -242,4 +242,29 @@ public class InProcessCallerValidationSafetyTests
 
         result.IsValid.ShouldBeTrue();
     }
+
+    [Test]
+    public void ShouldPass_WhenReferenceListsLoadPillarValues()
+    {
+        var validator = new ReferenceListQueryValidator();
+        var request = new ReferenceListQuery(ReferenceListKeys.Pillar);
+
+        var result = validator.Validate(request);
+
+        result.IsValid.ShouldBeTrue();
+    }
+
+    [Test]
+    public void ShouldPass_WhenAdministratorRenamesPillarLabel()
+    {
+        var validator = new UpdateReferenceListItemLabelCommandValidator();
+        var request = new UpdateReferenceListItemLabelCommand(
+            ReferenceListKeys.Pillar,
+            "P1",
+            "Architecture Pillar");
+
+        var result = validator.Validate(request);
+
+        result.IsValid.ShouldBeTrue();
+    }
 }
