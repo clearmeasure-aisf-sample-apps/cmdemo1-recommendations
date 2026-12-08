@@ -59,13 +59,6 @@ public static class SqliteSchemaUpgrade
         CREATE INDEX IF NOT EXISTS "IX_Recommendation_Pillar" ON "Recommendation" ("Pillar");
         """;
 
-    private static readonly (string Column, string AddColumnSql)[] EmployeeProfileColumnAdds =
-    [
-        ("Profile", """ALTER TABLE "Employee" ADD COLUMN "Profile" INTEGER NOT NULL DEFAULT 1"""),
-        ("ManagerId", """ALTER TABLE "Employee" ADD COLUMN "ManagerId" TEXT NULL"""),
-        ("Active", """ALTER TABLE "Employee" ADD COLUMN "Active" INTEGER NOT NULL DEFAULT 1"""),
-    ];
-
     /// <summary>EnsureCreated, then idempotently add tables that may be missing from a pre-existing SQLite file.</summary>
     public static void EnsureCreatedAndUpgraded(DbContext context)
     {
@@ -89,17 +82,24 @@ public static class SqliteSchemaUpgrade
             return;
         }
 
-        foreach (var (column, addColumnSql) in EmployeeProfileColumnAdds)
-        {
-            if (SqliteColumnExists(connection, "Employee", column))
-            {
-                continue;
-            }
+        TryAddEmployeeColumn(connection, "Profile", """ALTER TABLE "Employee" ADD COLUMN "Profile" INTEGER NOT NULL DEFAULT 1""");
+        TryAddEmployeeColumn(connection, "ManagerId", """ALTER TABLE "Employee" ADD COLUMN "ManagerId" TEXT NULL""");
+        TryAddEmployeeColumn(connection, "Active", """ALTER TABLE "Employee" ADD COLUMN "Active" INTEGER NOT NULL DEFAULT 1""");
+    }
 
-            using var addColumn = connection.CreateCommand();
-            addColumn.CommandText = addColumnSql;
-            addColumn.ExecuteNonQuery();
+    private static void TryAddEmployeeColumn(
+        System.Data.Common.DbConnection connection,
+        string column,
+        string addColumnSql)
+    {
+        if (SqliteColumnExists(connection, "Employee", column))
+        {
+            return;
         }
+
+        using var addColumn = connection.CreateCommand();
+        addColumn.CommandText = addColumnSql;
+        addColumn.ExecuteNonQuery();
     }
 
     private static System.Data.Common.DbConnection OpenSqliteConnection(DbContext context)
