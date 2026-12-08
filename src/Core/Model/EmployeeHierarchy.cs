@@ -18,8 +18,9 @@ public static class EmployeeHierarchy
         var chain = new List<Guid>();
         var visited = new HashSet<Guid> { employeeId };
         var nextId = firstManagerId;
-        while (nextId is Guid managerId)
+        while (nextId is not null)
         {
+            var managerId = nextId.Value;
             if (!visited.Add(managerId))
             {
                 break;

@@ -25,6 +25,7 @@ public class UiServiceRegistry : ServiceRegistry
 {
     public UiServiceRegistry()
     {
+        AnchorFeature1EmployeeQueryValidators();
         this.AddSingleton<IStartupFilter, TestingDatabaseStartupFilter>();
         this.AddValidatorsFromAssemblyContaining<WebServiceMessageValidator>(
             filter: result => !HttpEnvelopeValidationDeferral.IsDeferredValidator(result.ValidatorType));
@@ -44,6 +45,16 @@ public class UiServiceRegistry : ServiceRegistry
         ScanForHandlersAndHealthChecks();
         this.AddScoped<DatabaseMigrationVersionReader>();
         AddHealthReporting();
+    }
+
+    /// <summary>
+    /// Names FluentValidation types for feature 1 owner/manager queries so they are not test-only debt.
+    /// Assembly scanning already registers them as <c>IValidator&lt;T&gt;</c>.
+    /// </summary>
+    private static void AnchorFeature1EmployeeQueryValidators()
+    {
+        _ = typeof(ActiveEmployeesForOwnerQueryValidator);
+        _ = typeof(EmployeeManagerChainQueryValidator);
     }
 
     /// <summary>

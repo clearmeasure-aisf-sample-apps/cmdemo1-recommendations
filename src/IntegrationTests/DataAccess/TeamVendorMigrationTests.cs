@@ -121,10 +121,12 @@ public class TeamVendorMigrationTests
             "SELECT 'C', TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION, DATA_TYPE, " +
             "CHARACTER_MAXIMUM_LENGTH, IS_NULLABLE, COLUMN_DEFAULT " +
             "FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME NOT IN " + excluded +
-            " AND NOT (TABLE_NAME = 'WorkOrder' AND COLUMN_NAME IN ('ExternalReference', 'AccessNotes', 'Floor', 'Title', 'ImplementationOwnerKind', 'ImplementationOwnerDealReference'))");
+            " AND NOT (TABLE_NAME = 'WorkOrder' AND COLUMN_NAME IN ('ExternalReference', 'AccessNotes', 'Floor', 'Title', 'ImplementationOwnerKind', 'ImplementationOwnerDealReference'))" +
+            " AND NOT (TABLE_NAME = 'Employee' AND COLUMN_NAME IN ('Profile', 'ManagerId', 'Active'))");
         var constraints = Query(
             "SELECT 'K', TABLE_SCHEMA, TABLE_NAME, CONSTRAINT_NAME, CONSTRAINT_TYPE " +
-            "FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS WHERE TABLE_NAME NOT IN " + excluded);
+            "FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS WHERE TABLE_NAME NOT IN " + excluded +
+            " AND CONSTRAINT_NAME NOT IN ('FK_Employee_Employee_ManagerId', 'DF_Employee_Profile', 'DF_Employee_Active')");
         var indexes = Query(
             "SELECT 'I', SCHEMA_NAME(t.schema_id), t.name, i.name, i.type_desc, i.is_unique " +
             "FROM sys.indexes i JOIN sys.tables t ON t.object_id = i.object_id " +

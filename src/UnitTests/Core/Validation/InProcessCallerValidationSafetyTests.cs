@@ -38,6 +38,28 @@ public class InProcessCallerValidationSafetyTests
     }
 
     [Test]
+    public void ShouldPass_WhenOwnerPickerPagesActiveEmployees()
+    {
+        var validator = new ActiveEmployeesForOwnerQueryValidator();
+        var request = new ActiveEmployeesForOwnerQuery { Skip = 10, Take = 50 };
+
+        var result = validator.Validate(request);
+
+        result.IsValid.ShouldBeTrue();
+    }
+
+    [Test]
+    public void ShouldPass_WhenHierarchyWalkLoadsManagerChain()
+    {
+        var validator = new EmployeeManagerChainQueryValidator();
+        var request = new EmployeeManagerChainQuery(Guid.NewGuid());
+
+        var result = validator.Validate(request);
+
+        result.IsValid.ShouldBeTrue();
+    }
+
+    [Test]
     public void ShouldPass_WhenBlazorLooksUpAnEmployeeByUserName()
     {
         var validator = new EmployeeByUserNameQueryValidator();

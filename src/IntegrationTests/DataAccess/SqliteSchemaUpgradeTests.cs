@@ -1,6 +1,5 @@
 using ClearMeasure.Bootcamp.DataAccess;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
@@ -52,4 +51,5 @@ public class SqliteSchemaUpgradeTests
         check.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('Team','Vendor','TeamMember')";
         Convert.ToInt32(check.ExecuteScalar()).ShouldBe(3);
     }
+
 }

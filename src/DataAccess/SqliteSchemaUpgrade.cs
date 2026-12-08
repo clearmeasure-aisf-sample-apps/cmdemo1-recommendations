@@ -70,16 +70,19 @@ public static class SqliteSchemaUpgrade
     public static void EnsureCreatedAndUpgraded(DbContext context)
     {
         context.Database.EnsureCreated();
-        if (context.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
+        if (context.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) != true)
         {
-            EnsureEmployeeProfileColumns(context);
-            context.Database.ExecuteSqlRaw(CreateSavedSearchViewSql);
-            context.Database.ExecuteSqlRaw(CreateTeamAndVendorSql);
-            context.Database.ExecuteSqlRaw(CreateRecommendationSql);
+            return;
         }
+
+        var connection = OpenSqliteConnection(context);
+        UpgradeEmployeeProfileColumns(connection);
+        context.Database.ExecuteSqlRaw(CreateSavedSearchViewSql);
+        context.Database.ExecuteSqlRaw(CreateTeamAndVendorSql);
+        context.Database.ExecuteSqlRaw(CreateRecommendationSql);
     }
 
-    private static void EnsureEmployeeProfileColumns(DbContext context)
+    private static System.Data.Common.DbConnection OpenSqliteConnection(DbContext context)
     {
         var connection = context.Database.GetDbConnection();
         if (connection.State != ConnectionState.Open)
@@ -87,6 +90,11 @@ public static class SqliteSchemaUpgrade
             connection.Open();
         }
 
+        return connection;
+    }
+
+    private static void UpgradeEmployeeProfileColumns(System.Data.Common.DbConnection connection)
+    {
         if (!SqliteTableExists(connection, "Employee"))
         {
             return;

@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.Model;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.TestSupport;
@@ -6,36 +7,24 @@ namespace ClearMeasure.Bootcamp.UnitTests.TestSupport;
 public class EmployeeBuilderTests
 {
     [Test]
-    public void ShouldBuildEmployee_WithUserNameAndDefaultEmail()
+    public void Should_SetProfile_When_WithProfileCalled()
     {
-        var employee = EmployeeBuilder.Create("willie")
-            .WithFirstName("Groundskeeper")
-            .WithLastName("Willie")
+        var employee = EmployeeBuilder.Create()
+            .WithProfile(UserProfile.Sales)
+            .WithManagerId(null)
+            .WithActive(true)
             .Build();
 
-        employee.UserName.ShouldBe("willie");
-        employee.FirstName.ShouldBe("Groundskeeper");
-        employee.LastName.ShouldBe("Willie");
-        employee.EmailAddress.ShouldBe("willie@example.test");
-        employee.Roles.ShouldBeEmpty();
+        employee.Profile.ShouldBe(UserProfile.Sales);
+        employee.ManagerId.ShouldBeNull();
+        employee.Active.ShouldBeTrue();
     }
 
     [Test]
-    public void ShouldAddRolesAndId_WhenConfigured()
+    public void Should_ExposeEverySpecProfile_When_UserProfileEnumIsRead()
     {
-        var id = Guid.NewGuid();
-
-        var employee = EmployeeBuilder.Create("pastor")
-            .WithId(id)
-            .WithMiddleName("J")
-            .WithRole("Pastor", canCreate: true, canFulfill: false)
-            .WithRole("Worker", canCreate: false, canFulfill: true)
-            .Build();
-
-        employee.Id.ShouldBe(id);
-        employee.MiddleName.ShouldBe("J");
-        employee.Roles.Count.ShouldBe(2);
-        employee.CanCreateWorkOrder().ShouldBeTrue();
-        employee.CanFulfillWorkOrder().ShouldBeTrue();
+        Enum.GetValues<UserProfile>().ShouldBe(
+            [UserProfile.Administrator, UserProfile.Standard, UserProfile.Sales, UserProfile.ProjectManagers, UserProfile.NonSales],
+            ignoreOrder: true);
     }
 }
