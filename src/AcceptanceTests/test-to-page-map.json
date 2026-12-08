@@ -580,60 +580,6 @@
       ]
     },
     {
-      "path": "src/UI.Shared/Components/RecommendationLibrary/RecommendationLibraryEditDetails.razor",
-      "pages": [
-        "src/UI.Shared/Pages/RecommendationLibraryEdit.razor"
-      ]
-    },
-    {
-      "path": "src/UI.Shared/Components/RecommendationLibrary/RecommendationLibraryEditShell.razor",
-      "pages": [
-        "src/UI.Shared/Pages/RecommendationLibraryEdit.razor"
-      ]
-    },
-    {
-      "path": "src/UI.Shared/Components/RecommendationLibrary/RecommendationLibraryEditForm.razor",
-      "pages": [
-        "src/UI.Shared/Pages/RecommendationLibraryEdit.razor"
-      ]
-    },
-    {
-      "path": "src/UI.Shared/Components/RecommendationLibrary/RecommendationLibraryEditIdentity.razor",
-      "pages": [
-        "src/UI.Shared/Pages/RecommendationLibraryEdit.razor"
-      ]
-    },
-    {
-      "path": "src/UI.Shared/Components/RecommendationLibrary/RecommendationLibraryGroups.razor",
-      "pages": [
-        "src/UI.Shared/Pages/RecommendationLibrary.razor"
-      ]
-    },
-    {
-      "path": "src/UI.Shared/Components/RecommendationLibrary/RecommendationLibraryListShell.razor",
-      "pages": [
-        "src/UI.Shared/Pages/RecommendationLibrary.razor"
-      ]
-    },
-    {
-      "path": "src/UI.Shared/Components/RecommendationLibrary/RecommendationLibraryStatusPanel.razor",
-      "pages": [
-        "src/UI.Shared/Pages/RecommendationLibrary.razor"
-      ]
-    },
-    {
-      "path": "src/UI.Shared/Components/RecommendationLibrary/RecommendationLibraryItemRow.razor",
-      "pages": [
-        "src/UI.Shared/Pages/RecommendationLibrary.razor"
-      ]
-    },
-    {
-      "path": "src/UI.Shared/Components/RecommendationLibrary/RecommendationLibraryPillarSection.razor",
-      "pages": [
-        "src/UI.Shared/Pages/RecommendationLibrary.razor"
-      ]
-    },
-    {
       "path": "src/UI.Shared/Components/Search/AssigneeAvatar.razor",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderSearch.razor"

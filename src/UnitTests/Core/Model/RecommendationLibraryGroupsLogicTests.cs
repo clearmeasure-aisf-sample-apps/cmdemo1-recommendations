@@ -1,9 +1,8 @@
 using ClearMeasure.Bootcamp.Core.Model;
-using ClearMeasure.Bootcamp.UI.Shared.Components.RecommendationLibrary;
-using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using ClearMeasure.Bootcamp.Core.Model.RecommendationLibrary;
 using Shouldly;
 
-namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
+namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
 
 public class RecommendationLibraryGroupsLogicTests
 {
@@ -11,25 +10,25 @@ public class RecommendationLibraryGroupsLogicTests
     public void ResolveStatus_Should_BeLoading_When_GroupsNull()
     {
         RecommendationLibraryGroupsLogic.ResolveStatus(null)
-            .ShouldBe(RecommendationLibraryStatusPanel.LibraryLoadStatus.Loading);
+            .ShouldBe(RecommendationLibraryGroupStatus.Loading);
     }
 
     [Test]
     public void ResolveStatus_Should_BeEmpty_When_NoGroups()
     {
         RecommendationLibraryGroupsLogic.ResolveStatus([])
-            .ShouldBe(RecommendationLibraryStatusPanel.LibraryLoadStatus.Empty);
+            .ShouldBe(RecommendationLibraryGroupStatus.Empty);
     }
 
     [Test]
     public void ResolveStatus_Should_BeReady_When_GroupsPresent()
     {
-        var groups = new List<RecommendationLibrary.PillarGroup>
+        var groups = new List<PillarGroup>
         {
             new("P1", "P1", [new Recommendation { LibraryId = "P1-001", Title = "T", Pillar = "P1" }]),
         };
 
         RecommendationLibraryGroupsLogic.ResolveStatus(groups)
-            .ShouldBe(RecommendationLibraryStatusPanel.LibraryLoadStatus.Ready);
+            .ShouldBe(RecommendationLibraryGroupStatus.Ready);
     }
 }

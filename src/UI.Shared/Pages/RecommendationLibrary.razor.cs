@@ -1,5 +1,7 @@
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.RecommendationLibrary;
+using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
@@ -26,6 +28,9 @@ public partial class RecommendationLibrary : AppComponentBase
     private bool _unavailable;
     private bool _canEdit;
 
+    private RecommendationLibraryGroupStatus ListStatus =>
+        RecommendationLibraryGroupsLogic.ResolveStatus(_groups);
+
     protected override async Task OnInitializedAsync()
     {
         if (!await FeatureFlags.IsEnabledAsync(FeatureFlagNames.RecommendationLibrary))
@@ -37,8 +42,8 @@ public partial class RecommendationLibrary : AppComponentBase
         var user = await UserSession.GetCurrentUserAsync();
         _canEdit = user is { Profile: UserProfile.Administrator };
         GC.KeepAlive(EditPageComponent);
-        _groups = await RecommendationLibraryListLoad.GroupByPillarAsync(Bus);
+        var pillars = await Bus.Send(new ReferenceListQuery(ReferenceListKeys.Pillar));
+        var items = await Bus.Send(new RecommendationsQuery());
+        _groups = RecommendationLibraryListGrouper.GroupByPillar(items, pillars);
     }
-
-    public sealed record PillarGroup(string PillarKey, string PillarLabel, Recommendation[] Items);
 }
