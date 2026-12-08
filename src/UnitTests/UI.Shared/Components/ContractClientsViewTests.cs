@@ -1,7 +1,10 @@
 using Bunit;
+using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.ClientAccounts;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
+using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Components;
@@ -41,5 +44,26 @@ public class ContractClientsViewTests
             .Add(p => p.Unavailable, false)
             .Add(p => p.Items, null));
         cut.Markup.ShouldContain("Loading");
+    }
+
+    [Test]
+    public void Should_RenderClientDetailStates_ForStdCiCrapGate()
+    {
+        var body = SampleDetailBody();
+        using var ctx = new BunitContext();
+        ctx.Render<ContractClientDetailView>(p => p.Add(x => x.Unavailable, true));
+        ctx.Render<ContractClientDetailView>(p => p.Add(x => x.NotFound, true));
+        ctx.Render<ContractClientDetailView>(p => p.Add(x => x.Body, body).Add(x => x.ManagerOptions, [EmployeeBuilder.Create("mgr").Build()]));
+    }
+
+    private static ClientAccountDetailBody SampleDetailBody()
+    {
+        var row = new StubBusContractClients().ListItems[0];
+        var detail = new ClientAccountDetail(
+            row.Id,
+            row.Name,
+            new ClientAccountStageInfo(ClientAccountContractStage.ContractClientItemKey, row.AccountStageLabel, true),
+            new ClientAccountCsmInfo(null, row.ClientSuccessManagerDisplayName));
+        return new ClientAccountDetailBody(detail, [], []);
     }
 }

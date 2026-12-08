@@ -38,6 +38,16 @@ public class ClientAccountsSessionsTests
     }
 
     [Test]
+    public async Task Should_PersistCsm_When_SaveSucceeds()
+    {
+        var bus = new StubBusContractClients();
+        var id = bus.ListItems[0].Id;
+        var result = await ClientAccountDetailSession.SaveClientSuccessManagerAsync(bus, id, null);
+
+        result.Success.ShouldBeTrue();
+    }
+
+    [Test]
     public async Task Should_OmitRecommendations_When_StageIsNotContractClient()
     {
         var bus = new StubBusContractClients { ContractClientStage = false };
