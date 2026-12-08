@@ -66,9 +66,9 @@ public class RecommendationLibraryPageTests
 
         await component.WaitForAssertionAsync(() => component.Find("form").ShouldNotBeNull());
 
-        component.Find($"[data-testid='{RecommendationLibraryEdit.Elements.LibraryId}']").Change("P1-010");
-        component.Find($"[data-testid='{RecommendationLibraryEdit.Elements.Title}']").Change($"Save test {Guid.NewGuid():N}");
-        component.Find($"[data-testid='{RecommendationLibraryEdit.Elements.Save}']").Click();
+        await component.Find($"[data-testid='{RecommendationLibraryEdit.Elements.LibraryId}']").ChangeAsync(new() { Value = "P1-010" });
+        await component.Find($"[data-testid='{RecommendationLibraryEdit.Elements.Title}']").ChangeAsync(new() { Value = $"Save test {Guid.NewGuid():N}" });
+        await component.Find($"[data-testid='{RecommendationLibraryEdit.Elements.Save}']").ClickAsync(new());
 
         await component.WaitForAssertionAsync(() => bus.CreateCommands.Count.ShouldBe(1));
     }

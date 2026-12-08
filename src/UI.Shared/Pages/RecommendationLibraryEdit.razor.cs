@@ -30,7 +30,7 @@ public partial class RecommendationLibraryEdit : AppComponentBase
     private EditModel? _model;
     private bool _canEdit;
     private bool IsNew => !ItemId.HasValue;
-    private string? _message;
+    private string? MessageText { get; set; }
     private List<Option> _pillarOptions = [];
     private List<Option> _priorityOptions = [];
 
@@ -91,7 +91,7 @@ public partial class RecommendationLibraryEdit : AppComponentBase
             ? await Bus.Send(new CreateRecommendationCommand(_model.LibraryId, _model.Pillar, content))
             : await Bus.Send(new UpdateRecommendationCommand(ItemId!.Value, content));
 
-        _message = result.Message;
+        MessageText = result.Message;
         if (result.Succeeded && IsNew && result.Id.HasValue)
         {
             Navigation.NavigateTo($"recommendations/library/{result.Id}");
