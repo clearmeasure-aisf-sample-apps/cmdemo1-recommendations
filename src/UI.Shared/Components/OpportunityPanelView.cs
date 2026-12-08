@@ -1,4 +1,3 @@
-using ClearMeasure.Bootcamp.Core.Model.Opportunities;
 using OpportunityModel = ClearMeasure.Bootcamp.Core.Model.Opportunities.OpportunityDetail;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using Microsoft.AspNetCore.Components;
