@@ -12,6 +12,7 @@ public class SqliteDatabaseSetup
         if (context.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
         {
             ClearMeasure.Bootcamp.DataAccess.SqliteSchemaUpgrade.EnsureCreatedAndUpgraded(context);
+            ClearMeasure.Bootcamp.DataAccess.ReferenceListSeed.EnsureSeeded(context);
         }
     }
 }

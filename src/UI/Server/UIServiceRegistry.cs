@@ -25,7 +25,7 @@ public class UiServiceRegistry : ServiceRegistry
 {
     public UiServiceRegistry()
     {
-        AnchorFeature1EmployeeQueryValidators();
+        AnchorRecommendFluentValidationTypes();
         this.AddSingleton<IStartupFilter, TestingDatabaseStartupFilter>();
         this.AddValidatorsFromAssemblyContaining<WebServiceMessageValidator>(
             filter: result => !HttpEnvelopeValidationDeferral.IsDeferredValidator(result.ValidatorType));
@@ -42,19 +42,22 @@ public class UiServiceRegistry : ServiceRegistry
         this.AddScoped<RecommendationHandler>();
         this.AddScoped<AssessmentQueryHandler>();
         this.AddScoped<AssessmentRecommendationHandler>();
+        this.AddScoped<ReferenceListHandler>();
         ScanForHandlersAndHealthChecks();
         this.AddScoped<DatabaseMigrationVersionReader>();
         AddHealthReporting();
     }
 
     /// <summary>
-    /// Names FluentValidation types for feature 1 owner/manager queries so they are not test-only debt.
+    /// Names FluentValidation types for Recommend features so they are not test-only debt.
     /// Assembly scanning already registers them as <c>IValidator&lt;T&gt;</c>.
     /// </summary>
-    private static void AnchorFeature1EmployeeQueryValidators()
+    private static void AnchorRecommendFluentValidationTypes()
     {
         _ = typeof(ActiveEmployeesForOwnerQueryValidator);
         _ = typeof(EmployeeManagerChainQueryValidator);
+        _ = typeof(ReferenceListQueryValidator);
+        _ = typeof(UpdateReferenceListItemLabelCommandValidator);
     }
 
     /// <summary>
