@@ -86,3 +86,4 @@ Toolbelt.Blazor.SpeechRecognition | Initial walking skeleton packages ported fro
 Toolbelt.Blazor.SpeechSynthesis | Initial walking skeleton packages ported from cmdemo1-workorders (#1)
 sdk:Aspire.AppHost.Sdk | Initial walking skeleton packages ported from cmdemo1-workorders (#1)
 System.CommandLine | Initial walking skeleton packages ported from cmdemo1-workorders (#1) (.bob/skills)
+YamlDotNet | Security pin, not a new capability: Aspire.AppHost.Sdk 13.6.5 brings YamlDotNet 18.1.0 (NU1903 high); pinned to 18.1.2
